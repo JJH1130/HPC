@@ -1,0 +1,8 @@
+== job 36682130 (pop_series) on c3cpu-e2-u1 at 2026-12-01T09:27:36-07:00
+== cores=5 gpus=none restart=0
+== git e1cbc79
+1900: 2904 x 4615 blocks, total 75,421,647 people, wrote pop1km_1900.npz
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/states.geojson (49 states)
+total 19624
+-rw-r--r-- 1 jaju1407 jaju1407grp 12063734 Dec  1 09:28 pop1km_1900.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp  5299850 Dec  1 09:29 states.geojson

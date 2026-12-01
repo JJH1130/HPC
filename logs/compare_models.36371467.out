@@ -1,0 +1,105 @@
+== job 36371467 (compare_models) on c3cpu-e2-u8 at 2026-11-25T18:04:55-07:00
+== cores=1 gpus=none restart=0
+== git 9c9b394
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --versions Dasy_CONUS_RF_v3_all_nby Dasy_CONUS_RF_v3_all_nby_pq5 Dasy_CONUS_RF_v3_all_nby_ntl Dasy_CONUS_RF_v3_all_nby_ntlv Dasy_CONUS_RF_v3_all_nby_pq5ntl Dasy_CONUS_RF_v3_all_nby_pq5ntlv --years 2010 --rank-features ntl ntlv plural --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv --out results/validation/conus/strata/model_comparison_2010.csv
+18:04:58 INFO arg versions = ['Dasy_CONUS_RF_v3_all_nby', 'Dasy_CONUS_RF_v3_all_nby_pq5', 'Dasy_CONUS_RF_v3_all_nby_ntl', 'Dasy_CONUS_RF_v3_all_nby_ntlv', 'Dasy_CONUS_RF_v3_all_nby_pq5ntl', 'Dasy_CONUS_RF_v3_all_nby_pq5ntlv']
+18:04:58 INFO arg name = conus
+18:04:58 INFO arg results_root = results
+18:04:58 INFO arg out = results/validation/conus/strata/model_comparison_2010.csv
+18:04:58 INFO arg plot = None
+18:04:58 INFO arg repro_with = None
+18:04:58 INFO arg years = [2010]
+18:04:58 INFO arg rank_features = ['ntl', 'ntlv', 'plural']
+18:04:58 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+18:04:58 INFO arg check_against = None
+18:04:58 INFO exclusion set results/hisdac_uncertainty/excluded_counties_t070.csv (t070): 1020 counties
+18:04:58 INFO   2010 test                  622 counties | MdAPE  25.04 % | MAPE   45.67 % | R2 log density 0.9169 (reported test_r2: 0.9169)
+18:04:58 INFO   2010 cv                   2487 counties | MdAPE  26.31 % | MAPE   41.78 % | R2 log density 0.9126 (reported oof_pooled_r2: 0.9126)
+18:04:58 INFO   2010 test_all              622 counties | MdAPE  25.04 % | MAPE   45.67 % | R2 log density 0.9169 (reported test_r2: 0.9169)
+18:04:58 INFO   2010 test_kept_t070        423 counties | MdAPE  21.41 % | MAPE   35.08 % | R2 log density 0.9301
+18:04:58 INFO   2010 test_excluded_t070    199 counties | MdAPE  37.95 % | MAPE   68.20 % | R2 log density 0.8327
+18:04:59 INFO   2010 test                  622 counties | MdAPE  24.85 % | MAPE   42.01 % | R2 log density 0.9239 (reported test_r2: 0.9239)
+18:04:59 INFO   2010 cv                   2487 counties | MdAPE  25.69 % | MAPE   39.62 % | R2 log density 0.9209 (reported oof_pooled_r2: 0.9209)
+18:04:59 INFO   2010 test_all              622 counties | MdAPE  24.85 % | MAPE   42.01 % | R2 log density 0.9239 (reported test_r2: 0.9239)
+18:04:59 INFO   2010 test_kept_t070        423 counties | MdAPE  21.70 % | MAPE   32.92 % | R2 log density 0.9323
+18:04:59 INFO   2010 test_excluded_t070    199 counties | MdAPE  34.58 % | MAPE   61.33 % | R2 log density 0.8549
+18:05:00 INFO   2010 test                  622 counties | MdAPE  19.13 % | MAPE   30.08 % | R2 log density 0.9552 (reported test_r2: 0.9552)
+18:05:00 INFO   2010 cv                   2487 counties | MdAPE  18.01 % | MAPE   26.64 % | R2 log density 0.9606 (reported oof_pooled_r2: 0.9606)
+18:05:00 INFO   2010 test_all              622 counties | MdAPE  19.13 % | MAPE   30.08 % | R2 log density 0.9552 (reported test_r2: 0.9552)
+18:05:00 INFO   2010 test_kept_t070        423 counties | MdAPE  16.80 % | MAPE   24.08 % | R2 log density 0.9625
+18:05:00 INFO   2010 test_excluded_t070    199 counties | MdAPE  23.57 % | MAPE   42.83 % | R2 log density 0.9097
+18:05:01 INFO   2010 test                  622 counties | MdAPE  18.49 % | MAPE   30.97 % | R2 log density 0.9535 (reported test_r2: 0.9535)
+18:05:01 INFO   2010 cv                   2487 counties | MdAPE  17.88 % | MAPE   26.84 % | R2 log density 0.9598 (reported oof_pooled_r2: 0.9598)
+18:05:01 INFO   2010 test_all              622 counties | MdAPE  18.49 % | MAPE   30.97 % | R2 log density 0.9535 (reported test_r2: 0.9535)
+18:05:01 INFO   2010 test_kept_t070        423 counties | MdAPE  16.12 % | MAPE   22.33 % | R2 log density 0.9675
+18:05:01 INFO   2010 test_excluded_t070    199 counties | MdAPE  27.38 % | MAPE   49.35 % | R2 log density 0.8920
+18:05:01 INFO   2010 test                  622 counties | MdAPE  18.63 % | MAPE   29.10 % | R2 log density 0.9578 (reported test_r2: 0.9578)
+18:05:01 INFO   2010 cv                   2487 counties | MdAPE  18.19 % | MAPE   25.94 % | R2 log density 0.9623 (reported oof_pooled_r2: 0.9623)
+18:05:01 INFO   2010 test_all              622 counties | MdAPE  18.63 % | MAPE   29.10 % | R2 log density 0.9578 (reported test_r2: 0.9578)
+18:05:01 INFO   2010 test_kept_t070        423 counties | MdAPE  17.07 % | MAPE   23.90 % | R2 log density 0.9629
+18:05:01 INFO   2010 test_excluded_t070    199 counties | MdAPE  23.21 % | MAPE   40.14 % | R2 log density 0.9185
+18:05:01 INFO   2010 test                  622 counties | MdAPE  17.57 % | MAPE   29.52 % | R2 log density 0.9570 (reported test_r2: 0.9570)
+18:05:01 INFO   2010 cv                   2487 counties | MdAPE  17.98 % | MAPE   26.04 % | R2 log density 0.9620 (reported oof_pooled_r2: 0.9620)
+18:05:01 INFO   2010 test_all              622 counties | MdAPE  17.57 % | MAPE   29.52 % | R2 log density 0.9570 (reported test_r2: 0.9570)
+18:05:01 INFO   2010 test_kept_t070        423 counties | MdAPE  15.75 % | MAPE   21.56 % | R2 log density 0.9690
+18:05:01 INFO   2010 test_excluded_t070    199 counties | MdAPE  22.29 % | MAPE   46.42 % | R2 log density 0.9021
+18:05:01 INFO 2010 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                         version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+        Dasy_CONUS_RF_v3_all_nby    rf        0.5059      0.9124   0.9169         622       0.9169         25.0428        45.6740        72243            3109          24.8967           25.3091             24.0089          52.1228                20.7234             74.5158           416          0          164.4
+    Dasy_CONUS_RF_v3_all_nby_ntl    rf        0.3405      0.9603   0.9552         622       0.9552         19.1250        30.0822        72243            3109          27.6710           27.2972             27.4406          33.6980                24.9010             74.5158           416          0          888.1
+   Dasy_CONUS_RF_v3_all_nby_ntlv    rf        0.3440      0.9595   0.9535         622       0.9535         18.4917        30.9727        72243            3109          32.1652           31.0643             32.1826          31.8667                31.7471             74.5158           416          0          739.3
+    Dasy_CONUS_RF_v3_all_nby_pq5    rf        0.4820      0.9207   0.9239         622       0.9239         24.8456        42.0062        72243            3109          27.5363           27.5941             26.7695          51.2841                27.2247             74.5158           416          0          805.4
+ Dasy_CONUS_RF_v3_all_nby_pq5ntl    rf        0.3331      0.9621   0.9578         622       0.9578         18.6293        29.0990        72243            3109          28.3357           27.8837             28.0681          35.6018                24.3140             74.5158           416          0          937.2
+Dasy_CONUS_RF_v3_all_nby_pq5ntlv    rf        0.3344      0.9618   0.9570         622       0.9570         17.5666        29.5155        72243            3109          37.4235           35.7951             37.3963          37.8686                40.7093             74.5158           416          0          822.2
+18:05:01 INFO chosen hyperparameters:
+ year                          version                                                                           best_params
+ 2010         Dasy_CONUS_RF_v3_all_nby   {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl    {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv    {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5    {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl    {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv {"max_depth": null, "max_features": 0.75, "min_samples_leaf": 1, "n_estimators": 696}
+18:05:01 INFO county TEST, before allocation (main = test_all, every TEST county of the split; kept / excluded labelled; test_r2 = the model's own reported TEST set):
+ year                          version  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  test_kept_t070_n  test_kept_t070_r2  test_kept_t070_mdape  test_kept_t070_mape  test_excluded_t070_n  test_excluded_t070_r2  test_excluded_t070_mdape  test_excluded_t070_mape
+ 2010         Dasy_CONUS_RF_v3_all_nby    0.917         622        0.917          25.043         45.674               423              0.930                21.407               35.077                   199                  0.833                    37.950                   68.200
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl    0.955         622        0.955          19.125         30.082               423              0.962                16.803               24.085                   199                  0.910                    23.568                   42.830
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv    0.954         622        0.954          18.492         30.973               423              0.968                16.116               22.329                   199                  0.892                    27.377                   49.345
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5    0.924         622        0.924          24.846         42.006               423              0.932                21.695               32.916                   199                  0.855                    34.582                   61.328
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl    0.958         622        0.958          18.629         29.099               423              0.963                17.069               23.903                   199                  0.919                    23.213                   40.143
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv    0.957         622        0.957          17.567         29.516               423              0.969                15.754               21.562                   199                  0.902                    22.295                   46.421
+18:05:01 INFO tract MdAPE (%) by part (gap = BUI gap counties, dens_* = observed people / km2):
+ year                          version   all  test  no_gap   gap  kept_t070  excluded_t070  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus
+ 2010         Dasy_CONUS_RF_v3_all_nby 24.90 25.31   24.01 52.12      23.93          37.39      20.72        22.09          23.28           32.29
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl 27.67 27.30   27.44 33.70      27.66          27.79      24.90        29.66          23.66           33.75
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv 32.17 31.06   32.18 31.87      32.50          28.98      31.75        39.85          27.83           33.12
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5 27.54 27.59   26.77 51.28      26.63          39.30      27.22        25.49          24.74           33.86
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl 28.34 27.88   28.07 35.60      28.34          28.33      24.31        30.14          24.35           35.84
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv 37.42 35.80   37.40 37.87      37.65          35.01      40.71        46.06          31.78           37.82
+18:05:01 INFO rank of ntl (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):
+ year                          version  ntl_perm_rank  ntl_perm  ntl_shap_rank  ntl_shap  n_features
+ 2010         Dasy_CONUS_RF_v3_all_nby            NaN       NaN            NaN       NaN           9
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl            1.0  1.403923            1.0  0.752847          10
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv            NaN       NaN            NaN       NaN          10
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5            NaN       NaN            NaN       NaN          10
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl            1.0  1.281787            1.0  0.692690          11
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv            NaN       NaN            NaN       NaN          11
+18:05:01 INFO rank of ntlv (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):
+ year                          version  ntlv_perm_rank  ntlv_perm  ntlv_shap_rank  ntlv_shap  n_features
+ 2010         Dasy_CONUS_RF_v3_all_nby             NaN        NaN             NaN        NaN           9
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl             NaN        NaN             NaN        NaN          10
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv             1.0   1.302690             1.0   0.727207          10
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5             NaN        NaN             NaN        NaN          10
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl             NaN        NaN             NaN        NaN          11
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv             1.0   1.478792             1.0   0.863975          11
+18:05:01 INFO rank of plural (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):
+ year                          version  plural_perm_rank  plural_perm  plural_shap_rank  plural_shap  n_features
+ 2010         Dasy_CONUS_RF_v3_all_nby               NaN          NaN               NaN          NaN           9
+ 2010     Dasy_CONUS_RF_v3_all_nby_ntl               NaN          NaN               NaN          NaN          10
+ 2010    Dasy_CONUS_RF_v3_all_nby_ntlv               NaN          NaN               NaN          NaN          10
+ 2010     Dasy_CONUS_RF_v3_all_nby_pq5               3.0     0.440158               3.0     0.277094          10
+ 2010  Dasy_CONUS_RF_v3_all_nby_pq5ntl               3.0     0.156300               4.0     0.120808          11
+ 2010 Dasy_CONUS_RF_v3_all_nby_pq5ntlv               4.0     0.171344               4.0     0.111210          11
+18:05:01 INFO mass check (reallocation_qa.csv, tolerance 1e-06): 0 county-years fail; years with a failure: none
+18:05:01 INFO wrote results/validation/conus/strata/model_comparison_2010.csv (6 rows)
+18:05:01 INFO DONE
+== done 2026-11-25T18:05:01-07:00

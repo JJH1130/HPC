@@ -1,0 +1,227 @@
+== job 36371466 (strata) on c3cpu-c15-u1-3 at 2026-11-25T18:04:55-07:00
+== cores=12 gpus=none restart=0
+== git 9c9b394
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 12  args: 
+18:05:07 INFO arg mode = run
+18:05:07 INFO arg config = configs/external_grids.yaml
+18:05:07 INFO arg data_root = /projects/jaju1407/data/raw/external
+18:05:07 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+18:05:07 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+18:05:07 INFO arg census_dir = /projects/jaju1407/data/processed/census_conus
+18:05:07 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+18:05:07 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+18:05:07 INFO arg out_dir = results/validation/conus/strata
+18:05:07 INFO arg workers = 12
+18:05:07 INFO arg block_rows = None
+18:05:07 INFO arg check = False
+18:05:07 INFO   input 2010 score pq5      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 score ntl      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 score ntlv     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 score pq5ntl   /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 score pq5ntlv  /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+18:05:07 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+18:05:07 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+18:05:07 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+18:05:07 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+18:05:07 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+18:05:07 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+18:05:07 INFO   input 2010 smod          /projects/jaju1407/data/raw/external/ghs_smod/GHS_SMOD_E2010_GLOBE_R2023A_54009_1000_V2_0.tif
+18:05:07 INFO   input 1940 score pq5      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_1940.tif
+18:05:07 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+18:05:07 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+18:05:07 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+18:05:07 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+18:05:07 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+18:05:07 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+18:05:07 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+18:05:07 INFO   input 1980 score pq5      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_1980.tif
+18:05:07 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+18:05:07 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+18:05:07 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+18:05:07 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+18:05:07 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+18:05:07 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+18:05:07 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+18:05:07 INFO   input split         configs/conus_split.csv
+18:05:07 INFO   input exclusions    results/hisdac_uncertainty/excluded_counties_t070.csv
+18:05:07 INFO   input county_class  results/validation/conus/missed_cells_1980/county_missed_1980.csv
+18:05:07 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+18:05:07 INFO RULE area type: PLURAL <= t1 urban, t1 < PLURAL <= t2 peri_urban, PLURAL > t2 rural, nodata none (kept at v5.7); t1 / t2 once from 2010: smallest PLURAL value with share(PLURAL <= t) >= the GHS-SMOD 2010 urban (urban + peri_urban) cell share over the mask cells with a SMOD class (scheme A per cell) and a PLURAL value; used for every year. GHS-SMOD enters only t1 / t2; no GHS cell value is used anywhere else
+18:05:07 INFO RULE allocation: v5.7's people per county x area type x cell group; inside a stratum cap x score / sum(score), score = a model's cell people; a county stratum with score sum 0 keeps v5.7
+18:05:07 INFO RULE selection: per year and stratum one swap (others v57), MdAPE on TRAIN-county tracts (configs/conus_split.csv); the best score if it beats v57 by more than 0.10 pp, else v57; combined = every chosen score; reported on TEST-county tracts only; TEST tracts never enter the choice
+18:05:08 INFO ===== 2010 (calibration year of the breaks) =====
+18:05:48 INFO   tracts 2010: 72271 in tracts_2010.gpkg, 72243 evaluated (flag ok) in 3109 counties; cells per tract = the file (38 s)
+18:05:48 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3109 counties, products []
+18:07:24 INFO   cells kept 124576956 (built 10901310, undated 14643762, no_record 99031884); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 0, 'plural_nodata_in_mask': 0, 'pq5_mask_cells_without_value': 0, 'pq5_people_outside_mask': 0.0, 'ntl_mask_cells_without_value': 0, 'ntl_people_outside_mask': 0.0, 'ntlv_mask_cells_without_value': 0, 'ntlv_people_outside_mask': 0.0, 'pq5ntl_mask_cells_without_value': 0, 'pq5ntl_people_outside_mask': 0.0, 'pq5ntlv_mask_cells_without_value': 0, 'pq5ntlv_people_outside_mask': 0.0, 'smod_code_10': 920795, 'smod_code_11': 114072643, 'smod_code_12': 6272386, 'smod_code_13': 422339, 'smod_code_21': 1711479, 'smod_code_22': 205941, 'smod_code_23': 215658, 'smod_code_30': 755715}
+18:07:24 INFO   v5.7 county sums = census 2010: 3109 counties, max |d| / pop 7.67e-09
+18:07:27 INFO BREAKS t1 = 0.619263, t2 = 0.671919 from 123656161 cells: SMOD urban share 0.0061 (PLURAL <= t1: 0.0061), urban + peri_urban 0.0234 (PLURAL <= t2: 0.0234)
+18:07:29 INFO   confusion PLURAL type (rows) x SMOD class (columns), cells:
+             urban  peri_urban      rural
+urban       251255      128129     376332
+peri_urban  367930      669572    1095577
+rural       136530     1335377  119295459
+  agreement 0.9722
+18:07:31 INFO   area type cells 2010: {'urban': 805351, 'peri_urban': 2143733, 'rural': 121627872, 'none': 0}
+18:07:32 INFO   tracts 2010: TRAIN counties 57451 tracts (2487 counties), TEST counties 14792 tracts (622 counties), other 0
+18:07:37 INFO   MATCH 2010: score v57 everywhere = v5.7 cells and 72243 tract sums of tract_errors_2010.csv
+18:07:39 INFO   urban      built        386580 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.776, 'ntl': 24.697, 'ntlv': 25.106, 'pq5ntl': 24.723, 'pq5ntlv': 25.365} -> chosen v57 (gain 0.072 pp)
+18:07:39 INFO   urban      undated      113120 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.769, 'ntl': 24.765, 'ntlv': 24.759, 'pq5ntl': 24.768, 'pq5ntlv': 24.763} -> chosen v57 (gain 0.010 pp)
+18:07:39 INFO   urban      no_record    305651 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.769, 'ntl': 24.767, 'ntlv': 24.766, 'pq5ntl': 24.767, 'pq5ntlv': 24.759} -> chosen v57 (gain 0.010 pp)
+18:07:39 INFO   peri_urban built       1200612 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.911, 'ntl': 24.575, 'ntlv': 25.397, 'pq5ntl': 24.642, 'pq5ntlv': 26.161} -> chosen ntl (gain 0.194 pp)
+18:07:39 INFO   peri_urban undated      355654 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.767, 'ntl': 24.767, 'ntlv': 24.76, 'pq5ntl': 24.766, 'pq5ntlv': 24.757} -> chosen v57 (gain 0.012 pp)
+18:07:40 INFO   peri_urban no_record    587467 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.768, 'ntl': 24.768, 'ntlv': 24.77, 'pq5ntl': 24.766, 'pq5ntlv': 24.767} -> chosen v57 (gain 0.003 pp)
+18:07:42 INFO   rural      built       9314118 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 25.725, 'ntl': 26.757, 'ntlv': 29.705, 'pq5ntl': 26.588, 'pq5ntlv': 31.852} -> chosen v57 (gain -0.956 pp)
+18:07:46 INFO   rural      undated    14174988 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.743, 'ntl': 23.434, 'ntlv': 23.59, 'pq5ntl': 23.482, 'pq5ntlv': 23.73} -> chosen ntl (gain 1.335 pp)
+18:08:17 INFO   rural      no_record  98138766 cells: TRAIN MdAPE {'v57': 24.769, 'pq5': 24.754, 'ntl': 24.309, 'ntlv': 24.372, 'pq5ntl': 24.344, 'pq5ntlv': 24.256} -> chosen pq5ntlv (gain 0.512 pp)
+18:08:19 INFO   combined 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09)
+18:08:24 INFO   TEST MdAPE 2010 (all): {'v5.7': 25.309, 'combined': 23.769, 'full_pq5': 27.594, 'full_ntl': 27.297, 'full_ntlv': 31.064, 'full_pq5ntl': 27.884, 'full_pq5ntlv': 35.795}
+18:08:24 INFO   2010 done (197 s)
+18:08:24 INFO ===== 1940 =====
+18:08:32 INFO   tracts 1940: 7465 in tracts_1940.gpkg, 7350 evaluated (flag ok) in 74 counties; cells per tract = the file (3 s)
+18:08:32 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3087 counties, products []
+18:09:01 INFO   cells kept 124150580 (built 2764121, undated 20111232, no_record 101275227); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 143, 'plural_nodata_in_mask': 0, 'pq5_mask_cells_without_value': 0, 'pq5_people_outside_mask': 0.0}
+18:09:01 INFO   v5.7 county sums = census 1940: 3087 counties, max |d| / pop 1.19e-08
+18:09:03 INFO   area type cells 1940: {'urban': 451506, 'peri_urban': 428023, 'rural': 123271051, 'none': 0}
+18:09:04 INFO   tracts 1940: TRAIN counties 5740 tracts (62 counties), TEST counties 1610 tracts (12 counties), other 0
+18:09:07 INFO   MATCH 1940: score v57 everywhere = v5.7 cells and 7350 tract sums of tract_errors_1940.csv
+18:09:09 INFO   urban      built         65374 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 40.207} -> chosen v57 (gain -0.338 pp)
+18:09:09 INFO   urban      undated      117686 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.869} -> chosen v57 (gain 0.000 pp)
+18:09:09 INFO   urban      no_record    268446 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.864} -> chosen v57 (gain 0.005 pp)
+18:09:09 INFO   peri_urban built        193117 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.812} -> chosen v57 (gain 0.057 pp)
+18:09:09 INFO   peri_urban undated      148065 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.871} -> chosen v57 (gain -0.002 pp)
+18:09:09 INFO   peri_urban no_record     86841 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.874} -> chosen v57 (gain -0.005 pp)
+18:09:09 INFO   rural      built       2505630 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 40.372} -> chosen v57 (gain -0.503 pp)
+18:09:10 INFO   rural      undated    19845481 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.869} -> chosen v57 (gain 0.000 pp)
+18:09:15 INFO   rural      no_record 100919940 cells: TRAIN MdAPE {'v57': 39.869, 'pq5': 39.869} -> chosen v57 (gain 0.000 pp)
+18:09:17 INFO   combined 1940: county x stratum sums = v5.7, county sums = census (max 1.2e-08)
+18:09:19 INFO   TEST MdAPE 1940 (all): {'v5.7': 40.936, 'combined': 40.936, 'full_pq5': 42.292}
+18:09:19 INFO   1940 done (55 s)
+18:09:19 INFO ===== 1980 =====
+18:09:44 INFO   tracts 1980: 45923 in tracts_1980.gpkg, 44586 evaluated (flag ok) in 1772 counties; cells per tract = the file (19 s)
+18:09:44 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3106 counties, products []
+18:10:16 INFO   cells kept 124200314 (built 7096420, undated 17050378, no_record 100053516); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 191811, 'plural_nodata_in_mask': 0, 'pq5_mask_cells_without_value': 0, 'pq5_people_outside_mask': 0.0}
+18:10:16 INFO   v5.7 county sums = census 1980: 3106 counties, max |d| / pop 6.79e-09
+18:10:18 INFO   area type cells 1980: {'urban': 652097, 'peri_urban': 1227670, 'rural': 122320547, 'none': 0}
+18:10:19 INFO   tracts 1980: TRAIN counties 35414 tracts (1418 counties), TEST counties 9172 tracts (354 counties), other 0
+18:10:23 INFO   MATCH 1980: score v57 everywhere = v5.7 cells and 44586 tract sums of tract_errors_1980.csv
+18:10:24 INFO   urban      built        245630 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.948} -> chosen v57 (gain 0.043 pp)
+18:10:24 INFO   urban      undated      118647 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.984} -> chosen v57 (gain 0.007 pp)
+18:10:24 INFO   urban      no_record    287820 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.991} -> chosen v57 (gain 0.000 pp)
+18:10:24 INFO   peri_urban built        633579 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.99} -> chosen v57 (gain 0.001 pp)
+18:10:24 INFO   peri_urban undated      297745 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.99} -> chosen v57 (gain 0.001 pp)
+18:10:24 INFO   peri_urban no_record    296346 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.991} -> chosen v57 (gain 0.000 pp)
+18:10:25 INFO   rural      built       6217211 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 27.711} -> chosen v57 (gain -0.720 pp)
+18:10:25 INFO   rural      undated    16633986 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.991} -> chosen v57 (gain 0.000 pp)
+18:10:30 INFO   rural      no_record  99469350 cells: TRAIN MdAPE {'v57': 26.991, 'pq5': 26.983} -> chosen v57 (gain 0.008 pp)
+18:10:32 INFO   combined 1980: county x stratum sums = v5.7, county sums = census (max 6.8e-09)
+18:10:34 INFO   TEST MdAPE 1980 (all): {'v5.7': 26.73, 'combined': 26.73, 'full_pq5': 29.449}
+18:10:34 INFO   1980 done (75 s)
+18:10:36 INFO   wrote results/validation/conus/strata/strata_mdape.png
+18:10:36 INFO SUMMARY breaks:
+  section  year name     cells    share  reached_share    value
+    break  2010   t1 123656161 0.006111       0.006111 0.619263
+    break  2010   t2 123656161 0.023361       0.023362 0.671919
+agreement  2010  NaN 123656161      NaN            NaN 0.972182
+18:10:36 INFO SUMMARY area type shares by year:
+year            2010    1940    1980
+plural_class                        
+urban         0.0065  0.0036  0.0053
+peri_urban    0.0172  0.0034  0.0099
+rural         0.9763  0.9929  0.9849
+none          0.0000  0.0000  0.0000
+18:10:36 INFO SUMMARY strata cells / v5.7 people share:
+                           cells                          people_share                    
+year                        2010         1940        1980         2010      1940      1980
+area_type  group                                                                          
+urban      built        386580.0      65374.0    245630.0     0.154446  0.091677  0.142232
+           undated      113120.0     117686.0    118647.0     0.002498  0.001025  0.003034
+           no_record    305651.0     268446.0    287820.0     0.000410  0.000314  0.000213
+peri_urban built       1200612.0     193117.0    633579.0     0.298029  0.212283  0.255870
+           undated      355654.0     148065.0    297745.0     0.007062  0.002657  0.005818
+           no_record    587467.0      86841.0    296346.0     0.001339  0.000323  0.001914
+rural      built       9314118.0    2505630.0   6217211.0     0.447661  0.396558  0.459157
+           undated    14174988.0   19845481.0  16633986.0     0.069652  0.178788  0.103837
+           no_record  98138766.0  100919940.0  99469350.0     0.018902  0.116374  0.027925
+none       built             0.0          0.0         0.0     0.000000  0.000000  0.000000
+           undated           0.0          0.0         0.0     0.000000  0.000000  0.000000
+           no_record         0.0          0.0         0.0     0.000000  0.000000  0.000000
+18:10:36 INFO SUMMARY chosen:
+ year  area_type     group     cells  chosen  train_mdape_v57 best_score  best_train_mdape  gain_pp  min_gain_pp
+ 2010      urban     built    386580     v57           24.769        ntl            24.697    0.072          0.1
+ 2010      urban   undated    113120     v57           24.769       ntlv            24.759    0.010          0.1
+ 2010      urban no_record    305651     v57           24.769    pq5ntlv            24.759    0.010          0.1
+ 2010 peri_urban     built   1200612     ntl           24.769        ntl            24.575    0.194          0.1
+ 2010 peri_urban   undated    355654     v57           24.769    pq5ntlv            24.757    0.012          0.1
+ 2010 peri_urban no_record    587467     v57           24.769     pq5ntl            24.766    0.003          0.1
+ 2010      rural     built   9314118     v57           24.769        pq5            25.725   -0.956          0.1
+ 2010      rural   undated  14174988     ntl           24.769        ntl            23.434    1.335          0.1
+ 2010      rural no_record  98138766 pq5ntlv           24.769    pq5ntlv            24.256    0.512          0.1
+ 1940      urban     built     65374     v57           39.869        pq5            40.207   -0.338          0.1
+ 1940      urban   undated    117686     v57           39.869        pq5            39.869    0.000          0.1
+ 1940      urban no_record    268446     v57           39.869        pq5            39.864    0.005          0.1
+ 1940 peri_urban     built    193117     v57           39.869        pq5            39.812    0.057          0.1
+ 1940 peri_urban   undated    148065     v57           39.869        pq5            39.871   -0.002          0.1
+ 1940 peri_urban no_record     86841     v57           39.869        pq5            39.874   -0.005          0.1
+ 1940      rural     built   2505630     v57           39.869        pq5            40.372   -0.503          0.1
+ 1940      rural   undated  19845481     v57           39.869        pq5            39.869    0.000          0.1
+ 1940      rural no_record 100919940     v57           39.869        pq5            39.869    0.000          0.1
+ 1980      urban     built    245630     v57           26.991        pq5            26.948    0.043          0.1
+ 1980      urban   undated    118647     v57           26.991        pq5            26.984    0.007          0.1
+ 1980      urban no_record    287820     v57           26.991        pq5            26.991    0.000          0.1
+ 1980 peri_urban     built    633579     v57           26.991        pq5            26.990    0.001          0.1
+ 1980 peri_urban   undated    297745     v57           26.991        pq5            26.990    0.001          0.1
+ 1980 peri_urban no_record    296346     v57           26.991        pq5            26.991    0.000          0.1
+ 1980      rural     built   6217211     v57           26.991        pq5            27.711   -0.720          0.1
+ 1980      rural   undated  16633986     v57           26.991        pq5            26.991    0.000          0.1
+ 1980      rural no_record  99469350     v57           26.991        pq5            26.983    0.008          0.1
+18:10:36 INFO SUMMARY stratum scores (TRAIN / TEST d_mdape):
+                          train_d_mdape                                     test_d_mdape                                    
+score                               v57    pq5    ntl   ntlv pq5ntl pq5ntlv          v57    pq5    ntl   ntlv pq5ntl pq5ntlv
+year area_type  group                                                                                                       
+2010 urban      built               0.0  0.008 -0.072  0.337 -0.045   0.597          0.0 -0.021 -0.349  0.174 -0.158   0.575
+                undated             0.0  0.001 -0.003 -0.010 -0.000  -0.005          0.0  0.007 -0.012 -0.012 -0.012  -0.013
+                no_record           0.0  0.000 -0.001 -0.003 -0.001  -0.010          0.0 -0.000 -0.000 -0.001 -0.000  -0.007
+     peri_urban built               0.0  0.142 -0.194  0.628 -0.127   1.393          0.0  0.031 -0.325 -0.044 -0.292   0.573
+                undated             0.0 -0.001 -0.001 -0.009 -0.002  -0.012          0.0  0.016 -0.000 -0.065 -0.001  -0.055
+                no_record           0.0 -0.001 -0.000  0.001 -0.003  -0.002          0.0 -0.000 -0.009 -0.008 -0.009  -0.009
+     rural      built               0.0  0.956  1.989  4.936  1.820   7.083          0.0  0.808  1.888  4.598  1.729   6.422
+                undated             0.0 -0.026 -1.335 -1.178 -1.287  -1.039          0.0 -0.091 -1.174 -1.079 -1.192  -0.871
+                no_record           0.0 -0.014 -0.459 -0.396 -0.425  -0.512          0.0 -0.025 -0.431 -0.394 -0.420  -0.626
+1940 urban      built               0.0  0.338    NaN    NaN    NaN     NaN          0.0 -0.313    NaN    NaN    NaN     NaN
+                undated             0.0  0.000    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+                no_record           0.0 -0.005    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+     peri_urban built               0.0 -0.057    NaN    NaN    NaN     NaN          0.0 -0.014    NaN    NaN    NaN     NaN
+                undated             0.0  0.002    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+                no_record           0.0  0.005    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+     rural      built               0.0  0.503    NaN    NaN    NaN     NaN          0.0  0.288    NaN    NaN    NaN     NaN
+                undated             0.0  0.000    NaN    NaN    NaN     NaN          0.0  0.007    NaN    NaN    NaN     NaN
+                no_record           0.0  0.000    NaN    NaN    NaN     NaN          0.0 -0.002    NaN    NaN    NaN     NaN
+1980 urban      built               0.0 -0.043    NaN    NaN    NaN     NaN          0.0 -0.245    NaN    NaN    NaN     NaN
+                undated             0.0 -0.007    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+                no_record           0.0  0.000    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+     peri_urban built               0.0 -0.001    NaN    NaN    NaN     NaN          0.0 -0.072    NaN    NaN    NaN     NaN
+                undated             0.0 -0.001    NaN    NaN    NaN     NaN          0.0 -0.001    NaN    NaN    NaN     NaN
+                no_record           0.0  0.000    NaN    NaN    NaN     NaN          0.0  0.000    NaN    NaN    NaN     NaN
+     rural      built               0.0  0.720    NaN    NaN    NaN     NaN          0.0  0.669    NaN    NaN    NaN     NaN
+                undated             0.0 -0.000    NaN    NaN    NaN     NaN          0.0 -0.100    NaN    NaN    NaN     NaN
+                no_record           0.0 -0.008    NaN    NaN    NaN     NaN          0.0 -0.036    NaN    NaN    NaN     NaN
+18:10:36 INFO SUMMARY TEST MdAPE by year, method and part:
+part                 all  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus  kept_t070  excluded_t070  no_gap    gap   city  town_suburb  rural  type_urban  type_peri_urban  type_rural
+year method                                                                                                                                                                                 
+2010 v5.7          25.31      20.28        22.40          25.08           30.41      24.78          33.80   24.65  44.23  31.17        27.64  17.75       28.76            30.50       20.76
+     combined      23.77      15.89        21.38          24.25           29.77      23.94          21.90   23.60  28.43  29.74        26.74  15.09       28.61            29.90       18.69
+     full_pq5      27.59      25.87        26.32          26.20           31.26      27.13          35.62   27.04  47.68  29.85        29.91  21.75       28.55            31.29       25.24
+     full_ntl      27.30      24.11        28.59          25.08           30.81      27.32          26.64   27.13  32.26  28.32        29.63  23.06       27.62            30.86       24.97
+     full_ntlv     31.06      30.55        39.41          28.35           29.54      31.42          27.02   31.11  29.34  30.04        32.50  29.87       29.99            31.01       31.60
+     full_pq5ntl   27.88      23.23        29.34          25.63           32.64      27.95          26.89   27.68  35.09  29.13        31.10  22.39       28.30            32.25       25.22
+     full_pq5ntlv  35.80      39.19        45.58          31.82           33.97      36.02          33.24   35.76  35.98  34.24        36.41  36.32       33.83            34.68       37.59
+1940 v5.7          40.94     163.93        61.49          43.16           37.10      40.94            NaN   40.94    NaN  42.70        34.52    NaN       38.70            41.09       43.94
+     combined      40.94     163.93        61.49          43.16           37.10      40.94            NaN   40.94    NaN  42.70        34.52    NaN       38.70            41.09       43.94
+     full_pq5      42.29     297.63        61.14          35.86           38.38      42.29            NaN   42.29    NaN  43.67        36.71    NaN       38.78            41.87       44.10
+1980 v5.7          26.73      28.47        27.51          26.88           25.43      25.93          54.54   26.11  68.42  26.36        28.82  20.63       25.38            27.82       26.33
+     combined      26.73      28.47        27.51          26.88           25.43      25.93          54.54   26.11  68.42  26.36        28.82  20.63       25.38            27.82       26.33
+     full_pq5      29.45      46.50        30.04          30.02           26.40      28.55          67.84   28.82  81.97  25.24        32.86  27.86       24.18            28.43       32.93
+18:10:36 INFO wrote results/validation/conus/strata (5 tables + 1 PNG), 329 s
+18:10:36 INFO DONE
+== done 2026-11-25T18:10:37-07:00
