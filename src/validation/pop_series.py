@@ -133,7 +133,7 @@ def render(args):
         cb.outline.set_visible(False)
         cb.set_label("people per km² (1 km cells)", fontsize=9, color="#52514e")
         from matplotlib.patches import Patch
-        fig.legend(handles=[Patch(facecolor=NODATA_GREY, label=f"no county population in the {year} census")],
+        fig.legend(handles=[Patch(facecolor=NODATA_GREY, label=f"no {year} population for this county (2010 boundaries)")],
                    loc="lower left", bbox_to_anchor=(0.695, 0.105), frameon=False, fontsize=9, labelcolor="#52514e")
         out = OUT / f"pop_{year}.png"
         fig.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
