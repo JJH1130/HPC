@@ -1,0 +1,55 @@
+== job 36682239 (pop_series) on c3cpu-e2-u4 at 2026-12-01T09:36:44-07:00
+== cores=5 gpus=none restart=0
+== git 0640918
+1910: 2904 x 4615 blocks, total 91,828,969 people, wrote pop1km_1910.npz
+1920: 2904 x 4615 blocks, total 105,561,299 people, wrote pop1km_1920.npz
+1930: 2904 x 4615 blocks, total 122,641,525 people, wrote pop1km_1930.npz
+1940: 2904 x 4615 blocks, total 131,530,392 people, wrote pop1km_1940.npz
+1950: 2904 x 4615 blocks, total 150,416,763 people, wrote pop1km_1950.npz
+1960: 2904 x 4615 blocks, total 178,270,348 people, wrote pop1km_1960.npz
+1970: 2904 x 4615 blocks, total 202,093,974 people, wrote pop1km_1970.npz
+1980: 2904 x 4615 blocks, total 225,167,058 people, wrote pop1km_1980.npz
+1990: 2904 x 4615 blocks, total 247,039,873 people, wrote pop1km_1990.npz
+2000: 2904 x 4615 blocks, total 279,579,148 people, wrote pop1km_2000.npz
+2010: 2904 x 4615 blocks, total 306,675,006 people, wrote pop1km_2010.npz
+2020: 2904 x 4615 blocks, total 329,260,619 people, wrote pop1km_2020.npz
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1910.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1920.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1930.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1940.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1950.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1960.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1970.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1980.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_1990.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_2000.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_2010.png
+wrote /projects/jaju1407/HPC/results/validation/conus/pop_series/pop_2020.png
+total 284816
+-rw-r--r-- 1 jaju1407 jaju1407grp 12063734 Dec  1 09:28 pop1km_1900.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 12833024 Dec  1 09:37 pop1km_1910.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 13799664 Dec  1 09:37 pop1km_1920.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 13929108 Dec  1 09:37 pop1km_1930.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 13975130 Dec  1 09:38 pop1km_1940.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14121792 Dec  1 09:38 pop1km_1950.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14150609 Dec  1 09:38 pop1km_1960.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14046492 Dec  1 09:38 pop1km_1970.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14210433 Dec  1 09:38 pop1km_1980.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14163009 Dec  1 09:38 pop1km_1990.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14199219 Dec  1 09:38 pop1km_2000.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14239728 Dec  1 09:38 pop1km_2010.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp 14232200 Dec  1 09:38 pop1km_2020.npz
+-rw-r--r-- 1 jaju1407 jaju1407grp  2118879 Dec  1 09:36 pop_1900.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2184446 Dec  1 09:38 pop_1910.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2381455 Dec  1 09:39 pop_1920.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2409083 Dec  1 09:39 pop_1930.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2480208 Dec  1 09:39 pop_1940.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2589103 Dec  1 09:39 pop_1950.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2606481 Dec  1 09:39 pop_1960.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2548563 Dec  1 09:39 pop_1970.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2667329 Dec  1 09:39 pop_1980.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2588138 Dec  1 09:39 pop_1990.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2592591 Dec  1 09:39 pop_2000.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2669299 Dec  1 09:39 pop_2010.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  2657624 Dec  1 09:39 pop_2020.png
+-rw-r--r-- 1 jaju1407 jaju1407grp  5299850 Dec  1 09:29 states.geojson
