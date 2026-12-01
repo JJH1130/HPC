@@ -1765,6 +1765,39 @@ configs, `run` = one job), `bash sbatch/submit_conus.sh strata`. Code + tests 20
 | Resources | 4 chains side by side (as v57plural, one year) + strata 12 cores 3 h + compare_models (estimates; `STRATA_TIME`, `STRATA_TASKS`) |
 | Tests | `tests/test_strata.py`: quantile-matched breaks by hand (left-out cells, ties), types, confusion; swap by hand (cap x score / sum, a zero score sum kept) and the rule (0.1 pp not more than, tie -> first); the four real configs = v5.7 Y2010 + one addition, mutations reported; end to end on the cap-transfer test world (1980 + 2010, SMOD 2010, PLURAL with nodata, scores pq5 / ntl): breaks / strata cells by hand, v57 = v5.7, a single swap's TRAIN / TEST MdAPE by hand with people moved only inside its county x type x group, chosen = the rule on the TRAIN numbers, combined / full models by hand, county sums, changed TEST observations leave the choice, a changed pop_model stops |
 
+### Strata: result (54 jobs COMPLETED; read 2026-12-02)
+
+Breaks from 2010 (quantile matching to GHS-SMOD 2010 cell shares): t1 = 0.619, t2 = 0.672; agreement with SMOD 0.972.
+PLURAL urban / peri-urban cells are few (2010: 0.65 % / 1.7 % of cells, but 15 % / 30 % of v5.7's people); rural = 98 %
+of cells (45 % of people on its built cells, 7 % on undated, 2 % on no-record). Checks passed (v57 everywhere = v5.7 cells
+and tract sums for 1940 / 1980 / 2010; county sums = census).
+
+New 2010 full models (county CV RMSE / all-TEST MdAPE / tract MdAPE): v5.7 0.506 / 25.0 / 24.9; + NTL 0.341 / 19.1 /
+27.7; + NTLV 0.344 / 18.5 / 32.2; + PLURAL + NTL 0.333 / 18.6 / 28.3; + PLURAL + NTLV 0.334 / 17.6 / 37.4 (NTL / NTLV
+rank 1 by SHAP). As before: lights fit counties much better and allocate worse as a whole model.
+
+Chosen on TRAIN-county tracts (> 0.1 pp): 2010 peri-urban built -> NTL (TRAIN -0.19 pp), rural undated -> NTL (-1.34),
+rural no-record -> PLURAL + NTLV (-0.51); everything else v5.7. 1940 / 1980: nothing chosen (pq5 never beats v5.7 by
+0.1 pp; rural built pq5 +0.5 / +0.7 pp worse) -> combined = v5.7.
+
+TEST-county tracts, 2010 (14,792 tracts, 622 counties):
+
+| Tract MdAPE (%) | all | dens 0-50 | gap counties | excluded t070 | city / town / rural counties |
+|---|---|---|---|---|---|
+| v5.7 | 25.3 | 20.3 | 44.2 | 33.8 | 31.2 / 27.6 / 17.7 |
+| combined (strata) | **23.8** | **15.9** | **28.4** | **21.9** | **29.7 / 26.7 / 15.1** |
+| full + NTL | 27.3 | 24.1 | 32.3 | 26.6 | 28.3 / 29.6 / 23.1 |
+| full + PLURAL (pq5) | 27.6 | 25.9 | 47.7 | 35.6 | 29.8 / 29.9 / 21.7 |
+
+Single swaps on TEST agree with TRAIN (rural undated NTL -1.17 pp, rural no-record PLURAL + NTLV -0.63, peri-urban built
+NTL -0.33). The gap counties are 686 TEST tracts in 82 counties.
+
+- Night lights help when used only to order people inside the uncertain (undated / no-record) cells of rural areas and
+  the built cells of peri-urban areas, while v5.7 keeps each county stratum's total: all TEST tracts -1.5 pp, HISDAC-poor
+  counties -12 to -16 pp, no part worse. As a whole-model feature the same lights make tracts worse.
+- PLURAL alone never helps (not chosen in any year); with NTLV it helps only in rural no-record cells.
+- The gain needs NTL (1992+): 2000 / 2010 / 2020 only. Before 1990 nothing beat v5.7.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

@@ -1,4 +1,10 @@
-# Where we stopped (2026-11-26)
+# Where we stopped (2026-12-02)
+
+Strata run read 2026-12-02 (`docs/conus_plan.md` "Strata: result"): 2010 combined (NTL inside rural uncertain cells) -1.5 pp
+TEST tracts, gap counties -16 pp; 1940 / 1980 nothing chosen. Population maps 1900-2020 + GIF / MP4 in
+`results/validation/conus/pop_series/`. Next: report to Stefan.
+
+(older notes below)
 
 Running on Alpine (submitted 2026-11-26, 18 jobs, `bash sbatch/submit_conus.sh strata`, runbook section 32): four new 2010
 versions (`Dasy_CONUS_RF_v3_all_nby_{ntl,ntlv,pq5ntl,pq5ntlv}` = v5.7 + NTL / NTLV / + PLURAL pq5) features -> train ->
