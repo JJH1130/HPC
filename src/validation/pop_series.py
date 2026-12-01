@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "results" / "validation" / "conus" / "pop_series"
 NODATA = -9999.0
 ZERO = -9.0
+NODATA_GREY = "#cfcdc6"
 
 
 def block_sum(a: np.ndarray, valid: np.ndarray, k: int = 4):
@@ -71,19 +72,26 @@ def export(args):
         print(f"wrote {states} ({len(g)} states)")
 
 
+def state_rings(path: Path):
+    """State outlines from the exported GeoJSON as coordinate arrays (no geopandas needed)."""
+    if not path.exists():
+        return []
+    rings = []
+    for feat in json.loads(path.read_text())["features"]:
+        g = feat["geometry"]
+        polys = g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]
+        for poly in polys:
+            rings.extend(np.asarray(r) for r in poly)
+    return rings
+
+
 def render(args):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap, Normalize
-    gpd = None
-    try:
-        import geopandas as gpd
-    except ImportError:
-        pass
-    states = None
-    if gpd is not None and (OUT / "states.geojson").exists():
-        states = gpd.read_file(OUT / "states.geojson")
+    from matplotlib.collections import LineCollection
+    rings = state_rings(OUT / "states.geojson")
     # one sequential ramp, light (few people) -> dark (many); fixed range for every year
     cmap = LinearSegmentedColormap.from_list(
         "pop", ["#f3efe6", "#f2d9a6", "#e8a96a", "#d36d45", "#a83a3c", "#6b1f3a", "#2b0f2a"])
@@ -102,14 +110,15 @@ def render(args):
         px, py = 0.02 * (x1 - x0), 0.03 * (y1 - y0)
         fig, ax = plt.subplots(figsize=(12, 12 * (y1 - y0 + 2 * py) / (x1 - x0 + 2 * px) + 0.9), dpi=200)
         fig.patch.set_facecolor("white")
-        zero = np.where(v <= ZERO + 0.5, 1.0, np.nan)
-        ax.imshow(zero, cmap=LinearSegmentedColormap.from_list("z", ["#e9e7e1", "#e9e7e1"]), extent=extent,
-                  interpolation="nearest", zorder=1)
-        vv = np.where(v > ZERO + 0.5, v, np.nan)
+        if rings:   # land without a county total that year (no data) shows as grey under the raster
+            from matplotlib.collections import PolyCollection
+            ax.add_collection(PolyCollection(rings, facecolors=NODATA_GREY, edgecolors="none", zorder=1))
+        vv = np.where(v > ZERO + 0.5, v, vmin)   # 0 people = the lightest colour
+        vv[~land] = np.nan
         im = ax.imshow(vv, cmap=cmap, norm=Normalize(vmin, vmax, clip=True), extent=extent,
                        interpolation="nearest", zorder=2)
-        if states is not None:
-            states.boundary.plot(ax=ax, color="white", lw=0.35, alpha=0.9, zorder=3)
+        if rings:
+            ax.add_collection(LineCollection(rings, colors="white", linewidths=0.35, alpha=0.9, zorder=3))
         ax.set_xlim(x0 - px, x1 + px)
         ax.set_ylim(y0 - py, y1 + py)
         ax.set_axis_off()
@@ -123,6 +132,9 @@ def render(args):
         cb.ax.tick_params(labelsize=9, colors="#52514e", length=0)
         cb.outline.set_visible(False)
         cb.set_label("people per km² (1 km cells)", fontsize=9, color="#52514e")
+        from matplotlib.patches import Patch
+        fig.legend(handles=[Patch(facecolor=NODATA_GREY, label=f"no county population in the {year} census")],
+                   loc="lower left", bbox_to_anchor=(0.695, 0.105), frameon=False, fontsize=9, labelcolor="#52514e")
         out = OUT / f"pop_{year}.png"
         fig.savefig(out, dpi=200, bbox_inches="tight", facecolor="white")
         plt.close(fig)
