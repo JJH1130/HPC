@@ -88,6 +88,7 @@ def state_rings(path: Path):
 def render(args):
     import matplotlib
     matplotlib.use("Agg")
+    matplotlib.rcParams["font.family"] = "DejaVu Sans"   # the same font on the laptop and the cluster
     import matplotlib.pyplot as plt
     from matplotlib.colors import LinearSegmentedColormap, Normalize
     from matplotlib.collections import LineCollection
