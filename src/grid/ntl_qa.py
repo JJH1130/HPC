@@ -20,15 +20,23 @@ for NTL), one row per year:
               --top counties per year with the most edge glow cells (with zones_{YEAR}.csv names).
 With several --layer (e.g. NTL NTLV), qa/ntl_edges_compare.csv puts the edge / interior lines of every layer and
 year side by side (also logged).
+--pair A B (Strata 3, docs/conus_plan.md "Strata 3 (NTLV Version2 for every year)": NTLV = Version1 2000 / 2010 +
+Version2 2020, NTLV2 = Version2 in every year) compares two layers cell by cell in every year they share, over the zone
+cells with a value in both (logged, written to qa/<a>_<b>_pair.csv and --pair-out): Pearson r of the values and of
+log(1 + value), Spearman rho, totals and B / A, lit shares, cells lit in only one, the lit share of BUI = 0 cells and
+the mean on BUI = 0 cells over the mean on built cells, max |B - A|, identical (values and nodata) and the sha256 of
+both files. --pair-equal-years: those years must be identical (same source file), else a failure.
 
 Fails (after writing the CSVs) if a DN layer has a value outside 0-63 or a year without a bright cell in the box
-(rule unchanged since 2026-10-06; a change is on hold, docs/open_items.md), or a radiance layer has a negative value.
+(rule unchanged since 2026-10-06; a change is on hold, docs/open_items.md), a radiance layer has a negative value, or
+a --pair-equal-years year of the pair is not identical.
 For a radiance layer, no bright cell in the box is only a warning (no rule history). A centroid shift >= 1 km is
 logged as a warning (the design expects well under 1 km).
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import logging
 import sys
 from pathlib import Path
@@ -66,6 +74,10 @@ def parse_args(argv=None):
     p.add_argument("--glow-rad", type=float, default=10.0,
                    help="radiance (nW/cm2/sr) of a 'glow' cell, radiance layers (no calibration to DN 30; logged only)")
     p.add_argument("--top", type=int, default=15, help="counties per year in <layer>_glow_counties.csv")
+    p.add_argument("--pair", nargs=2, metavar=("A", "B"), help="compare two layers cell by cell (e.g. NTLV NTLV2)")
+    p.add_argument("--pair-equal-years", type=int, nargs="*", default=[],
+                   help="--pair: years in which the two layers must be identical (same source)")
+    p.add_argument("--pair-out", type=Path, help="--pair: also write the table here (e.g. results/.../ntlv_v1_v2.csv)")
     return p.parse_args(argv)
 
 
@@ -195,6 +207,53 @@ def layer_year(name, year, val, nd_val, t, crs, zones, bui, masks, prev, args):
     return r, top, fail, ((year, r["centroid_x"], r["centroid_y"]) if hit.any() else prev)
 
 
+def sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def pair_year(names, year, pa: Path, pb: Path, zones, bui) -> dict:
+    """Cell-by-cell comparison of two layers of one year (module docstring, --pair)."""
+    a, nda, ta, _ = read(pa)
+    b, ndb, tb, _ = read(pb)
+    if a.shape != zones.shape or b.shape != zones.shape or ta != tb:
+        sys.exit(f"ERROR: {year}: {names} and the zones are not on the same grid")
+    ma, mb = nodata_mask(a, nda), nodata_mask(b, ndb)
+    ident = bool(np.array_equal(ma, mb) and np.array_equal(np.where(ma, 0, a), np.where(mb, 0, b)))
+    m = (zones > 0) & ~ma & ~mb
+    x, z = a[m].astype(np.float64), b[m].astype(np.float64)
+    b0 = (bui[m] == 0)
+    r = {"year": year, "layer_a": names[0], "layer_b": names[1], "identical": ident, "zone_cells": int(m.sum()),
+         "zone_cells_nodata_a": int(((zones > 0) & ma).sum()), "zone_cells_nodata_b": int(((zones > 0) & mb).sum())}
+    if x.size:
+        r.update(pearson=float(np.corrcoef(x, z)[0, 1]), pearson_log1p=float(np.corrcoef(np.log1p(np.maximum(x, 0)),
+                                                                                         np.log1p(np.maximum(z, 0)))[0, 1]),
+                 spearman=float(spearmanr(x, z).statistic), total_a=float(x.sum()), total_b=float(z.sum()),
+                 total_b_over_a=float(z.sum() / x.sum()) if x.sum() else np.nan,
+                 lit_share_a=float((x > 0).mean()), lit_share_b=float((z > 0).mean()),
+                 lit_only_a=int(((x > 0) & (z <= 0)).sum()), lit_only_b=int(((z > 0) & (x <= 0)).sum()),
+                 max_abs_diff=float(np.abs(z - x).max()))
+        for k, v in (("a", x), ("b", z)):
+            r[f"lit_bui0_share_{k}"] = float((v[b0] > 0).mean()) if b0.any() else np.nan
+            m0 = float(v[b0].mean()) if b0.any() else np.nan
+            m1 = float(v[~b0].mean()) if (~b0).any() else np.nan
+            r[f"bui0_to_built_{k}"] = m0 / m1 if m1 else np.nan
+    r.update(sha256_a=sha256(pa), sha256_b=sha256(pb), file_a=str(pa), file_b=str(pb))
+    log.info("  PAIR %s %d: identical %s | %d zone cells | Pearson %.4f, log1p %.4f, Spearman %.4f | totals %.4g / %.4g "
+             "(B / A %.4f) | lit share %.4f / %.4f, lit in A only %d, in B only %d | lit share of BUI 0 cells %.4f / "
+             "%.4f | BUI 0 / built mean %.4f / %.4f | max |B - A| %.4g", "/".join(names), year, ident,
+             r["zone_cells"], r.get("pearson", np.nan), r.get("pearson_log1p", np.nan), r.get("spearman", np.nan),
+             r.get("total_a", np.nan), r.get("total_b", np.nan), r.get("total_b_over_a", np.nan),
+             r.get("lit_share_a", np.nan), r.get("lit_share_b", np.nan), r.get("lit_only_a", -1),
+             r.get("lit_only_b", -1), r.get("lit_bui0_share_a", np.nan), r.get("lit_bui0_share_b", np.nan),
+             r.get("bui0_to_built_a", np.nan), r.get("bui0_to_built_b", np.nan), r.get("max_abs_diff", np.nan))
+    log.info("  PAIR %s %d sha256: %s %s | %s %s", "/".join(names), year, r["sha256_a"], pa.name, r["sha256_b"], pb.name)
+    return r
+
+
 def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s",
                         datefmt="%H:%M:%S", stream=sys.stdout)
@@ -208,6 +267,20 @@ def main(argv=None):
         if not entries or entries[0]["years"] is None:
             sys.exit(f"ERROR: no yearly layer {name!r} in {args.config}")
         years_of[name] = entries[0]["years"]
+    pair_years = []
+    if args.pair:
+        py = []
+        for name in args.pair:
+            entries = [layer for layer in cfg["layers"] if layer["name"] == name]
+            if not entries or entries[0]["years"] is None:
+                sys.exit(f"ERROR: --pair: no yearly layer {name!r} in {args.config}")
+            py.append(set(entries[0]["years"]))
+        pair_years = sorted(py[0] & py[1])
+        if not set(args.pair_equal_years) <= set(pair_years):
+            sys.exit(f"ERROR: --pair-equal-years {args.pair_equal_years} not all in the pair's years {pair_years}")
+        log.info("pair %s: years %s, identical required in %s", args.pair, pair_years, args.pair_equal_years)
+    elif args.pair_equal_years or args.pair_out:
+        sys.exit("ERROR: --pair-equal-years / --pair-out need --pair")
     cut = args.cutout_root / cfg["name"]
     log.info("cutout %s | layers %s | box %g km around (%.2f, %.2f) | DN layers %s: DN >= %d, others: >= p%g of the "
              "lit zone cells", cut, years_of, args.box_km, args.lon, args.lat, sorted(DN_LAYERS), args.bright,
@@ -217,7 +290,8 @@ def main(argv=None):
     tops = {n: [] for n in args.layer}
     prev = {n: None for n in args.layer}
     fail = []
-    for year in sorted({y for ys in years_of.values() for y in ys}):
+    pair_rows = []
+    for year in sorted({y for ys in years_of.values() for y in ys} | set(pair_years)):
         zones, _, zt, _ = read(cut / "zones" / f"zones_{year}.tif")
         bui, _, bt, _ = read(cut / "layers" / "BUI" / f"{year}_BUI.tif")
         if bt != zt or bui.shape != zones.shape:
@@ -240,6 +314,17 @@ def main(argv=None):
                     log.info("  %s %d: counties with the most edge glow cells:\n%s", name, year,
                              top.to_string(index=False))
             rows[name].append(r)
+        if year in pair_years:
+            a, b = args.pair
+            pr = pair_year(args.pair, year, cut / "layers" / a / f"{year}_{a}.tif", cut / "layers" / b / f"{year}_{b}.tif",
+                           zones, bui)
+            pr["must_be_identical"] = year in args.pair_equal_years
+            pair_rows.append(pr)
+            if pr["must_be_identical"] and not pr["identical"]:
+                fail.append(f"{b} {year} != {a} {year} (same source file expected; max |B - A| "
+                            f"{pr.get('max_abs_diff')})")
+            elif pr["must_be_identical"]:
+                log.info("  PAIR MATCH %d: %s = %s (values and nodata)", year, b, a)
         del zones, bui, masks
 
     qdir = cut / "qa"
@@ -259,6 +344,17 @@ def main(argv=None):
                      "cells; bui0_to_built = mean on BUI 0 cells / mean on built cells):\n%s",
                      side.round(4).to_string(index=False))
         log.info("wrote %s", path)
+    if args.pair:
+        pt = pd.DataFrame(pair_rows)
+        outs = [qdir / f"{args.pair[0].lower()}_{args.pair[1].lower()}_pair.csv"] + ([args.pair_out] if args.pair_out
+                                                                                    else [])
+        for path in outs:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            pt.to_csv(path, index=False)
+            log.info("wrote %s", path)
+        with pd.option_context("display.width", 250, "display.max_columns", 40):
+            log.info("pair %s side by side:\n%s", args.pair, pt.drop(columns=["file_a", "file_b", "sha256_a",
+                                                                              "sha256_b"]).round(4).T.to_string())
     if fail:
         sys.exit("ERROR: NTL QA failed:\n  " + "\n  ".join(fail))
     log.info("DONE")

@@ -25,6 +25,16 @@ cells ordered by another model; docs/handoff/strata_request.md):
                     year sets by hand, 1980 strata from PLURAL 2010, TEST changes leave the path, a changed strata-run
                     number stops
   (kept years with --files: tests/test_v57all.py test_kept_years)
+  Strata 3 (docs/handoff/strata3_ntlv2_request.md):
+  test_s3_configs   NTLV2 layer = NTLV's settings (one 2020 source), ntlv2 / pq5ntlv2 = v5.7's eras + one addition
+                    (CONFIG OK), config and strata3-block mutations reported / stop, the real transfer with ntlv2
+  test_ntlv_pair    ntl_qa.py --pair: identical 2020, V1 vs V2 numbers by hand, a changed NTLV2 2020 cell fails after
+                    writing; kept_years_check snapshot of files only
+  test_twin         twin features equal after the rename (a changed value -> exit 1); same seed = SAME MODEL, another
+                    seed = MODEL DIFFERS
+  test_strata3_run  end to end on the strata world (+ a new 2010 score ntl2): 2010 single swaps + search from scratch by
+                    hand, strata2 rows recomputed = its file, transfer (fallback) / per year by hand, a changed strata2
+                    number (TEST row or set score) stops
 """
 from __future__ import annotations
 
@@ -639,9 +649,378 @@ def test_search_run(tmp: Path):
           "year by hand, 1980 strata from PLURAL 2010, TEST changes leave the path, a changed run number stops")
 
 
+# ---------------------------------------------------------------- Strata 3: NTLV Version2 for every year
+
+def real_s3():
+    cfg = load_config(REPO / "configs" / "external_grids.yaml")
+    st = sm.st_config(cfg)
+    s2 = sm.s2_config(cfg, st)
+    return cfg, st, s2, sm.s3_config(cfg, st, s2)
+
+
+def test_s3_configs(tmp: Path):
+    import os
+
+    import common
+    old = os.getcwd()
+    os.chdir(REPO)
+    try:
+        assert common.LAYER_FEATURES["ntlv2"] == "NTLV2" and common.LAYER_FEATURES["ntlv"] == "NTLV"
+        sys.path.insert(0, str(REPO / "src" / "grid"))
+        import make_cutout as mc
+        lay = {x["name"]: x for x in mc.load_config(REPO / "configs" / "conus_study_area.yaml")["layers"]}
+        a, b = lay["NTLV"], lay["NTLV2"]
+        assert b["years"] == [2000, 2010, 2020] and "/v2/{YEAR}/" in b["path"] and not b.get("path_by_year")
+        assert all(a[k] == b[k] for k in ("resampling", "dtype", "nodata_to"))
+        assert a["path_by_year"][2020] == b["path"]                     # NTLV 2020 = NTLV2 2020: one source file
+        cfg, st, s2, s3 = real_s3()
+        assert sm.s3_check_configs(st, s3) == []
+        assert s3["years"] == [2000, 2020] and list(s3["scores"][2010]) == ["pq5", "ntl", "ntlv2", "pq5ntl", "pq5ntlv2"]
+        assert s3["scores"][2000] == {"ntl": "Dasy_CONUS_RF_v3_all_nby_ntl", "ntlv2": "Dasy_CONUS_RF_v3_all_nby_ntlv2"}
+        assert s3["scores"][2020] == {"ntlv2": "Dasy_CONUS_RF_v3_all_nby_ntlv2"} and s3["new_eras"] == {"ntlv2": [2000, 2020]}
+        base = yaml.safe_load(Path(st["model_config"]).read_text(encoding="utf-8"))
+        m = yaml.safe_load(Path(s3["new_versions"]["ntlv2"]["config"]).read_text(encoding="utf-8"))
+        assert m["years"] == [2000, 2010, 2020]
+        for y in (2000, 2010, 2020):
+            assert m["eras"][f"Y{y}"]["features"] == base["eras"][f"Y{y}"]["features"] + ["ntlv2"]
+        q = yaml.safe_load(Path(s3["new_versions"]["pq5ntlv2"]["config"]).read_text(encoding="utf-8"))
+        assert q["eras"] == {"Y2010": {"years": [2010], "features": base["eras"]["Y2010"]["features"] + ["ntlv2",
+                                                                                                         "plural"]}}
+        # the old ntlv versions next to the new ones: same file apart from the feature / version names
+        for new, oldc in (("ntlv2", "configs/conus_rf_v3_all_nby_ntlv.yaml"),
+                          ("pq5ntlv2", "configs/conus_rf_v3_all_nby_pq5ntlv.yaml")):
+            n = yaml.safe_load(Path(s3["new_versions"][new]["config"]).read_text(encoding="utf-8"))
+            o = yaml.safe_load(Path(oldc).read_text(encoding="utf-8"))
+            for k in set(n) | set(o):
+                if k not in ("version", "eras", "feature_groups"):
+                    assert n.get(k) == o.get(k), (new, k)
+        muts = {
+            "y2000 ntlv": (lambda c: c["eras"]["Y2000"]["features"].__setitem__(-1, "ntlv")),
+            "y2020 dropped": (lambda c: (c["eras"].pop("Y2020"), c.__setitem__("years", [2000, 2010]))),
+            "search": (lambda c: c["search"].update(n_iter=20)),
+            "group": (lambda c: c["feature_groups"].__setitem__("Night lights", ["ntlv"])),
+        }
+        for name, fn in muts.items():
+            _, st2, _, s32 = real_s3()
+            c = yaml.safe_load(Path(s32["new_versions"]["ntlv2"]["config"]).read_text(encoding="utf-8"))
+            fn(c)
+            c["study_area"] = str(REPO / c["study_area"])
+            dst = tmp / f"mut3_{name.replace(' ', '_')}.yaml"
+            dst.write_text(yaml.safe_dump(c, sort_keys=False))
+            s32["new_versions"]["ntlv2"]["config"] = str(dst)
+            assert sm.s3_check_configs(st2, s32), name
+        _, st2, _, s32 = real_s3()
+        c = yaml.safe_load(Path(s32["new_versions"]["pq5ntlv2"]["config"]).read_text(encoding="utf-8"))
+        c["plural"]["classes"] = 3
+        c["study_area"] = str(REPO / c["study_area"])
+        (tmp / "mut3_plural.yaml").write_text(yaml.safe_dump(c, sort_keys=False))
+        s32["new_versions"]["pq5ntlv2"]["config"] = str(tmp / "mut3_plural.yaml")
+        assert any("plural block" in p for p in sm.s3_check_configs(st2, s32))
+        # strata3 block mutations stop
+        for mut, msg in ((lambda c: c["strata3"]["scores"][2010].__setitem__("ntl", "X"), "a label names one"),
+                         (lambda c: c["strata3"]["transfer"].pop("pq5ntlv2"), "transfer keys"),
+                         (lambda c: c["strata3"]["new_eras"].__setitem__("ntlv2", [2000]), "needs its era"),
+                         (lambda c: c["strata3"].__setitem__("years", [2000]), "strata3.scores years"),
+                         (lambda c: (c["strata3"].__setitem__("years", [2000]), c["strata3"]["scores"].pop(2020)),
+                          "must be strata2's"),
+                         (lambda c: c["strata3"]["scores"][2000].__setitem__("ntlv2", "Y"), "!= the 2010 score"),
+                         (lambda c: c["strata3"].pop("twin"), "strata3.twin missing")):
+            c = load_config(REPO / "configs" / "external_grids.yaml")
+            mut(c)
+            st_ = sm.st_config(c)
+            assert msg in expect_exit(sm.s3_config, c, st_, sm.s2_config(c, st_)), msg
+        # the real transfer: pq5 -> v57, pq5ntl -> ntl (2020: ntlv2), pq5ntlv2 -> ntlv2
+        final = {s: "v57" for s in sm.STRATA9}
+        final.update({1: "ntl", 2: "ntlv2", 3: "pq5", 4: "pq5ntl", 5: "pq5ntlv2"})
+        want = {2000: ["v57", "ntl", "ntlv2", "v57", "ntl", "ntlv2"],
+                2020: ["v57", "ntlv2", "ntlv2", "v57", "ntlv2", "ntlv2"]}
+        for y, wnt in want.items():
+            tset, rules = sm.transfer_set(final, s3["transfer"], s3["transfer_fallback"], ["v57", *s3["scores"][y]])
+            assert [tset[s] for s in range(6)] == wnt and all(tset[s] == "v57" for s in range(6, 9)), (y, tset)
+        assert "no ntl" in rules["ntl"][1] and rules["ntlv2"][1] == "same feature"
+        assert sm.main(["config"]) == 0
+    finally:
+        os.chdir(old)
+    print("ok strata3 configs: NTLV2 layer = NTLV's settings, ntlv2 / pq5ntlv2 = v5.7 eras + one addition (CONFIG OK), "
+          "mutations reported, strata3 block mutations stop, transfer with ntlv2 by hand")
+
+
+def test_ntlv_pair(tmp: Path):
+    """ntl_qa.py --pair: NTLV2 2020 = NTLV 2020 (else a failure after writing), V1 vs V2 numbers by hand; kept_years_check
+    snapshot of files only."""
+    sys.path.insert(0, str(REPO / "src" / "grid"))
+    import ntl_qa
+    from scipy.stats import spearmanr
+    rng = np.random.default_rng(3)
+    h, w_ = 40, 50
+    gt = from_origin(1_900_000.0, 2_500_000.0, 250.0, 250.0)              # around Boston in ESRI:102039
+    cut = tmp / "cut" / "box"
+    zones = np.zeros((h, w_), np.int32)
+    zones[2:38, 3:47] = 1 + (np.arange(36)[:, None] // 12) * 4 + (np.arange(44)[None, :] // 11)
+    bui = np.where(rng.random((h, w_)) < 0.5, 0.0, rng.uniform(1, 100, (h, w_)))
+    lay = {}
+    for y in (2000, 2020):
+        import rasterio
+        zp = cut / "zones" / f"zones_{y}.tif"
+        zp.parent.mkdir(parents=True, exist_ok=True)
+        with rasterio.open(zp, "w", driver="GTiff", width=w_, height=h, count=1, dtype="int32", crs=OUR,
+                           transform=gt) as d:
+            d.write(zones, 1)
+        pd.DataFrame({"zone_id": range(1, 13), "GISJOIN": [f"G{i}" for i in range(1, 13)]}).to_csv(
+            cut / "zones" / f"zones_{y}.csv", index=False)
+        write(cut / "layers" / "BUI" / f"{y}_BUI.tif", bui, gt, OUR, None)
+        a = np.where(rng.random((h, w_)) < 0.3, 0.0, rng.gamma(2.0, 5.0, (h, w_)))
+        b = a.copy() if y == 2020 else np.where(rng.random((h, w_)) < 0.2, 0.0, a * rng.uniform(0.5, 2.0, (h, w_)))
+        lay[y] = (a, b)
+        write(cut / "layers" / "NTLV" / f"{y}_NTLV.tif", a, gt, OUR, None)
+        write(cut / "layers" / "NTLV2" / f"{y}_NTLV2.tif", b, gt, OUR, None)
+    conf = tmp / "study.yaml"
+    conf.write_text(yaml.safe_dump({"name": "box", "years": [2000, 2020], "states": "all", "layers": [
+        {"name": "NTLV", "path": "x/{YEAR}/*.tif", "years": [2000, 2020], "resampling": "nearest", "dtype": "float32"},
+        {"name": "NTLV2", "path": "y/{YEAR}/*.tif", "years": [2000, 2020], "resampling": "nearest",
+         "dtype": "float32"}]}))
+    out = tmp / "res" / "ntlv_v1_v2.csv"
+    argv = ["--config", str(conf), "--cutout-root", str(tmp / "cut"), "--layer", "NTLV2", "--pair", "NTLV", "NTLV2",
+            "--pair-equal-years", "2020", "--pair-out", str(out), "--edge-km", "1"]
+    ntl_qa.main(argv)
+    t = pd.read_csv(out).set_index("year")
+    assert (cut / "qa" / "ntlv_ntlv2_pair.csv").exists() and (cut / "qa" / "ntlv2_qa.csv").exists()
+    assert bool(t.loc[2020, "identical"]) and not bool(t.loc[2000, "identical"]) and t.loc[2020, "must_be_identical"]
+    a, b = lay[2000]
+    m = zones > 0
+    x, z = a[m].astype(np.float32).astype(float), b[m].astype(np.float32).astype(float)
+    r = t.loc[2000]
+    assert np.isclose(r["pearson"], np.corrcoef(x, z)[0, 1]) and np.isclose(r["spearman"], spearmanr(x, z).statistic)
+    assert np.isclose(r["total_a"], x.sum()) and np.isclose(r["total_b_over_a"], z.sum() / x.sum())
+    b0 = bui[m] == 0
+    assert np.isclose(r["lit_bui0_share_b"], (z[b0] > 0).mean()) and r["lit_only_b"] == ((z > 0) & (x <= 0)).sum()
+    assert np.isclose(r["pearson_log1p"], np.corrcoef(np.log1p(x), np.log1p(z))[0, 1])
+    assert np.isclose(t.loc[2020, "pearson"], 1.0) and t.loc[2020, "max_abs_diff"] == 0
+    assert t.loc[2020, "sha256_a"] != "" and len(t.loc[2020, "sha256_b"]) == 64
+    # NTLV2 2020 != NTLV 2020 -> a failure (the table still written)
+    a2 = lay[2020][0].copy()
+    a2[10, 10] += 1.0
+    write(cut / "layers" / "NTLV2" / "2020_NTLV2.tif", a2, gt, OUR, None)
+    out.unlink()
+    msg = expect_exit(ntl_qa.main, argv)
+    assert "NTLV2 2020 != NTLV 2020" in msg and out.exists() and not bool(pd.read_csv(out).set_index("year").loc[
+        2020, "identical"])
+    assert "not all in the pair's years" in expect_exit(ntl_qa.main, argv[:-4] + ["--pair-equal-years", "2010"])
+    # kept_years_check: a snapshot of files only; a change -> DIFFERS
+    import kept_years_check as kc
+    js = tmp / "kept.json"
+    f1, f2 = cut / "layers" / "NTLV" / "2000_NTLV.tif", cut / "layers" / "NTLV" / "2020_NTLV.tif"
+    assert kc.main(["snapshot", "--json", str(js), "--files", str(f1), str(f2)]) == 0
+    assert kc.main(["check", "--json", str(js)]) == 0
+    assert "--files alone" in expect_exit(kc.main, ["snapshot", "--json", str(js), "--years", "2000", "--files",
+                                                     str(f1)])
+    write(f2, a2, gt, OUR, None)
+    assert kc.main(["check", "--json", str(js)]) == 1
+    print("ok ntlv pair: identical 2020 / V1 vs V2 numbers by hand, a changed 2020 cell fails; files-only snapshot")
+
+
+def test_twin(tmp: Path):
+    """strata.py twin: county features equal after the rename (else exit 1); models: same seed = SAME MODEL, another seed
+    = MODEL DIFFERS."""
+    import json
+    import os
+
+    import joblib
+    from sklearn.ensemble import RandomForestRegressor
+    rng = np.random.default_rng(5)
+    root = tmp / "dasym" / "conus"
+    n = 60
+    base = pd.DataFrame({"year": 2020, "GISJOIN": [f"G{i:04d}" for i in range(n)], "bui": rng.random(n),
+                         "ntlv": rng.random(n), "pop": rng.integers(100, 9999, n).astype(float)})
+    base["y"] = np.log(base["pop"])
+    mk = {"Dasy_CONUS_RF_v3_all_nby_ntlv": "ntlv", "Dasy_CONUS_RF_v3_all_nby_ntlv2": "ntlv2"}
+
+    def build(seed2: int):
+        for v, f in mk.items():
+            e = root / v / "Y2020"
+            (e / "features").mkdir(parents=True, exist_ok=True)
+            (e / "model").mkdir(parents=True, exist_ok=True)
+            cf = base.rename(columns={"ntlv": f})
+            cf.to_csv(e / "features" / "county_features.csv", index=False)
+            seed = seed2 if f == "ntlv2" else 42
+            X = cf[["bui", f]]
+            m = RandomForestRegressor(n_estimators=20, random_state=seed).fit(X, cf["y"])
+            joblib.dump({"model": m, "features": ["bui", f], "version": v}, e / "model" / "rf.joblib")
+            (e / "model" / "best_params.json").write_text(json.dumps({"n_estimators": 20}))
+            pred = m.predict(X)
+            pd.DataFrame({"GISJOIN": cf["GISJOIN"], "y": cf["y"], "y_hat": pred}).to_csv(
+                e / "model" / "test_predictions.csv", index=False)
+            pd.DataFrame({"GISJOIN": cf["GISJOIN"], "y": cf["y"], "oof": pred}).to_csv(
+                e / "model" / "oof_predictions.csv", index=False)
+            write(root / v / "predictions" / "pop_2020.tif", np.tile(pred[:50], (4, 1)), from_origin(0, 0, 250, 250),
+                  OUR, -9999.0)
+
+    out = tmp / "out"
+    args = ["twin", "--dasym-root", str(tmp / "dasym"), "--out-dir", str(out)]
+    old = os.getcwd()
+    os.chdir(REPO)
+    try:
+        build(42)
+        assert sm.main(args + ["--step", "features"]) == 0
+        assert sm.main(args + ["--step", "models"]) == 0
+        t = pd.read_csv(out / "twin_2020.csv").set_index("item")
+        assert not t.loc["model file sha256", "equal"] and t.loc["fitted model", "equal"] and t.loc["verdict", "equal"]
+        assert t.loc["verdict", "note"].startswith("SAME MODEL") and t.loc["pop_2020.tif", "equal"]
+        build(7)                                                            # another seed: other trees
+        assert sm.main(args + ["--step", "models"]) == 0
+        t = pd.read_csv(out / "twin_2020.csv").set_index("item")
+        assert not t.loc["fitted model", "equal"] and t.loc["verdict", "note"].startswith("MODEL DIFFERS")
+        f = root / "Dasy_CONUS_RF_v3_all_nby_ntlv2" / "Y2020" / "features" / "county_features.csv"
+        cf = pd.read_csv(f)
+        cf.loc[3, "ntlv2"] += 1e-12
+        cf.to_csv(f, index=False)
+        assert sm.main(args + ["--step", "features"]) == 1
+        assert "twin needs --step" in expect_exit(sm.main, args)
+        # same parameters, other trees (here: other targets) -> found in the trees, field by field
+        X = base[["bui", "ntlv"]]
+        m1 = RandomForestRegressor(n_estimators=5, random_state=1).fit(X, base["y"])
+        m2 = RandomForestRegressor(n_estimators=5, random_state=1).fit(X.rename(columns={"ntlv": "ntlv2"}),
+                                                                       base["y"] + 0.5)
+        same, note = sm.same_fit(m2, m1, {"ntlv": "ntlv2"})
+        assert not same and "estimators_" in note, note
+        assert sm.same_fit(m1, joblib.load(joblib.dump(m1, tmp / "m1.joblib")[0]), {})[0]   # pickled = same
+    finally:
+        os.chdir(old)
+    print("ok twin: features equal after the rename / a changed value -> exit 1; same seed = SAME MODEL, another seed "
+          "= MODEL DIFFERS")
+
+
+def s3_world(tmp: Path, w: dict, run_dir: Path, s2_dir: Path, name: str = "s3") -> Path:
+    cfg = yaml.safe_load(s2_world(tmp, w, run_dir).read_text())
+    cfg["strata3"] = {"search_year": 2010, "breaks_dir": str(run_dir), "reference_dir": str(s2_dir), "max_passes": 5,
+                      "years": [1980], "scores": {2010: {"pq5": "V57PQ5", "ntl2": "V57NTL2"}, 1980: {"pq5": "V57PQ5"}},
+                      "new_versions": {}, "new_eras": {}, "plural_year": 2010,
+                      "transfer": {"v57": "v57", "pq5": "pq5", "ntl2": "ntl2"}, "transfer_fallback": {"ntl2": "pq5"},
+                      "layer_source": {1980: "t", 2010: "t"},
+                      "twin": {"version": "a", "of": "b", "year": 2010, "rename": {}}}
+    cp = tmp / f"grids_{name}.yaml"
+    cp.write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return cp
+
+
+def test_strata3_run(tmp: Path):
+    w = strata_world(tmp)
+    run1, s2o = tmp / "strata_run", tmp / "s2"
+    assert sm.main(args_for(w, run1)) == 0
+    assert sm.main(s2_args(w, s2_world(tmp, w, run1), s2o)) == 0
+    # the new candidate: another good score (observed tract people with other noise), 0 in county 2
+    rng = np.random.default_rng(11)
+    ntl2 = np.where(w["mask"][2010], w["ntl"] * rng.uniform(0.6, 1.4, (H, W)), 0.0)
+    ntl2[(w["zones"] == 2)] = 0.0
+    write(w["dasym"] / "conus" / "V57NTL2" / "predictions" / "pop_2010.tif",
+          np.where(w["mask"][2010], ntl2, -9999.0), w["gt"], OUR, -9999.0)
+    ntl2 = ntl2.astype(np.float32)
+    cp = s3_world(tmp, w, run1, s2o)
+    out = tmp / "s3out"
+    s3a = ["strata3", *s2_args(w, cp, out)[1:]]
+    assert sm.main(s3a + ["--check"]) == 0 and not out.exists()
+    assert sm.main(s3a) == 0
+    assert sorted(p.name for p in out.iterdir()) == ["chosen_by_year.csv", "final_set.csv", "search_path.csv",
+                                                     "strata3_mdape.png", "test_metrics.csv", "transfer_rules.csv"]
+    br = pd.read_csv(run1 / "breaks.csv", float_precision="round_trip")
+    b = br[br["section"] == "break"].set_index("name")["value"]
+    pt = types_of(w["pl"][2010], float(b["t1"]), float(b["t2"]))
+    scores = {2010: {"pq5": w["pq5"], "ntl": w["ntl"], "ntl2": ntl2}, 1980: {"pq5": w["pq80"]}}
+    spart = dict(zip(pd.read_csv(w["split"])["GISJOIN"], pd.read_csv(w["split"])["part"]))
+
+    def tracts(y):
+        te = pd.read_csv(w["vroot"] / "conus" / "V57" / f"tract_errors_{y}.csv")
+        te = te[te["flag"] == "ok"].reset_index(drop=True)
+        part = te["zone_gisjoin"].map(spart).to_numpy()
+        return tract_index(te), te["pop_obs"].to_numpy(float), part == "train", part == "test"
+
+    def md(o, e):
+        return tv.metrics(o, e, np.ones(len(o)))["mdape"]
+
+    def est(y, choice):
+        ks, *_ = tracts(y)
+        return tract_sums(alloc_by_hand(w, y, pt, choice, scores[y]), ks, w["mask"][y])
+
+    def train(y, choice):
+        _, obs, trn, _ = tracts(y)
+        return md(obs[trn], est(y, choice)[trn])
+
+    v57 = {s: "v57" for s in sm.STRATA9}
+    cb = pd.read_csv(out / "chosen_by_year.csv")
+    sp = pd.read_csv(out / "search_path.csv")
+    # 2010 from scratch: single swaps from v57 by hand (candidates v57, pq5, ntl2; the strata2 score ntl not offered)
+    single = {}
+    for s in sm.STRATA9:
+        res = {k: train(2010, {**v57, s: k}) for k in ("v57", "pq5", "ntl2")}
+        single[s] = sm.choose(res, "v57", 0.1)[0]
+    assert list(cb[(cb["year"] == 2010) & (cb["set"] == "single")]["score"]) == [single[s] for s in sm.STRATA9]
+    assert "train_ntl" not in sp.columns or sp[sp["selection"] == "single_2010"]["train_ntl"].isna().all()
+    assert any(single[s] == "ntl2" for s in sm.STRATA9)
+    # then the coordinate search from it, replayed by hand
+    cur = dict(single)
+    p10 = sp[sp["selection"] == "search_2010"]
+    for _, r in p10.iterrows():
+        s = sm.TYPE_NAMES.index(r["area_type"]) * sm.NT + sm.GROUPS.index(r["group"])
+        assert r["current"] == cur[s]
+        res = {k: train(2010, {**cur, s: k}) for k in ("v57", "pq5", "ntl2")}
+        assert all(np.isclose(r[f"train_{k}"], vv, rtol=1e-6) for k, vv in res.items())
+        cur[s] = sm.choose(res, r["current"], 0.1)[0]
+        assert cur[s] == r["new"]
+    fs = pd.read_csv(out / "final_set.csv")
+    assert list(fs["final"]) == [cur[s] for s in sm.STRATA9] and list(fs["single"]) == [single[s] for s in sm.STRATA9]
+    s2final = pd.read_csv(s2o / "final_set.csv")
+    assert list(fs["s2_final"]) == list(s2final["final"])
+    assert np.isclose(fs["s2_final_train_mdape"].iloc[0], s2final["final_train_mdape"].iloc[0], rtol=1e-9)
+    # strata2 reference rows: recomputed = strata2's test_metrics.csv
+    tm = pd.read_csv(out / "test_metrics.csv")
+    old = pd.read_csv(s2o / "test_metrics.csv")
+    for y, pairs in ((2010, {"s2_start": "start", "s2_search": "search", "s2_full_ntl": "full_ntl"}),
+                     (1980, {"s2_transfer": "transfer", "s2_per_year": "per_year", "s2_full_pq5": "full_pq5"})):
+        for nm, om in pairs.items():
+            a = tm[(tm["year"] == y) & (tm["method"] == nm)].set_index("part")["mdape"]
+            o = old[(old["year"] == y) & (old["method"] == om)].set_index("part")["mdape"]
+            assert np.allclose(a.loc[o.index], o, rtol=1e-9, equal_nan=True), (y, nm)
+    assert set(tm[tm["year"] == 2010]["method"]) == {"v5.7", "s2_start", "s2_search", "s2_full_pq5", "s2_full_ntl",
+                                                     "single", "search", "full_pq5", "full_ntl2"}
+    assert set(tm[tm["year"] == 1980]["method"]) == {"v5.7", "s2_transfer", "s2_per_year", "s2_full_pq5", "transfer",
+                                                     "per_year", "full_pq5"}
+    _, obs, _, tst = tracts(2010)
+    r = tm[(tm["year"] == 2010) & (tm["method"] == "search") & (tm["part"] == "all")].iloc[0]
+    assert np.isclose(r["mdape"], md(obs[tst], est(2010, cur)[tst]), rtol=1e-6)
+    # 1980: transfer of the final set (ntl2 -> fallback pq5), per year by hand
+    tr80 = cb[(cb["year"] == 1980) & (cb["set"] == "transfer")]
+    tset = {s: {"v57": "v57", "pq5": "pq5", "ntl2": "pq5"}[cur[s]] for s in sm.STRATA9}
+    assert list(tr80["score"]) == [tset[s] for s in sm.STRATA9]
+    rules = pd.read_csv(out / "transfer_rules.csv").set_index("score_2010")
+    assert rules.loc["ntl2", "score"] == "pq5" and "no ntl2" in rules.loc["ntl2", "rule"]
+    s80 = {s: sm.choose({k: train(1980, {**v57, s: k}) for k in ("v57", "pq5")}, "v57", 0.1)[0] for s in sm.STRATA9}
+    assert list(cb[(cb["year"] == 1980) & (cb["set"] == "per_year_single")]["score"]) == [s80[s] for s in sm.STRATA9]
+    _, obs8, _, tst8 = tracts(1980)
+    r = tm[(tm["year"] == 1980) & (tm["method"] == "transfer") & (tm["part"] == "all")].iloc[0]
+    assert np.isclose(r["mdape"], md(obs8[tst8], est(1980, tset)[tst8]), rtol=1e-6)
+    assert set(cb["set"]) == {"single", "search", "transfer", "per_year_single", "per_year", "s2_start", "s2_search",
+                              "s2_transfer", "s2_per_year"}
+    # a changed strata2 number stops (TEST row; a set's stratum score), nothing written
+    for k, (f, mut) in enumerate((("test_metrics.csv", lambda t: t.__setitem__(
+            "mdape", t["mdape"] + np.where((t["method"] == "per_year") & (t["part"] == "all"), 0.01, 0.0))),
+                                  ("chosen_by_year.csv", lambda t: t.__setitem__(
+            "score", np.where((t["set"] == "search") & (t["score"] == "v57"), "pq5", t["score"]))))):
+        bad = tmp / f"s2_bad{k}"
+        shutil.copytree(s2o, bad)
+        t = pd.read_csv(bad / f)
+        mut(t)
+        t.to_csv(bad / f, index=False)
+        o3 = tmp / f"s3bad{k}"
+        assert "not reproduced" in expect_exit(sm.main, ["strata3", *s2_args(w, s3_world(tmp, w, run1, bad, f"b{k}"),
+                                                                              o3)[1:]])
+        assert not o3.exists()
+    print("ok strata3 run: 2010 single swaps + search by hand (fresh, ntl2 candidates), strata2 rows recomputed = its "
+          "file, transfer (ntl2 -> fallback) / per year by hand, a changed strata2 number stops")
+
+
 def main():
     tests = [test_breaks, test_swap, test_configs, test_run, test_search_unit, test_transfer_rules, test_path_by_year,
-             test_search_run]
+             test_search_run, test_s3_configs, test_ntlv_pair, test_twin, test_strata3_run]
     only = sys.argv[1:]
     for t in tests:
         if only and t.__name__ not in only:

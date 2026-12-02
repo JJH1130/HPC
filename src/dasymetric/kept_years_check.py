@@ -8,7 +8,8 @@ docs/handoff/v57_all_years_request.md): a snapshot of their files before the run
             qa/water_mask_by_year.csv, qa/reallocation_qa.csv (scratch) and, with --validation-dir, tract_errors_<year>.csv
             and the year's rows of metrics_by_year.csv (a rerun of the tract validation must give the same numbers) ->
             --out JSON. --files adds the sha256 of other files that must stay byte for byte (Strata 2: the NTL / NTLV
-            2000 / 2010 cutout layers while NTLV 2020 is cut).
+            2000 / 2010 cutout layers while NTLV 2020 is cut); --files alone (no version / years) = a snapshot of
+            files only (Strata 3: the NTL / NTLV cut files while NTLV2 is cut).
   check     (a job after the run) recomputes every item of the JSON: `MATCH <item>` or `DIFFERS <item>: before ... |
             after ...` per item, then one line `KEPT YEARS OK: n items` or `KEPT YEARS DIFFERS: k of n items`; exit 1 on a
             difference or a missing file (nothing depends on the job).
@@ -97,7 +98,7 @@ def snapshot(args) -> dict:
         except (OSError, KeyError) as e:
             sys.exit(f"ERROR: snapshot {name}: {e}")
 
-    for y in args.years:
+    for y in args.years or []:
         e = f"Y{y}"
         add(f"{y} scratch metrics.json", file_item, v / e / "model" / "metrics.json", "sha256")
         add(f"{y} scratch county_features.csv", file_item, v / e / "features" / "county_features.csv", "sha256")
@@ -148,12 +149,13 @@ def before(item: dict) -> str:
 def main(argv=None):
     args = parse_args(argv)
     if args.step == "snapshot":
-        if not (args.version_dir and args.results_dir and args.years):
-            sys.exit("ERROR: snapshot needs --version-dir, --results-dir and --years")
+        if not (args.version_dir and args.results_dir and args.years) and not (
+                args.files and not (args.version_dir or args.results_dir or args.years or args.validation_dir)):
+            sys.exit("ERROR: snapshot needs --version-dir, --results-dir and --years (+ --files), or --files alone")
         items = snapshot(args)
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps({"years": args.years, "items": items}, indent=1))
-        print(f"SNAPSHOT {len(items)} items of years {args.years} -> {args.json}")
+        args.json.write_text(json.dumps({"years": args.years or [], "items": items}, indent=1))
+        print(f"SNAPSHOT {len(items)} items of years {args.years or []} -> {args.json}")
         return 0
     if not args.json.exists():
         sys.exit(f"ERROR: {args.json} not found (snapshot before the run)")

@@ -38,9 +38,11 @@ from scipy import ndimage
 log = logging.getLogger("dasymetric")
 
 # Cell features (docs/dasymetric_v1.md, "Cell features"; v2 adds bldg_size, dist_built; v3 adds res_share,
-# rent_share, ntl; v4.1 adds d_10k ... d_250k; CONUS v3_ntlv adds ntlv = VIIRS-like NTL, layer NTLV). County feature =
-# mean over the county's cells. Which ones are used is set in configs/model.yaml.
-LAYER_FEATURES = {"bui": "BUI", "bupl": "BUPL", "bupr": "BUPR", "bua": "BUA", "ntl": "NTL", "ntlv": "NTLV"}
+# rent_share, ntl; v4.1 adds d_10k ... d_250k; CONUS v3_ntlv adds ntlv = VIIRS-like NTL, layer NTLV; Strata 3 adds
+# ntlv2 = the same with layer NTLV2, VIIRS-like NTL Version2 for every year). County feature = mean over the county's
+# cells. Which ones are used is set in configs/model.yaml.
+LAYER_FEATURES = {"bui": "BUI", "bupl": "BUPL", "bupr": "BUPR", "bua": "BUA", "ntl": "NTL", "ntlv": "NTLV",
+                  "ntlv2": "NTLV2"}
 # v4.1: km to the nearest PLURAL place of each size class that year (src/grid/place_dist.py, docs/dasymetric_v4_1.md;
 # layers/PLACEDIST/d_10k/{YEAR}_d_10k.tif, ...; 1940+ only)
 PLACE_DIST = ["d_10k", "d_20k", "d_50k", "d_100k", "d_250k"]

@@ -123,6 +123,13 @@
 #                                       # / + ntlv Y2000 Y2020 features / train / predict / validate -> kept_years_check
 #                                       # -> strata2 job (2010 search, 2000 / 2020 transfer + per year) + compare_models
 #                                       # (2000 / 2020); one submit
+#   bash sbatch/submit_conus.sh strata3 # Strata 3 (section 34; after VERSION=2 YEARS="2000 2010" ntlv_download.sh):
+#                                       # config + input check + snapshot of the NTL / NTLV cut files -> ntlv_check
+#                                       # NTLV2 -> NTLV2 cut (3 years) -> ntl_qa pair (NTLV2 2020 = NTLV 2020, else
+#                                       # stop; V1 vs V2) -> + ntlv2 (2000 / 2010 / 2020, twin check of Y2020) and
+#                                       # + pq5ntlv2 (2010) features / train / predict / validate -> kept check ->
+#                                       # strata3 job (2010 from scratch, 2000 / 2020 transfer + per year, strata2 rows
+#                                       # reproduced) + compare_models (2000 / 2010 / 2020); one submit
 #   bash sbatch/submit_conus.sh missed1980  # 1980 missed cells (after the GHS-BUILT-S download, section 28 block 0):
 #                                       # input check -> one job (GHS-POP / GHS-BUILT on BUI = 0 cells per county and
 #                                       # DEGURBA class, v5.7 / pq5 / v5.4 there, PLURAL capture curves)
@@ -200,10 +207,14 @@
 # strata2: new eras as v57all (features / train / predict per year) + one NTLV year cut (as the DEM cut); strata2 job =
 # three year passes of the strata run (job 36371466: 6 min) + the search on tract vectors: 12 cores, 1:30 h
 # (STRATA2_TIME; STRATA2_TASKS for more memory; estimates).
+# strata3: + ntlv2 = three eras (features 40 min, train 2:30, predict 1:30, validate 45 min, as v57all's 8 years scaled
+# down) and + pq5ntlv2 one era; NTLV2 cut of three years 1 h (NTLV 2020 alone: see strata2), ntl_qa one layer + the
+# pair 8 cores 45 min (QA_TIME; ntlv QA took 1.6 min per layer); twin checks 4 cores 30 min; strata3 job = strata2's
+# (job 36706954) with two more score maps per year: 12 cores, 1:30 h (STRATA3_TIME / STRATA3_TASKS; estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1467,6 +1478,101 @@ elif [[ $mode == strata2 ]]; then
          --years 2000 2020 --rank-features ntl ntlv --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv \
          --out $RV/strata2/model_comparison_2000_2020.csv)
     echo "ntlv_check $jn | cutout NTLV 2020 $jg$ids | strata2 $js | compare_models $jc" | tee logs/conus_strata2_jobs.txt
+elif [[ $mode == strata3 ]]; then
+    VAL="--name conus --state-prefix= --split configs/conus_split.csv --map-years --gap-share 0.05"
+    V57=Dasy_CONUS_RF_v3_all_nby V56=Dasy_CONUS_RF_v3_u070
+    D=$HISDAC_SCRATCH/dasymetric/conus
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    RD=results/dasymetric/conus
+    RV=results/validation/conus
+    TR=$DATA_ROOT/processed/tract
+    N2=$DATA_ROOT/raw/ntl/viirs_like/v2
+    miss=()  # everything is checked before anything is submitted
+    # configs: ntlv2 = v5.7's eras Y2000 / Y2010 / Y2020 + ntlv2, pq5ntlv2 = v5.7's Y2010 + ntlv2 + plural (strata.py config)
+    if ( activate_env hisdac && python -u src/validation/strata.py config ) > logs/conus_strata3_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_strata3_config.txt
+    else
+        miss+=("config check (logs/conus_strata3_config.txt)")
+        grep -E "CONFIG DIFFERS|ERROR" logs/conus_strata3_config.txt || tail -5 logs/conus_strata3_config.txt
+    fi
+    # NTLV2 sources (VIIRS-like Version2, block 0 of runbook section 34): exactly one .tif per year
+    for y in 2000 2010 2020; do
+        n=$(find "$N2/$y" -maxdepth 1 -name '*.tif' 2>/dev/null | wc -l)
+        if [[ $n == 1 ]]; then echo "NTLV2 $y source: $(find "$N2/$y" -maxdepth 1 -name '*.tif')"
+        else miss+=("$N2/$y/*.tif: $n files, one expected (VERSION=2 YEARS=\"2000 2010\" bash sbatch/ntlv_download.sh)"); fi
+    done
+    # cut files that must stay byte for byte (NTL 2000 / 2010, NTLV 2000 / 2010 Version1 + 2020 Version2)
+    KEEP="$CUT/layers/NTL/2000_NTL.tif $CUT/layers/NTL/2010_NTL.tif $CUT/layers/NTLV/2000_NTLV.tif $CUT/layers/NTLV/2010_NTLV.tif $CUT/layers/NTLV/2020_NTLV.tif"
+    for f in $KEEP $CUT/layers/PLURAL/2010_PLURAL.tif $CUT/window.json $CUT/layers/NOBUILT/NOBUILT.tif \
+             $CUT/layers/DEM/DEM.tif $CEN/counties_2010.gpkg; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in 2000 2010 2020; do
+        if [[ -f $CUT/layers/NTLV2/${y}_NTLV2.tif ]]; then echo "NOTE: $CUT/layers/NTLV2/${y}_NTLV2.tif exists (cut again by this chain)"; fi
+        for f in $CUT/zones/zones_$y.tif $CUT/zones/zones_$y.csv $CUT/layers/water_frac/${y}_water_frac.tif \
+                 $CUT/layers/Land_Use/RO/${y}_RO.tif $D/$V57/Y$y/model/rf.joblib $D/$V57/Y$y/model/oof_predictions.csv \
+                 $D/$V57/Y$y/model/test_predictions.csv $D/$V57/predictions/pop_$y.tif \
+                 $D/$V56/Y$y/features/county_features.csv $TR/tracts_$y.gpkg $RV/$V57/tract_errors_$y.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+        for l in BUI BUPL BUPR BUA; do
+            [[ -f $CUT/layers/$l/${y}_$l.tif ]] || miss+=("$CUT/layers/$l/${y}_$l.tif")
+        done
+    done
+    # the twin: + ntlv era Y2020 (same layer values as ntlv2 2020)
+    for f in $D/${V57}_ntlv/Y2020/features/county_features.csv $D/${V57}_ntlv/Y2020/model/rf.joblib \
+             $D/${V57}_ntlv/Y2020/model/best_params.json $D/${V57}_ntlv/Y2020/model/test_predictions.csv \
+             $D/${V57}_ntlv/Y2020/model/oof_predictions.csv $D/${V57}_ntlv/predictions/pop_2020.tif; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    # the strata / strata2 results (breaks, reference rows)
+    for f in $RV/strata/breaks.csv $RV/strata/chosen.csv $RV/strata/test_metrics.csv $RV/strata/strata_cells.csv \
+             $RV/strata2/chosen_by_year.csv $RV/strata2/test_metrics.csv \
+             results/hisdac_uncertainty/excluded_counties_t070.csv configs/conus_split.csv \
+             $RV/missed_cells_1980/county_missed_1980.csv; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for v in ntlv2 pq5ntlv2; do
+        if [[ -e $D/${V57}_$v ]]; then echo "NOTE: $D/${V57}_$v exists already (a rerun overwrites it)"; fi
+    done
+    # the strata3 job's own input list (the new maps: "made by this chain"; the strata2 maps must be there)
+    if bash sbatch/strata3.sh strata3 --check > logs/conus_strata3_check.txt 2>&1; then
+        grep -E "CHECK OK|NobuiltYear source|made by this chain|AREA TYPE|LAYER SOURCE|REFERENCE" logs/conus_strata3_check.txt || true
+    else
+        miss+=("strata3 inputs (logs/conus_strata3_check.txt)")
+        grep -E "MISSING|ERROR|CONFIG DIFFERS" logs/conus_strata3_check.txt || tail -5 logs/conus_strata3_check.txt
+    fi
+    echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (configs, NTLV2 sources 2000 / 2010 / 2020, NTL / NTLV cut files, cutout layers 2000 / 2010 / 2020 + PLURAL 2010, v5.7 eras / maps / tract files, + ntlv Y2020, strata / strata2 tables)"
+    if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+    # snapshot of the NTL / NTLV cut files before NTLV2 is cut
+    ( activate_env hisdac && python -u src/dasymetric/kept_years_check.py snapshot --json logs/conus_strata3_kept.json \
+        --files $KEEP ) || { echo "ERROR: snapshot failed, nothing submitted"; exit 1; }
+    jn=$(sub "" sbatch/ntlv_check.sh --layer NTLV2 --out results/cutout/conus/ntlv2_check.csv)
+    jg=$(sub "$jn" --ntasks=4 --time=${CUTOUT_TIME:-01:00:00} --export=ALL,CONFIG=$S,CENSUS_DIR=$CEN sbatch/grid_cutout.sh \
+         --layers NTLV2)
+    # NTLV2 2020 = NTLV 2020 (else exit 1: nothing after it runs) + Version1 vs Version2 2000 / 2010 (logged)
+    jq=$(sub "$jg" --ntasks=8 --time=${QA_TIME:-00:45:00} --export=ALL,CONFIG=$S sbatch/ntl_qa.sh --layer NTLV2 \
+         --pair NTLV NTLV2 --pair-equal-years 2020 --pair-out $RV/strata3/ntlv_v1_v2.csv)
+    jk=$(sub "$jq" sbatch/kept_years_check.sh --json logs/conus_strata3_kept.json)
+    C=configs/conus_rf_v3_all_nby_ntlv2.yaml
+    f1=$(sub "$jq" --ntasks=6 --time=${FEATURES_TIME:-00:40:00} --export=ALL,CONFIG=$C sbatch/dasymetric_features.sh)
+    w1=$(sub "$f1" --ntasks=4 --time=00:30:00 sbatch/strata3.sh twin --step features)      # else the chain stops
+    t1=$(sub "$w1" --ntasks=16 --time=${TRAIN_TIME:-02:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_train.sh)
+    p1=$(sub "$t1" --ntasks=32 --time=${PREDICT_TIME:-01:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_predict.sh)
+    m1=$(sub "$p1" --ntasks=4 --time=00:30:00 sbatch/strata3.sh twin --step models)        # report only
+    q1=$(sub "$p1" --ntasks=8 --time=${VALIDATE_TIME:-00:45:00} --export=ALL,COVERAGE= sbatch/validate_tract.sh \
+         --version ${V57}_ntlv2 --years 2000 2010 2020 $VAL --gap-version $V56)
+    C=configs/conus_rf_v3_all_nby_pq5ntlv2.yaml
+    f2=$(sub "$jq" --ntasks=6 --time=${FEATURES_TIME:-00:40:00} --export=ALL,CONFIG=$C sbatch/dasymetric_features.sh)
+    t2=$(sub "$f2" --ntasks=16 --time=${TRAIN_TIME:-02:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_train.sh)
+    p2=$(sub "$t2" --ntasks=32 --time=${PREDICT_TIME:-01:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_predict.sh)
+    q2=$(sub "$p2" --ntasks=8 --time=${VALIDATE_TIME:-00:45:00} --export=ALL,COVERAGE= sbatch/validate_tract.sh \
+         --version ${V57}_pq5ntlv2 --years 2010 $VAL --gap-version $V56)
+    js=$(sub "$q1 $q2 $jk" --ntasks=${STRATA3_TASKS:-12} --time=${STRATA3_TIME:-01:30:00} sbatch/strata3.sh strata3)
+    jc=$(sub "$q1 $q2" --time=${SUMMARY_TIME:-00:20:00} sbatch/compare_models.sh --versions $V57 ${V57}_ntl ${V57}_ntlv \
+         ${V57}_ntlv2 ${V57}_pq5ntlv2 --years 2000 2010 2020 --rank-features ntl ntlv ntlv2 \
+         --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv --out $RV/strata3/model_comparison_ntlv2.csv)
+    echo "ntlv_check $jn | cutout NTLV2 $jg | ntl_qa $jq | kept $jk | ntlv2 features $f1 twin $w1 train $t1 predict $p1 twin_models $m1 validate $q1 | pq5ntlv2 features $f2 train $t2 predict $p2 validate $q2 | strata3 $js | compare_models $jc" | tee logs/conus_strata3_jobs.txt
 elif [[ $mode == uncertainty ]]; then
     CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()

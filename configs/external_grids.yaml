@@ -266,6 +266,42 @@ strata2:
     2000: NTLV Version1 2000 (Chen et al. 2021)
     2020: NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
 
+# Strata 3 (src/validation/strata.py strata3; user decision 2026-12-03, request docs/handoff/strata3_ntlv2_request.md;
+# docs/conus_plan.md "Strata 3 (NTLV Version2 for every year)"): NTLV Version2 in every year (feature ntlv2, cutout
+# layer NTLV2) and the selection / transfer of Strata 2 done again. Same breaks / 9 strata / rules / tolerance
+# (strata.min_gain_pp) / checks as strata2. 2010 selected from scratch (fixed before the results): single swaps from
+# v57 (the strata rule), then the coordinate search (max_passes); 2000 / 2020: (a) the final 2010 set by feature
+# (transfer), (b) per-year single swaps + search. The strata2 sets (NTLV Version1 in 2000 / 2010, Version2 in 2020) are
+# recomputed from strata2's chosen_by_year.csv with strata2's score maps and must equal its test_metrics.csv (else
+# stop); reported as s2_* rows, never chosen from. A score label names one version in strata / strata2 / strata3.
+strata3:
+  search_year: 2010
+  breaks_dir: results/validation/conus/strata         # breaks.csv (t1 / t2), strata_cells.csv (2010 checked)
+  reference_dir: results/validation/conus/strata2     # chosen_by_year.csv / test_metrics.csv of strata2 (s2_* rows)
+  max_passes: 5
+  years: [2000, 2020]
+  scores:                                           # candidates per year (v57 always first)
+    2010: {pq5: Dasy_CONUS_RF_v3_all_nby_pq5, ntl: Dasy_CONUS_RF_v3_all_nby_ntl, ntlv2: Dasy_CONUS_RF_v3_all_nby_ntlv2,
+           pq5ntl: Dasy_CONUS_RF_v3_all_nby_pq5ntl, pq5ntlv2: Dasy_CONUS_RF_v3_all_nby_pq5ntlv2}
+    2000: {ntl: Dasy_CONUS_RF_v3_all_nby_ntl, ntlv2: Dasy_CONUS_RF_v3_all_nby_ntlv2}
+    2020: {ntlv2: Dasy_CONUS_RF_v3_all_nby_ntlv2}   # DMSP NTL ends in 2013: no ntl candidate
+  new_versions:                                     # made by `submit_conus.sh strata3`: v5.7's eras + the additions
+    ntlv2: {config: configs/conus_rf_v3_all_nby_ntlv2.yaml, add: [ntlv2]}
+    pq5ntlv2: {config: configs/conus_rf_v3_all_nby_pq5ntlv2.yaml, add: [ntlv2, plural]}
+  new_eras: {ntlv2: [2000, 2020]}                   # eras besides Y2010 (v5.7's era of the year + the feature)
+  plural_year: 2010                                 # area type of 2000 / 2020 (no PLURAL grid for them), same t1 / t2
+  transfer: {v57: v57, ntl: ntl, ntlv2: ntlv2, pq5: v57, pq5ntl: ntl, pq5ntlv2: ntlv2}   # no PLURAL grid: drop plural
+  transfer_fallback: {ntl: ntlv2}                   # a mapped score that is not a candidate of the year (2020: ntl)
+  layer_source:                                     # night-light layers of the year (logged, written with the sets)
+    2000: NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020)
+    2010: NTLV2 = VIIRS-like NTL Version2 2010 (Chen et al. 2026); NTL = DMSP (Li et al. 2020)
+    2020: NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020)
+  twin:                                             # same layer values in this year: county features must be equal
+    version: Dasy_CONUS_RF_v3_all_nby_ntlv2
+    of: Dasy_CONUS_RF_v3_all_nby_ntlv
+    year: 2020
+    rename: {ntlv: ntlv2}
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block

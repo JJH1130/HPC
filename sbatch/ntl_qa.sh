@@ -6,6 +6,7 @@
 # the study-area config (default Massachusetts); --layer (default NTL) the layers, e.g. for CONUS:
 #   sbatch --ntasks=8 --export=ALL,CONFIG=configs/conus_study_area.yaml sbatch/ntl_qa.sh
 #   sbatch --ntasks=8 --export=ALL,CONFIG=configs/conus_study_area.yaml sbatch/ntl_qa.sh --layer NTL NTLV
+#   (Strata 3: --layer NTLV2 --pair NTLV NTLV2 --pair-equal-years 2020 --pair-out results/validation/conus/strata3/ntlv_v1_v2.csv)
 #
 # Submit from the repo root (logs/ must exist):
 #   mkdir -p logs && sbatch sbatch/ntl_qa.sh
@@ -33,7 +34,7 @@ echo "== config: $CONFIG (name=$NAME)  cutout: $CUT_ROOT/$NAME  extra args: $*"
 
 copy_back() {
     mkdir -p "results/cutout/$NAME"
-    for f in ntl_qa.csv ntl_glow_counties.csv ntlv_qa.csv ntlv_glow_counties.csv ntl_edges_compare.csv; do
+    for f in ntl_qa.csv ntl_glow_counties.csv ntlv_qa.csv ntlv_glow_counties.csv ntl_edges_compare.csv \n             ntlv2_qa.csv ntlv2_glow_counties.csv ntlv_ntlv2_pair.csv; do
         [[ -f $CUT_ROOT/$NAME/qa/$f ]] && cp "$CUT_ROOT/$NAME/qa/$f" "results/cutout/$NAME/"
     done
     return 0

@@ -6,6 +6,8 @@
 #   VERSION=2 bash sbatch/ntlv_download.sh      # Version2 (Chen et al. 2026, 1992-2025), kept in its own folder
 #   VERSION=2 YEARS=2020 bash sbatch/ntlv_download.sh   # Strata 2 (2026-12-02): the 2020 NTLV layer (Version1 has no
 #                                               # plain 2020 file; configs/conus_study_area.yaml NTLV path_by_year)
+#   VERSION=2 YEARS="2000 2010" bash sbatch/ntlv_download.sh   # Strata 3 (2026-12-03): Version2 2000 / 2010 for the
+#                                               # NTLV2 layer (Version2 in every year)
 #
 # Per year: the file id and md5 come from the Dataverse API (dataset listing); if the API cannot be reached, the
 # values recorded on 2026-10-28 / 2026-12-02 (dataset version 10.1) are used. A zip already there with the right md5 is not
@@ -27,7 +29,9 @@ mkdir -p "$OUT"
 echo "== $(date -Is) host $(hostname) | VIIRS-like NTL Version$VERSION, years $YEARS -> $OUT"
 
 # label id md5, recorded from $API/datasets/:persistentId/?persistentId=$DOI on 2026-10-28 (dataset version 10.1);
-# 2020_Version2.zip on 2026-12-02 (still version 10.1, released 2026-07-19; 82,415,922 bytes)
+# 2020_Version2.zip on 2026-12-02 (still version 10.1, released 2026-07-19; 82,415,922 bytes). Checked again
+# 2026-12-03 (dataset version 11.0, released 2026-12-02): the same ids / md5; 2000_Version2.zip 89,367,977 bytes,
+# 2010_Version2.zip 157,229,152 bytes.
 RECORDED="2000_Version1.zip 3986638 2a206d41905af713248ca37959110613
 2010_Version1.zip 3987119 cb98449db9d4e2e38235e145394f2113
 2000_Version2.zip 13295261 573fb3dc1b22744c83292fd4eca4a84d
@@ -53,7 +57,7 @@ print(*(hits and (hits[0]['id'], hits[0]['md5']) or ('-', '-')))")
     fi
     [[ $id != - ]] || { echo "ERROR: $label not in the dataset listing"; exit 1; }
     rec=$(grep "^$label " <<< "$RECORDED" | cut -d' ' -f3 || true)
-    [[ -z $rec || $rec == "$md5" ]] || echo "WARNING: $label md5 changed since 2026-10-28 ($rec -> $md5): the file was replaced on Dataverse"
+    [[ -z $rec || $rec == "$md5" ]] || echo "WARNING: $label md5 changed since it was recorded ($rec -> $md5): the file was replaced on Dataverse"
     zip=$OUT/$label
     if [[ -f $zip ]] && [[ $(md5sum "$zip" | cut -d' ' -f1) == "$md5" ]]; then
         echo "== $label: already there, md5 ok"

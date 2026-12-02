@@ -2877,6 +2877,118 @@ Good: every job `COMPLETED`; `KEPT YEARS OK` twice; `MATCH 2010: strata cells ..
 `converged False` is not a failure (max 5 passes reached; the set after pass 5 is reported): tell Claude. Failed jobs:
 commit anyway (same block) and tell Claude.
 
+## 34. Strata 3: NTLV Version2 for every year, selection and transfer redone (2026-12-03)
+
+Request `docs/handoff/strata3_ntlv2_request.md`; design `docs/conus_plan.md` "Strata 3 (NTLV Version2 for every
+year)". User decision 2026-12-03: the VIIRS-like NTL **Version2** in 2000 / 2010 / 2020 (Strata 2 had Version1 in 2000 /
+2010). One submit: Version2 sources checked, new cutout layer `NTLV2` cut (the NTL / NTLV cut files must stay: snapshot +
+`kept_years_check`), `ntl_qa` pair check (NTLV2 2020 = NTLV 2020, else the chain stops; Version1 vs Version2 2000 / 2010
+logged), new versions `Dasy_CONUS_RF_v3_all_nby_ntlv2` (2000 / 2010 / 2020; twin check of Y2020 against `_ntlv`) and
+`_pq5ntlv2` (2010), then one `strata3` job (2010 chosen from scratch, 2000 / 2020 transfer + per year; the strata2
+rows recomputed and checked) and `compare_models`. v5.7 and the Strata / Strata 2 results are not changed.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| block 0 | login node | `VERSION=2 YEARS="2000 2010" bash sbatch/ntlv_download.sh` -> `viirs_like/v2/{2000,2010}/` (md5) | 2-4 min |
+| pre-check | login node | `strata.py config` (`CONFIG OK` + `CONFIG OK strata3`), NTLV2 sources, inputs, `strata3.sh strata3 --check` (`CHECK OK`), snapshot `logs/conus_strata3_kept.json` | seconds |
+| ntlv_check | 2 cores, 20 min | NTLV2 sources 2000 / 2010 / 2020 -> `results/cutout/conus/ntlv2_check.csv` | ~1 min |
+| cutout | 4 cores, 1 h | `grid_cutout.sh --layers NTLV2` (three files) | ~5 min |
+| ntl_qa | 8 cores, 45 min | NTLV2 QA + pair NTLV / NTLV2: 2020 identical (else FAILED), 2000 / 2010 logged -> `strata3/ntlv_v1_v2.csv` | ~5 min |
+| kept_years_check | 1 core | NTL / NTLV cut files = snapshot: `KEPT YEARS OK` | < 1 min |
+| + ntlv2 | features 6 / train 16 / predict 32 / validate 8 cores | three eras; twin features check between features and train (stops the chain on a difference), twin models check after predict (report only) | ~1 h |
+| + pq5ntlv2 | as + ntlv2 | era Y2010 | ~40 min |
+| strata3 | 12 cores, 1:30 h | three year passes (2010, 2000, 2020) with the new and the strata2 score maps | ~15-25 min |
+| compare_models | 1 core, 20 min | v5.7 / + ntl / + ntlv / + ntlv2 / + pq5ntlv2, 2000 / 2010 / 2020 -> `strata3/model_comparison_ntlv2.csv` | < 1 min |
+
+16 jobs; ~2 h after the first one starts (estimate). Override: `CUTOUT_TIME`, `QA_TIME`, `FEATURES_TIME`, `TRAIN_TIME`,
+`PREDICT_TIME`, `VALIDATE_TIME`, `STRATA3_TIME`, `STRATA3_TASKS`, `SUMMARY_TIME`.
+
+Block 0, Version2 2000 / 2010 download (login node; ~250 MB from Harvard Dataverse):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+VERSION=2 YEARS="2000 2010" bash sbatch/ntlv_download.sh 2>&1 | tee logs/ntlv_download_v2_2000_2010.txt
+ls -l /projects/jaju1407/data/raw/ntl/viirs_like/v2/2000/ /projects/jaju1407/data/raw/ntl/viirs_like/v2/2010/ /projects/jaju1407/data/raw/ntl/viirs_like/v2/2020/
+echo "== end of block 0 (success = 2000_Version2.zip and 2010_Version2.zip: md5 ok, one .tif each, no WARNING, == done)"
+```
+
+Good: `== Dataverse API reached: dataset version 11 0 | license CC0 1.0`, `2000_Version2.zip: downloading file id
+13295261` then `md5 ok (86M)`, `2010_Version2.zip: downloading file id 13295266` then `md5 ok (150M)`, one `.tif` in
+each of the three listings (2020 from section 33), no `WARNING`, `== done`; `== end of block 0`. `WARNING: ... md5
+changed` or `has N .tif files`, or `ERROR`: stop and send the log (no route to Dataverse: the laptop route of section 7,
+block 0, into `viirs_like/v2/<year>/`).
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+bash sbatch/submit_conus.sh strata3
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK + CONFIG OK strata3, 3 NTLV2 source lines, CHECK OK, PRECHECK: 0 missing, SNAPSHOT 5 items, one 'ntlv_check N | ... | strata3 N | compare_models N' line, 16 jobs)"
+```
+
+Good: `CONFIG OK: [...]` and `CONFIG OK strata3: ['Dasy_CONUS_RF_v3_all_nby_ntlv2', 'Dasy_CONUS_RF_v3_all_nby_pq5ntlv2']
+= v5.7's era Y2010 (+ the eras {'ntlv2': [2000, 2020]}) + {...}`, `NTLV2 2000 source: .../v2/2000/<name>.tif` (and 2010,
+2020), `CHECK OK: strata3 inputs for [2010, 2000, 2020], ...`, lines `input <year> score ntlv2 ... (made by this chain)`
+(3) and `pq5ntlv2` (1), `REFERENCE 2010 (strata2): sets ['start', 'search'], full [...]` (and 2000 / 2020), `AREA TYPE
+2000: PLURAL 2010 ...` / `2020`, `LAYER SOURCE ...` x 3, `PRECHECK: 0 missing of the inputs (...)`, `SNAPSHOT 5 items of
+years [] -> logs/conus_strata3_kept.json`, one line `ntlv_check N | cutout NTLV2 N | ntl_qa N | kept N | ntlv2 features N
+twin N train N predict N twin_models N validate N | pq5ntlv2 ... | strata3 N | compare_models N` (also in
+`logs/conus_strata3_jobs.txt`), 16 jobs in `squeue`; `== end of block 1`. A `NOTE: ... exists` line is fine. `CONFIG
+DIFFERS` / `MISSING ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_strata3_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%22,State,Elapsed,ReqCPUS
+squeue -u $USER -o "%.10i %.20j %.8T %.30R"
+grep -hE "PAIR MATCH|NTL QA failed" $(ls -t logs/ntl_qa.*.out 2>/dev/null | head -1) 2>/dev/null
+grep -hE "KEPT YEARS" $(ls -t logs/kept_years_check.*.out 2>/dev/null | head -1) 2>/dev/null
+grep -hE "TWIN|SAME MODEL|MODEL DIFFERS" $(ls -t logs/strata3.*.out 2>/dev/null | head -3) 2>/dev/null
+echo "== end of block 2 (success = states PENDING / RUNNING / COMPLETED, no FAILED; PAIR MATCH 2020, KEPT YEARS OK, TWIN FEATURES OK once they ran)"
+```
+
+Good: `PENDING` (reason `Dependency`) / `RUNNING` / `COMPLETED`; once they ran `PAIR MATCH 2020: NTLV2 = NTLV (values and
+nodata)`, `KEPT YEARS OK: 5 items (years [])`, `TWIN FEATURES OK Y2020: ... equal (exact) after {'ntlv': 'ntlv2'}`, and
+later `SAME MODEL Y2020 ...` or `MODEL DIFFERS Y2020 ...` (both are results, not failures: tell Claude which);
+`== end of block 2`. A `FAILED` job: the later ones of its chain stay `PENDING (DependencyNeverSatisfied)`; `scancel`
+them and send the log.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_strata3_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%22,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_strata3_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_strata3_seff.txt
+cat logs/conus_strata3_sacct.txt
+grep -hE "PAIR" $(ls -t logs/ntl_qa.*.out | head -1)
+grep -hE "KEPT YEARS" $(ls -t logs/kept_years_check.*.out | head -1)
+grep -hE "BREAKS|MATCH|SINGLE|SEARCH|FINAL|TRANSFER|AREA TYPE|LAYER SOURCE|TWIN|SAME MODEL|MODEL DIFFERS|DONE|ERROR" $(ls -t logs/strata3.*.out | head -3)
+ls results/validation/conus/strata3/
+git add logs/ results/
+git commit -m "run: strata 3 (NTLV Version2 for 2000 / 2010 / 2020: + ntlv2 / + pq5ntlv2, selection and transfer redone) (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = every job COMPLETED, PAIR MATCH 2020, KEPT YEARS OK, TWIN FEATURES OK, MATCH lines for strata2's rows, DONE, 9 files in strata3/, push main -> main)"
+```
+
+Good: every job `COMPLETED`; `PAIR NTLV/NTLV2 2000 ...` / `2010` / `2020` lines and `PAIR MATCH 2020`; `KEPT YEARS OK`;
+`TWIN FEATURES OK Y2020` and one of `SAME MODEL Y2020` / `MODEL DIFFERS Y2020`; `MATCH 2010: strata cells ...`, `MATCH
+<year>: score v57 everywhere = v5.7 ...` and `MATCH <year>: {...} = strata2's test_metrics.csv` for 2010 / 2000 / 2020;
+`FINAL 2010: ...`, `TRANSFER 2000 / 2020`, `DONE`; nine files in `results/validation/conus/strata3/` (`search_path.csv`,
+`final_set.csv`, `transfer_rules.csv`, `chosen_by_year.csv`, `test_metrics.csv`, `strata3_mdape.png`,
+`model_comparison_ntlv2.csv`, `ntlv_v1_v2.csv`, `twin_2020.csv`) and `ntlv2_check.csv`, `ntlv2_qa.csv`,
+`ntlv_ntlv2_pair.csv` in `results/cutout/conus/`; `git push` ends with `main -> main`;
+`== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude.
+
 ## If it fails
 
 | Symptom | Fix |
@@ -2967,6 +3079,13 @@ commit anyway (same block) and tell Claude.
 | strata2: `KEPT YEARS DIFFERS` | a 2010 era of + ntl / + ntlv or an NTL / NTLV 2000 / 2010 cut file changed: strata2 does not start (it waits for the check); send both `kept_years_check` logs |
 | strata2: `ERROR: 2010: the strata run's TEST numbers not reproduced` / `strata cells ... != strata run` | the v5.7 or score maps on scratch are not the ones of section 32: nothing written; send the log |
 | strata2: `OUT_OF_MEMORY` | resubmit alone with more cores: `sbatch --ntasks=24 --time=02:00:00 sbatch/strata2.sh`; send `seff` |
+| strata3: `MISSING .../v2/2000/*.tif: 0 files` (or 2010) | block 0 of section 34 not run (or unpacked elsewhere): run it |
+| strata3: `ntl_qa` `FAILED` with `NTLV2 2020 != NTLV 2020` | the two 2020 cut files differ although they come from one source: nothing after it runs (`scancel` the rest); send the `ntl_qa` and cutout logs |
+| strata3: `KEPT YEARS DIFFERS` | an NTL / NTLV cut file changed while NTLV2 was cut: strata3 does not start; send the `kept_years_check` and cutout logs |
+| strata3: `TWIN FEATURES DIFFER Y2020` | `_ntlv2`'s 2020 county features are not `_ntlv`'s (cutout, water or zones changed since strata2?): train never starts; `scancel` the rest of that chain, send the log |
+| strata3: `MODEL DIFFERS Y2020` in the twin models log | not a failure: the same county features gave another fitted model (training not deterministic); tell Claude |
+| strata3: `ERROR: <year>: strata2's TEST numbers not reproduced` | the strata2 score maps or v5.7 on scratch are not the ones strata2 read: nothing written; send the log |
+| strata3: `OUT_OF_MEMORY` | resubmit alone with more cores: `sbatch --ntasks=24 --time=02:00:00 sbatch/strata3.sh strata3`; send `seff` |
 
 ## Notes
 

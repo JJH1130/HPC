@@ -25,6 +25,20 @@ remaining tract error is WHICH cells inside a group get people). No change to v5
                   coordinate search with that year's candidates;
           report on TEST-county tracts (same parts as the run), no TEST tract in any choice -> --out-dir
           (results/validation/conus/strata2/). `--check` = the inputs only.
+  strata3 (one job; Strata 3, request docs/handoff/strata3_ntlv2_request.md, docs/conus_plan.md "Strata 3 (NTLV
+          Version2 for every year)") as search, with the `strata3:` candidates (ntlv -> ntlv2 = NTLV Version2 in
+          every year): 2010 selected from scratch (single swaps from v57 = the strata rule, then the coordinate
+          search); 2000 / 2020 (a) transfer of the final 2010 set by feature, (b) per-year single swaps + search. The
+          strata2 sets (its chosen_by_year.csv) and full models are recomputed with strata2's score maps as s2_* rows
+          and must equal strata2's test_metrics.csv, else stop (reference only, never chosen from)
+          -> --out-dir (results/validation/conus/strata3/). `--check` = the inputs only.
+  twin    (Strata 3; `--step features` between the features and train jobs of the ntlv2 version, `--step models`
+          after its predict) strata3.twin.version's era of strata3.twin.year against strata3.twin.of's (the same
+          layer values: NTLV2 2020 = NTLV 2020): features = county_features.csv equal after the column rename (exact),
+          else TWIN FEATURES DIFFER + exit 1 (the chain stops); models = sha256 of both model files (they differ at
+          least by the feature name), the fitted models compared apart from the feature name, test / out-of-fold
+          predictions and pop_<year>.tif compared -> SAME MODEL or MODEL DIFFERS (training not deterministic), exit 0
+          either way; table twin_<year>.csv in --out-dir.
 
 Definitions (`strata:` block of configs/external_grids.yaml; rules fixed 2026-11-26 before any result):
   cells       mask = v5.7 pop_Y.tif not nodata, in a used county (cap_allocation.year_pass); cell group built (BUI_Y >
@@ -72,6 +86,8 @@ search writes (results/validation/conus/strata2/):
                       TRAIN MdAPE of the set
   test_metrics.csv    year x method x part (TEST-county tracts), d_* vs v5.7
   strata2_mdape.png   TEST MdAPE (all, gap) per method and year
+strata3 writes (results/validation/conus/strata3/) the same tables (+ the s2_* reference sets in chosen_by_year.csv /
+test_metrics.csv, final_set.csv with single / final / the strata2 final set) and strata3_mdape.png.
 """
 from __future__ import annotations
 
@@ -119,7 +135,7 @@ CONFIG_FREE = ("version", "years", "eras", "compare_with", "feature_groups", "pl
 
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("mode", choices=["config", "run", "search"])
+    p.add_argument("mode", choices=["config", "run", "search", "strata3", "twin"])
     p.add_argument("--config", type=Path, default=Path("configs/external_grids.yaml"))
     p.add_argument("--data-root", type=Path, help="$DATA_ROOT/raw/external (GHS-SMOD)")
     p.add_argument("--dasym-root", type=Path, help="<root>/<name>/<version>/predictions/pop_{YEAR}.tif")
@@ -131,6 +147,7 @@ def parse_args(argv=None):
     p.add_argument("--workers", type=int, default=int(os.environ.get("SLURM_CPUS_ON_NODE", "1")))
     p.add_argument("--block-rows", type=int, default=None, help="override the model config's block_rows (tests)")
     p.add_argument("--check", action="store_true", help="run: list the inputs only; exit 1 if one is missing")
+    p.add_argument("--step", choices=["features", "models"], help="twin: which check")
     return p.parse_args(argv)
 
 
@@ -946,8 +963,8 @@ def test_rows(y: int, ests: dict, Y: dict, excl: set, cclass: dict, mape_min: fl
     return r
 
 
-def check_reproduced(new: pd.DataFrame, old: pd.DataFrame, pairs: dict, y: int):
-    """The rows of `new` (methods = keys of pairs) must equal the strata run's rows (methods = values), else stop."""
+def check_reproduced(new: pd.DataFrame, old: pd.DataFrame, pairs: dict, y: int, src: str = "the strata run's"):
+    """The rows of `new` (methods = keys of pairs) must equal the rows of `old` (methods = values), else stop."""
     bad = []
     for nm, om in pairs.items():
         a = new[new["method"] == nm].set_index("part")
@@ -959,10 +976,10 @@ def check_reproduced(new: pd.DataFrame, old: pd.DataFrame, pairs: dict, y: int):
             x, w = a.loc[b.index, col].to_numpy(float), b[col].to_numpy(float)
             if not np.allclose(x, w, rtol=1e-9, atol=1e-9, equal_nan=True):
                 i = int(np.flatnonzero(~np.isclose(x, w, rtol=1e-9, atol=1e-9, equal_nan=True))[0])
-                bad.append(f"{nm} {b.index[i]} {col}: {x[i]} != strata run {w[i]}")
+                bad.append(f"{nm} {b.index[i]} {col}: {x[i]} != {src} {w[i]}")
     if bad:
-        sys.exit(f"ERROR: {y}: the strata run's TEST numbers not reproduced: {bad[:10]}")
-    log.info("  MATCH %d: %s = the strata run's test_metrics.csv (%d parts, %s)", y, pairs,
+        sys.exit(f"ERROR: {y}: {src} TEST numbers not reproduced: {bad[:10]}")
+    log.info("  MATCH %d: %s = %s test_metrics.csv (%d parts, %s)", y, pairs, src,
              len(new[new["method"] == next(iter(pairs))]), ", ".join(SET_METRIC_COLS))
 
 
@@ -974,12 +991,22 @@ def set_rows(y: int, method: str, choice: dict, Y: dict, extra=None) -> list[dic
             for s in STRATA9]
 
 
-def draw2(path: Path, tm: pd.DataFrame, years: list):
+def draw2(path: Path, tm: pd.DataFrame, years: list, title: str | None = None, width: float = 4.4):
+    """Bars of TEST MdAPE (all, gap) per method and year; strata3's s2_* reference rows light."""
     plots = ecm._plots()
     plt = plots.plt
-    fig = plt.figure(figsize=(4.4 * len(years), 7.6), dpi=150, layout="constrained")
+    fig = plt.figure(figsize=(width * len(years), 7.6), dpi=150, layout="constrained")
     axes = fig.subplots(2, len(years), squeeze=False)
-    hi = {"search": plots.SERIES[0], "transfer": plots.SERIES[0], "per_year": plots.SERIES[2], "start": plots.SERIES[3]}
+    hi = {"search": plots.SERIES[0], "transfer": plots.SERIES[0], "per_year": plots.SERIES[2], "start": plots.SERIES[3],
+          "single": plots.SERIES[3]}
+
+    def colour(m):
+        if m == REF:
+            return plots.MUTED
+        if m.startswith("s2_"):
+            return plots.AXIS if m.startswith("s2_full_") else plots.BLUES[1]
+        return hi.get(m, plots.SERIES[1])
+
     for j, y in enumerate(years):
         for i, part in enumerate(("all", "gap")):
             ax = axes[i, j]
@@ -990,12 +1017,11 @@ def draw2(path: Path, tm: pd.DataFrame, years: list):
                 ax.set_axis_off()
                 continue
             ms = list(d["method"])
-            cols = [plots.MUTED if m == REF else hi.get(m, plots.SERIES[1]) for m in ms]
-            ax.bar(range(len(ms)), d["mdape"], color=cols, width=0.65)
+            ax.bar(range(len(ms)), d["mdape"], color=[colour(m) for m in ms], width=0.65)
             ax.axhline(ref["mdape"].iloc[0], color=plots.MUTED, lw=1, ls="--")
             ax.set_ylim(max(0.0, float(np.nanmin(d["mdape"])) - 5), float(np.nanmax(d["mdape"])) + 2)
-            ax.set_xticks(range(len(ms)), [m.replace("full_", "full ") for m in ms], fontsize=7, rotation=30,
-                          ha="right")
+            ax.set_xticks(range(len(ms)), [m.replace("s2_", "s2 ").replace("full_", "full ") for m in ms], fontsize=7,
+                          rotation=30, ha="right")
             ax.set_title(f"{y}, {part}: TEST tracts {int(ref['n'].iloc[0])} ({int(ref['counties'].iloc[0])} counties)",
                          fontsize=9, color=plots.INK)
             ax.spines[["top", "right"]].set_visible(False)
@@ -1004,9 +1030,10 @@ def draw2(path: Path, tm: pd.DataFrame, years: list):
             ax.tick_params(labelsize=7.5, colors=plots.INK)
         axes[0, j].set_ylabel("tract MdAPE, % (TEST-county tracts)", fontsize=8, color=plots.INK)
         axes[1, j].set_ylabel("tract MdAPE, % (gap counties, TEST)", fontsize=8, color=plots.INK)
-    fig.suptitle("Strata 2: 2010 coordinate search (start = strata run) and 2000 / 2020 (transfer = the final 2010 set "
-                 "by feature, per_year = chosen on that year's TRAIN tracts)\nv5.7 = dashed line; every choice on "
-                 "TRAIN-county tracts, reported on TEST-county tracts", fontsize=9.5, color=plots.INK)
+    fig.suptitle(title or ("Strata 2: 2010 coordinate search (start = strata run) and 2000 / 2020 (transfer = the final "
+                           "2010 set by feature, per_year = chosen on that year's TRAIN tracts)\nv5.7 = dashed line; "
+                           "every choice on TRAIN-county tracts, reported on TEST-county tracts"),
+                 fontsize=9.5, color=plots.INK)
     fig.savefig(path, facecolor="white")
     plt.close(fig)
     log.info("  wrote %s", path)
@@ -1180,6 +1207,513 @@ def search(args, cfg, st, s2):
     return 0
 
 
+# ================================================================ Strata 3: NTLV Version2 for every year
+
+def s3_config(cfg: dict, st: dict, s2: dict | None) -> dict:
+    """The `strata3:` block (ntlv -> ntlv2, selection and transfer again; strata2 as the reference)."""
+    s3 = cfg.get("strata3")
+    if not s3:
+        sys.exit("ERROR: no strata3 block in the config")
+    if s2 is None:
+        sys.exit("ERROR: strata3 needs the strata2 block (its sets are the reference rows)")
+    for k in ("search_year", "breaks_dir", "reference_dir", "max_passes", "years", "scores", "new_versions", "new_eras",
+              "plural_year", "transfer", "transfer_fallback", "layer_source", "twin"):
+        if k not in s3:
+            sys.exit(f"ERROR: strata3.{k} missing")
+    s3["search_year"], s3["plural_year"], s3["max_passes"] = (int(s3["search_year"]), int(s3["plural_year"]),
+                                                              int(s3["max_passes"]))
+    s3["years"] = sorted(int(y) for y in s3["years"])
+    s3["scores"] = {int(y): dict(v or {}) for y, v in s3["scores"].items()}
+    s3["new_eras"] = {k: sorted(int(y) for y in v) for k, v in (s3["new_eras"] or {}).items()}
+    s3["layer_source"] = {int(y): str(v) for y, v in (s3["layer_source"] or {}).items()}
+    base, sy = st["base_label"], s3["search_year"]
+    if s3["max_passes"] < 1:
+        sys.exit("ERROR: strata3.max_passes must be >= 1")
+    if sy in s3["years"] or set(s3["scores"]) != {sy, *s3["years"]}:
+        sys.exit(f"ERROR: strata3.scores years {sorted(s3['scores'])} != search_year {sy} + years {s3['years']}")
+    if (sy, s3["years"], s3["plural_year"]) != (s2["search_year"], s2["years"], s2["plural_year"]):
+        sys.exit("ERROR: strata3 search_year / years / plural_year must be strata2's (its sets are the reference rows)")
+    labels = {base, *s3["scores"][sy]}
+    if set(s3["transfer"]) != labels:
+        sys.exit(f"ERROR: strata3.transfer keys {sorted(s3['transfer'])} != the {sy} scores {sorted(labels)}")
+    for y, sc in s3["scores"].items():
+        if base in sc:
+            sys.exit(f"ERROR: strata3.scores {y}: {base} is the base, always a candidate, not listed")
+        known = {**st["scores"].get(sy, {}), **(st["scores"].get(y, {})), **(s2["scores"].get(y, {}))}
+        for k, v in sc.items():
+            if y != sy and s3["scores"][sy].get(k) != v:
+                sys.exit(f"ERROR: strata3.scores {y} {k}: {v} != the {sy} score {s3['scores'][sy].get(k)}")
+            if k in known and known[k] != v:
+                sys.exit(f"ERROR: strata3.scores {y} {k}: {v} != {known[k]} of strata / strata2 (a label names one "
+                         "version)")
+    for k, spec in s3["new_versions"].items():
+        if not isinstance(spec, dict) or "config" not in spec or not spec.get("add"):
+            sys.exit(f"ERROR: strata3.new_versions.{k} needs config and add")
+        if k in st["new_versions"]:
+            sys.exit(f"ERROR: strata3.new_versions {k} is a strata version already")
+        if s3["scores"][sy].get(k) != f"{st['base']}_{k}":
+            sys.exit(f"ERROR: strata3.scores {sy} {k}: {s3['scores'][sy].get(k)} != {st['base']}_{k}")
+    for k, ys in s3["new_eras"].items():
+        if k not in s3["new_versions"]:
+            sys.exit(f"ERROR: strata3.new_eras {k} is not a strata3.new_versions label")
+    for y in s3["years"]:
+        for k in s3["new_versions"]:
+            if (k in s3["scores"][y]) != (y in s3["new_eras"].get(k, [])):
+                sys.exit(f"ERROR: strata3: score {k} in {y} needs its era Y{y} in new_eras (and only then)")
+    tw = s3["twin"]
+    for k in ("version", "of", "year", "rename"):
+        if k not in (tw or {}):
+            sys.exit(f"ERROR: strata3.twin.{k} missing")
+    return s3
+
+
+def s3_check_configs(st: dict, s3: dict) -> list[str]:
+    """The strata3 versions against v5.7 (check_new_configs with the strata3 versions / eras)."""
+    sy = s3["search_year"]
+    st3 = {**st, "new_versions": s3["new_versions"], "scores": {**st["scores"], sy: s3["scores"][sy]},
+           "extra_eras": s3["new_eras"]}
+    return check_new_configs(st3)
+
+
+def ref_scores(st: dict, s2: dict, y: int) -> dict:
+    """strata2's score maps of a year (label -> version)."""
+    return dict(st["scores"][y]) if y == s2["search_year"] else dict(s2["scores"][y])
+
+
+def read_reference(rd: Path, y: int, scores_v: dict, base: str) -> dict:
+    """strata2's sets of year y (methods of its test_metrics.csv that are not v5.7 / full_*: their stratum scores from
+    chosen_by_year.csv), its full models, its TEST rows and the score maps they use."""
+    cb = pd.read_csv(rd / "chosen_by_year.csv")
+    cb = cb[cb["year"] == y]
+    tm = pd.read_csv(rd / "test_metrics.csv")
+    tm = tm[tm["year"] == y]
+    methods = list(pd.unique(tm["method"]))
+    if REF not in methods:
+        sys.exit(f"ERROR: {rd / 'test_metrics.csv'}: no {REF} rows of {y}")
+    sets, full = {}, []
+    for m in methods:
+        if m == REF:
+            continue
+        if m.startswith("full_"):
+            if m[5:] not in scores_v:
+                sys.exit(f"ERROR: strata2 {y} {m}: {m[5:]} is not a strata2 score of {y} {sorted(scores_v)}")
+            full.append(m[5:])
+            continue
+        rows = cb[cb["set"] == m]
+        ch = {TYPE_NAMES.index(a) * NT + GROUPS.index(g): sc for a, g, sc in zip(rows["area_type"], rows["group"],
+                                                                                  rows["score"])}
+        if len(rows) != len(STRATA9) or sorted(ch) != STRATA9:
+            sys.exit(f"ERROR: {rd / 'chosen_by_year.csv'}: {y} set {m} has strata {sorted(ch)}, expected the 9")
+        bad = sorted({k for k in ch.values() if k != base and k not in scores_v})
+        if bad:
+            sys.exit(f"ERROR: strata2 {y} set {m}: scores {bad} not in the strata2 scores {sorted(scores_v)}")
+        sets[m] = ch
+    used = ({k for ch in sets.values() for k in ch.values()} | set(full)) - {base}
+    return {"sets": sets, "full": full, "tm": tm, "scores": {k: v for k, v in scores_v.items() if k in used}}
+
+
+def s3_inputs(args, st, s3, model, year: int, scores_v: dict, check: bool) -> tuple[dict, dict, list]:
+    import common
+    cut = args.cutout_root / model["name"]
+    maps = args.dasym_root / model["name"]
+    py = year if year == s3["search_year"] else s3["plural_year"]
+    p = {"zones": cut / "zones" / f"zones_{year}.tif", "zones_csv": cut / "zones" / f"zones_{year}.csv",
+         "bui": common.layer_path(cut, "BUI", year), "v57": maps / st["base"] / "predictions" / f"pop_{year}.tif",
+         "plural": common.layer_path(cut, st["plural_layer"], py), "tracts": args.tract_dir / f"tracts_{year}.gpkg",
+         "tract_errors": ca.ypath(st["tract_errors"], year)}
+    miss = [f"{year} {k} {v}" for k, v in p.items() if not Path(v).exists()]
+    new = {f"{st['base']}_{k}" for k in s3["new_versions"]}
+    scores = {k: maps / v / "predictions" / f"pop_{year}.tif" for k, v in scores_v.items()}
+    for k, v in scores.items():
+        if not v.exists():
+            if check and scores_v[k] in new:
+                log.info("  input %d score %-9s %s  (made by this chain)", year, k, v)
+            else:
+                miss.append(f"{year} score {k} {v}")
+        else:
+            log.info("  input %d score %-9s %s", year, k, v)
+    for k, v in p.items():
+        log.info("  input %d %-13s %s%s", year, k, v, "" if Path(v).exists() else "  MISSING")
+    if py != year:
+        log.info("  AREA TYPE %d: PLURAL %d with the %d breaks (no PLURAL grid for %d)", year, py, s3["search_year"],
+                 year)
+    return p, scores, miss
+
+
+def single_swaps(Y: dict, cands: list, base: str, min_gain: float) -> tuple[dict, list]:
+    """The strata rule on TRAIN tracts: per stratum only its score swapped (others base), chosen if it beats the base by
+    more than min_gain."""
+    single, rows = {}, []
+    for s in STRATA9:
+        res = {k: train_mdape(Y, {**{t: base for t in STRATA9}, s: k}) for k in cands}
+        single[s], best, gain = choose(res, base, min_gain)
+        rows.append({"pass": 0, "step": s + 1, "area_type": TYPE_NAMES[s // NT], "group": GROUPS[s % NT],
+                     "current": base, "best": best, "new": single[s], "changed": single[s] != base,
+                     "train_mdape_current": res[base], "train_mdape_best": res[best], "gain_pp": gain,
+                     **{f"train_{k}": v for k, v in res.items()}})
+    return single, rows
+
+
+def check_cells(Y: dict, S: dict, y: int):
+    sc = S["cells"].set_index(["area_type", "group"])
+    for s in STRATA9:
+        r = sc.loc[(TYPE_NAMES[s // NT], GROUPS[s % NT])]
+        if int(r["cells"]) != Y["cnt"][s] or not np.isclose(r["people_v57"], Y["ppl"][s], rtol=1e-9):
+            sys.exit(f"ERROR: {y} {sname(s)}: cells / people {Y['cnt'][s]} / {Y['ppl'][s]} != strata run "
+                     f"{r['cells']} / {r['people_v57']}")
+    log.info("  MATCH %d: strata cells and v5.7 people = the strata run's strata_cells.csv", y)
+
+
+def strata3(args, cfg, st, s2, s3):
+    t_start = time.time()
+    for k in ("dasym_root", "cutout_root", "tract_dir"):
+        if getattr(args, k) is None:
+            sys.exit(f"ERROR: strata3 needs --{k.replace('_', '-')}")
+    model = mcm.model_settings(Path(st["model_config"]))
+    if model["version"] != st["base"]:
+        sys.exit(f"ERROR: {st['model_config']} is {model['version']}, strata.base is {st['base']}")
+    args.name = model["name"]
+    sy, base = s3["search_year"], st["base_label"]
+    order = [sy] + s3["years"]
+    bd, rd = Path(s3["breaks_dir"]), Path(s3["reference_dir"])
+    miss = [f"strata run {bd / f'{k}.csv'}" for k in ("breaks", "chosen", "test_metrics", "strata_cells")
+            if not (bd / f"{k}.csv").exists()]
+    miss += [f"strata2 {rd / f'{k}.csv'}" for k in ("chosen_by_year", "test_metrics") if not (rd / f"{k}.csv").exists()]
+    refs = {} if miss else {y: read_reference(rd, y, ref_scores(st, s2, y), base) for y in order}
+    ins, maps = {}, {}
+    for y in order:
+        sv = {**(refs[y]["scores"] if y in refs else {}), **s3["scores"][y]}
+        ins[y], maps[y], m = s3_inputs(args, st, s3, model, y, sv, args.check)
+        miss += m
+        if y in refs:
+            log.info("  REFERENCE %d (strata2): sets %s, full %s", y, list(refs[y]["sets"]), refs[y]["full"])
+    tracked = {k: Path(st[k]) for k in ("split", "exclusions", "county_class")}
+    for k, v in tracked.items():
+        log.info("  input %-13s %s%s", k, v, "" if v.exists() else "  MISSING")
+        if not v.exists():
+            miss.append(f"{k} {v}")
+    nb, how = ecd.nobuilt_path(args)
+    log.info("  input NobuiltYear source: %s (%s)", nb, how)
+    if nb is None:
+        miss.append(f"NobuiltYear: {how}")
+    probs = s3_check_configs(st, s3)
+    for p in probs:
+        log.error("CONFIG DIFFERS %s", p)
+    if probs:
+        miss.append(f"{len(probs)} config problems")
+    block_rows = int(args.block_rows or model.get("block_rows") or 0)
+    if not block_rows:
+        sys.exit("ERROR: no block_rows")
+    if miss:
+        sys.exit(f"ERROR: {len(miss)} inputs missing: {miss}")
+    for y in order:
+        log.info("  LAYER SOURCE %d: %s", y, s3["layer_source"].get(y, "-"))
+    if args.check:
+        log.info("CHECK OK: strata3 inputs for %s, candidates %s, reference maps %s, breaks from %s, block_rows %d",
+                 order, {y: list(s3["scores"][y]) for y in order}, {y: list(refs[y]["scores"]) for y in order}, bd,
+                 block_rows)
+        return 0
+    S = read_start(bd, sy)
+    t1, t2 = S["t1"], S["t2"]
+    mg, mp = st["min_gain_pp"], s3["max_passes"]
+    log.info("BREAKS t1 = %.6f, t2 = %.6f (strata run, %s), used for every year", t1, t2, bd / "breaks.csv")
+    log.info("RULE selection (fixed before the results): per year the strata rule (single swaps from %s on TRAIN-county "
+             "tracts, > %.2f pp), then the coordinate search from that set (strata in the order %s; switch to the best "
+             "if it beats the current by more than %.2f pp, float tolerance %g, a tie -> the first candidate; passes "
+             "until one changes nothing, at most %d). TEST tracts never enter a choice. The strata2 sets (s2_*) are "
+             "reference rows only", base, mg, [sname(s) for s in STRATA9], mg, GAIN_TOL, mp)
+    log.info("RULE transfer (a): the final %d set, score -> %s; a mapped score that is not a candidate of the year -> %s",
+             sy, s3["transfer"], s3["transfer_fallback"])
+    cls_t = pd.read_csv(tracked["county_class"])
+    cclass = dict(zip(cls_t["GISJOIN"], cls_t["county_class"]))
+    split = pd.read_csv(tracked["split"])
+    spart = dict(zip(split["GISJOIN"], split["part"]))
+    excl = set(pd.read_csv(tracked["exclusions"])["GISJOIN"])
+    mape_min = float(st["mape_min"])
+    path_rows, final_rows, rule_rows, set_rows_, tm_rows = [], [], [], [], []
+    final = None
+    for y in order:
+        ty = time.time()
+        log.info("===== %d%s =====", y, " (search year)" if y == sy else "")
+        extra = {"nobuilt": nb, "products": {}, "scores": maps[y], "smod": None}
+        yp = ca.year_pass(args, model, ins[y], y, extra, block_rows, strata_strip)
+        cands = [base, *s3["scores"][y]]
+        Y = prepare_year(y, yp, t1, t2, [base, *maps[y]], base, spart, st["split"])
+        del yp
+        if y == sy:
+            check_cells(Y, S, y)
+        src = s3["layer_source"].get(y, "-")
+        R = refs[y]
+        ests = {REF: Y["tr"]["pop_model"].to_numpy(float)}
+        for m, ch in R["sets"].items():
+            comb = combine(Y, ch, base, y, f"s2_{m}")
+            ests[f"s2_{m}"] = Y["tsum"](comb)
+            del comb
+            set_rows_ += set_rows(y, f"s2_{m}", ch, Y, {"layer_source": "strata2"})
+        for k in R["full"]:
+            ests[f"s2_full_{k}"] = Y["tsum"](Y["c"][f"s_{k}"].astype(np.float64))
+        single, rows = single_swaps(Y, cands, base, mg)
+        path_rows += [{"year": y, "selection": "single_2010" if y == sy else "per_year_single", **r} for r in rows]
+        log.info("  SINGLE %d (strata rule): %s", y, {sname(s): k for s, k in single.items() if k != base} or "all v57")
+        fin, rows, conv, npass = coordinate_search(single, cands, lambda ch: train_mdape(Y, ch), mg, mp)
+        path_rows += [{"year": y, "selection": "search_2010" if y == sy else "per_year", **r} for r in rows]
+        log.info("  SEARCH %d (%d passes, converged %s): %s", y, npass, conv,
+                 {sname(s): k for s, k in fin.items() if k != base} or "all v57")
+        if y == sy:
+            final = fin
+            s2f = R["sets"].get("search")
+            if s2f is None:
+                sys.exit(f"ERROR: strata2 {y}: no search set (the strata2 final 2010 set)")
+            tr = {"single": train_mdape(Y, single), "final": train_mdape(Y, fin), "s2_final": train_mdape(Y, s2f)}
+            for s in STRATA9:
+                final_rows.append({"year": y, "area_type": TYPE_NAMES[s // NT], "group": GROUPS[s % NT],
+                                   "cells": int(Y["cnt"][s]), "single": single[s], "final": fin[s],
+                                   "s2_final": s2f[s], "changed_vs_s2": fin[s] != s2f[s],
+                                   **{f"{k}_train_mdape": v for k, v in tr.items()}, "passes": npass,
+                                   "converged": conv})
+            log.info("  FINAL %d: %s; TRAIN MdAPE single %.4f, final %.4f, strata2 final (s2) %.4f", y,
+                     {sname(s): k for s, k in fin.items() if k != base}, tr["single"], tr["final"], tr["s2_final"])
+            set_rows_ += (set_rows(y, "single", single, Y, {"layer_source": src}) +
+                          set_rows(y, "search", fin, Y, {"passes": npass, "converged": conv, "layer_source": src}))
+            sets = (("single", single), ("search", fin))
+        else:
+            tset, rules = transfer_set(final, s3["transfer"], s3["transfer_fallback"], cands)
+            for k, (m, rule) in rules.items():
+                rule_rows.append({"year": y, f"score_{sy}": k, "score": m, "rule": rule, "layer_source": src,
+                                  "strata": "; ".join(sname(s) for s in STRATA9 if final[s] == k)})
+            log.info("  TRANSFER %d: %s", y, {sname(s): k for s, k in tset.items() if k != base} or "all v57")
+            set_rows_ += (set_rows(y, "transfer", tset, Y, {"layer_source": src}) +
+                          set_rows(y, "per_year_single", single, Y, {"layer_source": src}) +
+                          set_rows(y, "per_year", fin, Y, {"passes": npass, "converged": conv, "layer_source": src}))
+            sets = (("transfer", tset), ("per_year", fin))
+        for nm, ch in sets:
+            comb = combine(Y, ch, base, y, nm)
+            ests[nm] = Y["tsum"](comb)
+            del comb
+        for k in s3["scores"][y]:
+            ests[f"full_{k}"] = Y["tsum"](Y["c"][f"s_{k}"].astype(np.float64))
+        r = test_rows(y, ests, Y, excl, cclass, mape_min)
+        pairs = {REF: REF, **{f"s2_{m}": m for m in R["sets"]}, **{f"s2_full_{k}": f"full_{k}" for k in R["full"]}}
+        check_reproduced(r, R["tm"], pairs, y, "strata2's")
+        tm_rows.append(r)
+        log.info("  TEST MdAPE %d (all): %s", y, r[r["part"] == "all"].set_index("method")["mdape"].round(3).to_dict())
+        del Y
+        log.info("  %d done (%.0f s)", y, time.time() - ty)
+    out = args.out_dir
+    out.mkdir(parents=True, exist_ok=True)
+    tabs = {"search_path": pd.DataFrame(path_rows), "final_set": pd.DataFrame(final_rows),
+            "transfer_rules": pd.DataFrame(rule_rows), "chosen_by_year": pd.DataFrame(set_rows_),
+            "test_metrics": pd.concat(tm_rows, ignore_index=True)}
+    for k, d in tabs.items():
+        d.to_csv(out / f"{k}.csv", index=False)
+    tm = tabs["test_metrics"]
+    # figure: an s2 full model that is also a strata3 candidate of the year is the same map -> drawn once
+    dup = pd.Series([m.startswith("s2_full_") and m[8:] in s3["scores"][y] for m, y in zip(tm["method"], tm["year"])],
+                    index=tm.index)
+    draw2(out / "strata3_mdape.png", tm[~dup], order, width=5.6,
+          title="Strata 3: NTLV Version2 in every year (ntlv2); 2010 chosen from scratch (single = strata rule, search = "
+                "+ coordinate search), 2000 / 2020 transfer (final 2010 set by feature) and per_year\nlight = strata2 "
+                "(s2: NTLV Version1 in 2000 / 2010, Version2 in 2020), recomputed and checked; v5.7 = dashed line; "
+                "chosen on TRAIN-county tracts, reported on TEST-county tracts")
+    with pd.option_context("display.width", 250, "display.max_rows", 500, "display.max_columns", 40):
+        sp = tabs["search_path"]
+        log.info("SUMMARY selection path (changes):\n%s", sp[sp["changed"]][[
+            "year", "selection", "pass", "area_type", "group", "current", "new", "train_mdape_current",
+            "train_mdape_best", "gain_pp"]].round(4).to_string(index=False))
+        log.info("SUMMARY final %d set:\n%s", sy, tabs["final_set"].round(4).to_string(index=False))
+        log.info("SUMMARY transfer rules:\n%s", tabs["transfer_rules"].to_string(index=False))
+        cb = tabs["chosen_by_year"]
+        log.info("SUMMARY sets by year:\n%s", cb.pivot_table(index=["area_type", "group"], columns=["year", "set"],
+                                                              values="score", aggfunc="first", sort=False).to_string())
+        log.info("SUMMARY TEST MdAPE by year, method and part:\n%s", tm.pivot_table(
+            index=["year", "method"], columns="part", values="mdape", sort=False).round(2).to_string())
+    log.info("wrote %s (5 tables + 1 PNG), %.0f s", out, time.time() - t_start)
+    log.info("DONE")
+    return 0
+
+
+# ---------------------------------------------------------------- twin check (ntlv2 vs ntlv, same layer values)
+
+def sha256(path: Path) -> str:
+    import hashlib
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def frames_equal(a: pd.DataFrame, b: pd.DataFrame) -> list[str]:
+    """Differences of two tables (columns, rows, values exactly; NaN = NaN). Empty = equal."""
+    if list(a.columns) != list(b.columns):
+        return [f"columns {list(a.columns)} != {list(b.columns)}"]
+    if len(a) != len(b):
+        return [f"rows {len(a)} != {len(b)}"]
+    bad = []
+    for c in a.columns:
+        x, w = a[c], b[c]
+        if pd.api.types.is_numeric_dtype(x) and pd.api.types.is_numeric_dtype(w):
+            xa, wa = x.to_numpy(float), w.to_numpy(float)
+            n = int((~((xa == wa) | (np.isnan(xa) & np.isnan(wa)))).sum())
+        else:
+            n = int((x.astype(str).to_numpy() != w.astype(str).to_numpy()).sum())
+        if n:
+            bad.append(f"{c}: {n} rows")
+    return bad
+
+
+def state_equal(x, y, path: str = "model") -> str | None:
+    """Field-by-field comparison of two fitted states (None = equal, else where they differ). Structured arrays are
+    compared per field (the tree node records have padding bytes that a byte hash would see), estimators and trees
+    through __getstate__, floats with NaN = NaN."""
+    if type(x) is not type(y):
+        return f"{path}: type {type(x).__name__} != {type(y).__name__}"
+    if isinstance(x, np.ndarray):
+        if x.shape != y.shape or x.dtype != y.dtype:
+            return f"{path}: shape / dtype {x.shape} {x.dtype} != {y.shape} {y.dtype}"
+        if x.dtype.names:
+            for f in x.dtype.names:
+                d = state_equal(x[f], y[f], f"{path}.{f}")
+                if d:
+                    return d
+            return None
+        if x.dtype == object:
+            for i, (a, b) in enumerate(zip(x.ravel(), y.ravel())):
+                d = state_equal(a, b, f"{path}[{i}]")
+                if d:
+                    return d
+            return None
+        return None if np.array_equal(x, y, equal_nan=x.dtype.kind in "fc") else f"{path}: values differ"
+    if isinstance(x, dict):
+        if list(x) != list(y):
+            return f"{path}: keys {list(x)} != {list(y)}"
+        for k in x:
+            d = state_equal(x[k], y[k], f"{path}.{k}")
+            if d:
+                return d
+        return None
+    if isinstance(x, (list, tuple)):
+        if len(x) != len(y):
+            return f"{path}: length {len(x)} != {len(y)}"
+        for i, (a, b) in enumerate(zip(x, y)):
+            d = state_equal(a, b, f"{path}[{i}]")
+            if d:
+                return d
+        return None
+    if isinstance(x, float):
+        return None if (x == y or (np.isnan(x) and np.isnan(y))) else f"{path}: {x} != {y}"
+    if isinstance(x, (str, bytes, int, bool, type(None), np.generic)):
+        return None if x == y else f"{path}: {x!r} != {y!r}"
+    if hasattr(x, "__getstate__"):
+        sx, sy_ = x.__getstate__(), y.__getstate__()
+        if sx is not None and not (sx is x or sy_ is y):
+            return state_equal(sx, sy_, path)
+    return None if x == y else f"{path}: {x!r} != {y!r}"
+
+
+def same_fit(ma, mb, rename: dict) -> tuple[bool, str]:
+    """Two fitted models equal apart from the input feature names (renamed): type, parameters, and every fitted
+    attribute (state_equal) without feature_names_in_."""
+    if type(ma) is not type(mb):
+        return False, f"type {type(ma).__name__} != {type(mb).__name__}"
+    if ma.get_params() != mb.get_params():
+        return False, "parameters differ"
+    na, nb = getattr(ma, "feature_names_in_", None), getattr(mb, "feature_names_in_", None)
+    if (na is None) != (nb is None) or (na is not None and list(na) != [rename.get(f, f) for f in nb]):
+        return False, f"feature names {None if na is None else list(na)} != renamed {None if nb is None else list(nb)}"
+    sa = {k: v for k, v in vars(ma).items() if k != "feature_names_in_"}
+    sb = {k: v for k, v in vars(mb).items() if k != "feature_names_in_"}
+    d = state_equal(sa, sb)
+    return d is None, d or f"every fitted attribute equal ({len(sa)} attributes, the trees field by field)"
+
+
+def rasters_equal(pa: Path, pb: Path, rows: int = 512) -> tuple[bool, str]:
+    with rasterio.open(pa) as a, rasterio.open(pb) as b:
+        if (a.width, a.height, a.transform, a.nodata) != (b.width, b.height, b.transform, b.nodata):
+            return False, "grid / nodata differ"
+        nd = 0
+        for r0 in range(0, a.height, rows):
+            w = Window(0, r0, a.width, min(rows, a.height - r0))
+            x, z = a.read(1, window=w), b.read(1, window=w)
+            nd += int((~((x == z) | (np.isnan(x) & np.isnan(z)))).sum())
+        return nd == 0, f"{nd} cells differ"
+
+
+def twin(args, st: dict, s3: dict) -> int:
+    """strata3.twin.version's era of twin.year against twin.of's (module docstring, twin)."""
+    import json
+
+    import joblib
+    if args.dasym_root is None:
+        sys.exit("ERROR: twin needs --dasym-root")
+    tw = s3["twin"]
+    y, ren = int(tw["year"]), dict(tw["rename"])
+    era = f"Y{y}"
+    model = mcm.model_settings(Path(st["model_config"]))
+    root = args.dasym_root / model["name"]
+    a, b = root / tw["version"], root / tw["of"]
+    log.info("TWIN %s %s against %s %s (columns renamed %s)", tw["version"], era, tw["of"], era, ren)
+    if args.step == "features":
+        fa, fb = a / era / "features" / "county_features.csv", b / era / "features" / "county_features.csv"
+        for f in (fa, fb):
+            if not f.exists():
+                sys.exit(f"ERROR: {f} not found")
+            log.info("  sha256 %s %s", sha256(f), f)
+        A = pd.read_csv(fa, float_precision="round_trip")
+        B = pd.read_csv(fb, float_precision="round_trip").rename(columns=ren)
+        bad = frames_equal(A, B)
+        if bad:
+            log.error("TWIN FEATURES DIFFER %s: %s", era, bad)
+            return 1
+        log.info("TWIN FEATURES OK %s: %d counties x %d columns equal (exact) after %s", era, len(A), A.shape[1], ren)
+        return 0
+    rows, dif = [], []
+
+    def item(name, va, vb, same, note=""):
+        rows.append({"year": y, "item": name, "version": va, "of": vb, "equal": bool(same), "note": note})
+        log.info("  %-22s %s  %s | %s %s", name, "EQUAL " if same else "DIFFERS", va, vb, note)
+        if not same:
+            dif.append(name)
+
+    mods = [sorted((d / era / "model").glob("*.joblib")) for d in (a, b)]
+    if any(len(m) != 1 for m in mods):
+        sys.exit(f"ERROR: one *.joblib per model folder expected: {mods}")
+    ma, mb = mods[0][0], mods[1][0]
+    ha, hb = sha256(ma), sha256(mb)
+    item("model file sha256", ha, hb, ha == hb, "(differs at least by the stored feature names / version)")
+    A, B = joblib.load(ma), joblib.load(mb)
+    fa_, fb_ = list(A["features"]), [ren.get(f, f) for f in B["features"]]
+    item("features", fa_, fb_, fa_ == fb_)
+    same, note = same_fit(A["model"], B["model"], ren)
+    item("fitted model", type(A["model"]).__name__, type(B["model"]).__name__, same, note)
+    for f in ("best_params.json",):
+        ja, jb = (json.loads((d / era / "model" / f).read_text()) for d in (a, b))
+        item(f, ja, jb, ja == jb)
+    for f, cols in (("test_predictions.csv", ["GISJOIN", "y", "y_hat"]), ("oof_predictions.csv", ["GISJOIN", "y",
+                                                                                                  "oof"])):
+        ta, tb = (pd.read_csv(d / era / "model" / f, float_precision="round_trip") for d in (a, b))
+        bad = frames_equal(ta[cols], tb[cols])
+        item(f, len(ta), len(tb), not bad, "; ".join(bad))
+    pa, pb = a / "predictions" / f"pop_{y}.tif", b / "predictions" / f"pop_{y}.tif"
+    same_r, note = rasters_equal(pa, pb)
+    item(f"pop_{y}.tif", sha256(pa), sha256(pb), same_r, note)
+    if not dif or dif == ["model file sha256"]:
+        verdict = (f"SAME MODEL {era}: fitted model (apart from the feature name), parameters, test / out-of-fold "
+                   "predictions and the population map equal: training is deterministic (same seed, same data)")
+    elif "fitted model" in dif:
+        verdict = (f"MODEL DIFFERS {era}: the same county features gave another fitted model: training is not "
+                   f"deterministic; differing: {dif}")
+    else:
+        verdict = f"MODEL SAME, OUTPUTS DIFFER {era}: {dif} (not a training difference; look at the step that wrote them)"
+    log.info(verdict)
+    rows.append({"year": y, "item": "verdict", "version": tw["version"], "of": tw["of"], "equal": not dif or
+                 dif == ["model file sha256"], "note": verdict})
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame(rows).to_csv(args.out_dir / f"twin_{y}.csv", index=False)
+    log.info("wrote %s", args.out_dir / f"twin_{y}.csv")
+    return 0
+
+
 def main(argv=None):
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s", datefmt="%H:%M:%S",
                         stream=sys.stdout, force=True)
@@ -1189,12 +1723,21 @@ def main(argv=None):
     cfg = load_config(args.config)
     st = st_config(cfg)
     s2 = s2_config(cfg, st) if cfg.get("strata2") else None
+    s3 = s3_config(cfg, st, s2) if cfg.get("strata3") else None
+    if args.mode in ("strata3", "twin"):
+        if s3 is None:
+            sys.exit(f"ERROR: {args.mode} needs a strata3 block")
+        if args.mode == "twin":
+            if args.step is None:
+                sys.exit("ERROR: twin needs --step features|models")
+            return twin(args, st, s3)
+        return strata3(args, cfg, st, s2, s3)
     if args.mode == "search":
         if s2 is None:
             sys.exit("ERROR: search needs a strata2 block")
         return search(args, cfg, st, s2)
     if args.mode == "config":
-        probs = check_new_configs(st)
+        probs = check_new_configs(st) + (s3_check_configs(st, s3) if s3 else [])
         for p in probs:
             log.error("CONFIG DIFFERS %s", p)
         if probs:
@@ -1202,6 +1745,10 @@ def main(argv=None):
         log.info("CONFIG OK: %s = v5.7's era Y2010 (+ the eras %s) + %s; other settings = v5.7's; plural block = %s's",
                  [f"{st['base']}_{k}" for k in st["new_versions"]], st["extra_eras"] or "none",
                  {k: v["add"] for k, v in st["new_versions"].items()}, st["plural_from"])
+        if s3:
+            log.info("CONFIG OK strata3: %s = v5.7's era Y2010 (+ the eras %s) + %s; other settings = v5.7's",
+                     [f"{st['base']}_{k}" for k in s3["new_versions"]], s3["new_eras"] or "none",
+                     {k: v["add"] for k, v in s3["new_versions"].items()})
         return 0
     return run(args, cfg, st, db.rb_config(cfg))
 

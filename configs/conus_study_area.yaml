@@ -55,6 +55,12 @@ layers:
   # path). 2000 / 2010 stay Version1, their cut files byte for byte (cut with --layers NTLV --years 2020 only).
   - {name: NTLV, path: "/projects/jaju1407/data/raw/ntl/viirs_like/v1/{YEAR}/*.tif", years: [2000, 2010, 2020], resampling: nearest, dtype: float32, nodata_to: 0,
      path_by_year: {2020: "/projects/jaju1407/data/raw/ntl/viirs_like/v2/{YEAR}/*.tif"}}
+  # NTLV2 (Strata 3, user decision 2026-12-03, docs/conus_plan.md "Strata 3 (NTLV Version2 for every year)"): the
+  # VIIRS-like NTL Version2 (Chen et al. 2026) for every year, so 2000 / 2010 / 2020 come from one product version.
+  # Same resampling / dtype / nodata_to as NTLV; NTLV2 2020 = NTLV 2020 (same source file, checked by ntl_qa.py --pair).
+  # NTLV stays as it is (its cut files byte for byte, kept_years_check --files). Feature ntlv2. Added with
+  # `grid_cutout.sh --layers NTLV2` (sbatch/submit_conus.sh strata3) after `VERSION=2 YEARS="2000 2010" ntlv_download.sh`.
+  - {name: NTLV2, path: "/projects/jaju1407/data/raw/ntl/viirs_like/v2/{YEAR}/*.tif", years: [2000, 2010, 2020], resampling: nearest, dtype: float32, nodata_to: 0}
   # PLURAL 900 m grid from Siqiao ("index3", 0 = urban ... 1 = remote; docs/data_sources.md "PLURAL") for the PLURAL
   # feature test on v5.6 (request 2026-10-30, docs/handoff/plural_grid_request.md; docs/conus_plan.md "PLURAL grid
   # test"). Source: LAEA 45N 100W, 900 m, float32, no nodata value, 0 outside the US (fill) as well as in big cities.
