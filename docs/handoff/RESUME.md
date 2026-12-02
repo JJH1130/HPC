@@ -1,4 +1,10 @@
-# Where we stopped (2026-12-02)
+# Where we stopped (2026-12-03)
+
+Strata 2 read 2026-12-03 (`docs/conus_plan.md` "Strata 2: result"): 2010 search = the strata set (no change); the 2010
+rule transferred to 2000 / 2020 gives -1.0 / -1.5 pp TEST tracts, gap counties -19 / -11 pp. Next: report to Stefan
+(cap results + strata + strata 2).
+
+(2026-12-02)
 
 Strata run read 2026-12-02 (`docs/conus_plan.md` "Strata: result"): 2010 combined (NTL inside rural uncertain cells) -1.5 pp
 TEST tracts, gap counties -16 pp; 1940 / 1980 nothing chosen. Population maps 1900-2020 + GIF / MP4 in

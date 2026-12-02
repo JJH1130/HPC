@@ -269,7 +269,8 @@ bootstrap 95 % interval of the TEST tract MdAPE difference (all / gap / rural), 
 note in the paper that the TEST tracts were looked at across many experiments. Next run (requested 2026-12-02,
 `docs/handoff/strata2_request.md`; code 2026-12-02, not run; `docs/conus_plan.md` "Strata 2 (search + 2000 / 2020)",
 runbook section 33): coordinate search over the 9 strata from the chosen set (TRAIN tracts, max 5 passes) + 2000 / 2020
-(rule transfer of the final 2010 set by feature = main result; per-year selection = comparison). 2020: NTLV from the
+(rule transfer of the final 2010 set by feature = main result; per-year selection = comparison). **Run 2026-12-01 (read 2026-12-03, `docs/conus_plan.md` "Strata 2: result"): the search changed nothing;
+the transferred rule improves 2000 / 2020 TEST tracts by 1.0 / 1.5 pp (gap counties -19 / -11 pp); next: report to Stefan.** 2020: NTLV from the
 VIIRS-like Version2 (Version1 has no plain 2020 file); no ntl (DMSP). Open for the user: the Li et al. harmonized NTL
 release also has a 2020 file (`Harmonized_DN_NTL_2020_simVIIRS.tif`, VIIRS converted to DMSP-like DN; used by the
 Massachusetts config), not used here as requested; and Version1 `2020_HasMask` exists (meaning undocumented).

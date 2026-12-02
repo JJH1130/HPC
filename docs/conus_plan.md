@@ -1821,6 +1821,42 @@ tests 2026-12-02, not run.
 | Resources | ntlv_check 2 cores 20 min; cut 4 cores 1 h; chains as section 32; strata2 12 cores 1:30 h (the strata run took 6 min); estimates |
 | Tests | `tests/test_strata.py`: coordinate search by hand (two passes in the fixed order, stops when a pass changes nothing, max passes, 0.1 pp not more, tie -> first, the current choice is the base); the real transfer mapping by hand + strata2 mutations; `path_by_year` (`--years 2020` cuts one file); config check with the new eras (+ mutations of Y2000 / Y2020 / Y2010, ntl in 2020 has no layer); end to end on the strata world with 1980 as the other year (start reproduced, every step of the path replayed by hand on TRAIN tracts, transfer with fallback / per-year sets by hand, 1980 strata from PLURAL 2010, TEST changes leave the path, a changed strata-run number stops). `tests/test_v57all.py`: `kept_years_check --files` |
 
+### Strata 2: result (14 jobs COMPLETED, job 36706954 for strata2; read 2026-12-03)
+
+Checks passed: NTLV 2020 Version2 md5 ok; `KEPT YEARS OK` x 2 (the new eras' Y2010 and the four NTL / NTLV 2000 / 2010
+cut files unchanged); the strata run's strata cells and v5.7 / combined TEST rows reproduced (`MATCH 2010`); score v57
+everywhere = v5.7 cells and tract file in 2000 / 2010 / 2020; county sums = census (max 7.7e-09). The job log says
+`DIRTY tree` (the working copy on the cluster had uncommitted files at submit; code = d34c38b).
+
+- **2010 coordinate search: converged in pass 1 with no change.** The strata run's set (peri-urban built -> NTL, rural
+  undated -> NTL, rural no-record -> PLURAL + NTLV, else v5.7) is already a local optimum on TRAIN tracts (23.25 %).
+- **2000 / 2020 full models** (county all-TEST MdAPE / tract TEST MdAPE): 2000 v5.7 25.6 / 25.0, + NTL 17.7 / 31.5,
+  + NTLV 19.5 / 39.5; 2020 v5.7 26.3 / 26.1, + NTLV (Version2) 18.4 / 29.0 (lights rank 1 by SHAP). Same pattern as
+  2010: much better counties, worse tracts as a whole model.
+- **Per-year selection** agrees with the transferred rule in 2020 (same set: peri-urban built / rural undated / rural
+  no-record -> NTLV). In 2000 the single swaps also chose urban built -> NTL, and the search then put peri-urban built
+  back to v5.7 (TRAIN gain 0.106 pp, just above the 0.1 pp tolerance).
+
+TEST-county tracts (2000: 12,908 tracts / 602 counties, gap 552 / 78; 2020: 15,940 / 591, gap 647 / 70):
+
+| Tract MdAPE (%) | all | dens 0-50 | gap counties | excluded t070 | rural counties |
+|---|---|---|---|---|---|
+| 2000 v5.7 | 25.0 | 20.2 | 49.7 | 36.8 | 17.5 |
+| 2000 transfer (a) | **24.1** | **16.6** | **30.3** | **25.1** | **15.8** |
+| 2000 per year (b) | 24.1 | 17.1 | 31.0 | 25.5 | 15.7 |
+| 2000 full + NTL | 31.5 | 27.5 | 35.2 | 33.2 | 27.2 |
+| 2010 v5.7 | 25.3 | 20.3 | 44.2 | 33.8 | 17.7 |
+| 2010 strata = search | **23.8** | **15.9** | **28.4** | **21.9** | **15.1** |
+| 2020 v5.7 | 26.1 | 21.1 | 44.3 | 34.1 | 18.4 |
+| 2020 transfer (a) = per year (b) | **24.6** | **18.0** | **33.2** | **26.5** | **16.5** |
+| 2020 full + NTLV | 29.0 | 37.7 | 30.2 | 31.1 | 31.6 |
+
+- The 2010 rule, carried over by feature without using any 2000 / 2020 tract, gives -1.0 pp (2000) and -1.5 pp (2020) on
+  all TEST tracts and -19 / -11 pp in the HISDAC gap counties; the per-year choice is not better than the transfer.
+  Small losses: 2000 dens 50-500 +0.1 pp, dens 2000+ +0.7 pp; 2020 MAPE 47.2 -> 48.6 % (MdAPE and r2_log better).
+- 2020 uses NTLV Version2 (a different product version from 2000 / 2010's Version1); the rule still transfers.
+- Not done: county-cluster bootstrap / TRAIN-TEST role swap (deferred, `docs/open_items.md` "Strata follow-ups").
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
