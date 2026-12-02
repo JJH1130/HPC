@@ -1,0 +1,61 @@
+== job 36706949 (dasymetric_features) on c3cpu-c15-u1-1 at 2026-12-01T19:00:31-07:00
+== cores=6 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_rf_v3_all_nby_ntlv.yaml (name=conus version=Dasy_CONUS_RF_v3_all_nby_ntlv)  cutout: /scratch/alpine/jaju1407/hisdac/cutouts/conus  out: /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv  extra args: --years 2000 2020
+19:00:38 INFO arg config = configs/conus_rf_v3_all_nby_ntlv.yaml
+19:00:38 INFO arg out_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+19:00:38 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+19:00:38 INFO arg years = [2000, 2020]
+19:00:38 INFO study 'conus' Dasy_CONUS_RF_v3_all_nby_ntlv | 3 years 2000-2020 | use_status ['ok', 'filled_nhgis', 'filled_nhgis_alloc'] -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv
+19:00:38 INFO eras: ['Y2000', 'Y2020'] | block_rows 512 | unusable counties: skip
+19:00:38 INFO era Y2000 | 1 years 2000-2000 | features ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv']
+19:01:13 INFO     2000: strip 5/23 (rows 2048-2560)
+19:01:27 INFO     2000: strip 10/23 (rows 4608-5120)
+19:01:41 INFO     2000: strip 15/23 (rows 7168-7680)
+19:01:51 INFO     2000: strip 20/23 (rows 9728-10240)
+19:01:56 INFO     2000: strip 23/23 (rows 11264-11615)
+19:01:56 INFO   2000: water mask 772030 of 124575566 cells (0.0062) | all-water cells with BUI > 0 kept: 530
+19:01:56 INFO   2000: 3109 counties in the table, 3108 used, 124575566 cells
+19:01:56 INFO era Y2000: 3108 training rows | 3108 counties (GISJOIN) | 1 years
+19:01:56 INFO feature summary:
+             count      mean        std    min      25%      50%       75%          max
+bui         3108.0  7593.705  94842.717  0.000  115.691  681.044  2532.942  4899018.533
+bldg_size   3108.0   839.650   5948.147  0.000   35.461  205.094   600.658   236339.150
+mu_ratio    3108.0     0.252      0.432  0.000    0.024    0.126     0.339       10.483
+dist_built  3108.0     3.409      7.160  0.000    0.427    0.814     2.914      105.553
+res_share   3108.0     0.126      0.145  0.000    0.013    0.072     0.192        0.780
+rent_share  3108.0     0.004      0.019  0.000    0.000    0.000     0.002        0.540
+elev        3108.0   442.274    507.443  1.331  145.568  279.629   486.920     3476.483
+slope       3108.0     2.142      2.499  0.136    0.652    1.130     2.485       17.910
+nby         3108.0     1.670      8.456  0.000    0.414    0.844     1.602      438.880
+ntlv        3108.0     1.076      3.586  0.000    0.045    0.140     0.489       44.834
+y           3108.0     2.802      1.672 -3.262    1.905    2.802     3.693       10.165
+19:01:56 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2000/features/county_features.csv
+19:01:56 INFO era Y2020 | 1 years 2020-2020 | features ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv']
+19:02:26 INFO     2020: strip 5/23 (rows 2048-2560)
+19:02:41 INFO     2020: strip 10/23 (rows 4608-5120)
+19:02:55 INFO     2020: strip 15/23 (rows 7168-7680)
+19:03:06 INFO     2020: strip 20/23 (rows 9728-10240)
+19:03:11 INFO     2020: strip 23/23 (rows 11264-11615)
+19:03:11 INFO   2020: water mask 771938 of 124576670 cells (0.0062) | all-water cells with BUI > 0 kept: 654
+19:03:11 INFO   2020: 3109 counties in the table, 3108 used, 124576670 cells
+19:03:11 INFO era Y2020: 3108 training rows | 3108 counties (GISJOIN) | 1 years
+19:03:11 INFO feature summary:
+             count      mean         std    min      25%      50%       75%          max
+bui         3108.0  9187.063  108520.677  0.000  142.754  858.616  3228.124  5593084.255
+bldg_size   3108.0  1021.724    6418.670  0.000   45.113  260.077   758.045   250489.516
+mu_ratio    3108.0     0.290       0.478  0.000    0.030    0.148     0.396       11.283
+dist_built  3108.0     3.229       6.907  0.000    0.390    0.750     2.765       97.996
+res_share   3108.0     0.137       0.154  0.000    0.015    0.080     0.212        0.787
+rent_share  3108.0     0.004       0.019  0.000    0.000    0.000     0.002        0.516
+elev        3108.0   442.705     507.882  1.331  145.568  279.629   487.177     3476.483
+slope       3108.0     2.142       2.499  0.136    0.652    1.130     2.485       17.910
+nby         3108.0     1.671       8.456  0.000    0.414    0.844     1.602      438.880
+ntlv        3108.0     1.605       4.802  0.000    0.099    0.298     0.978       77.957
+y           3108.0     2.849       1.756 -3.308    1.867    2.843     3.816       10.262
+19:03:11 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2020/features/county_features.csv
+19:03:11 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/qa/water_mask_by_year.csv
+19:03:11 INFO county-years: 6218 before status filtering (expected 314 for massachusetts), 6216 training rows over 2 era(s)
+19:03:11 INFO DONE
+== done 2026-12-01T19:03:11-07:00

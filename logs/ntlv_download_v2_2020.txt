@@ -1,0 +1,7 @@
+== 2026-12-01T18:53:03-07:00 host login-ci5 | VIIRS-like NTL Version2, years 2020 -> /projects/jaju1407/data/raw/ntl/viirs_like/v2
+== Dataverse API reached: dataset version 10 1 | license CC0 1.0
+== 2020_Version2.zip: already there, md5 ok
+== 2020: unpacked:
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2020/nppviirs_like_V2_2020.tif 10113341314 bytes
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2020/nppviirs_like_V2_2020.tif.xml 603 bytes
+== done 2026-12-01T18:53:56-07:00: next: sbatch --wait sbatch/ntlv_check.sh

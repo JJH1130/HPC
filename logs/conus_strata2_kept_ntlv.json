@@ -1,0 +1,249 @@
+{
+ "years": [
+  2010
+ ],
+ "items": {
+  "2010 scratch metrics.json": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/model/metrics.json",
+   "value": "394453e370e5be3ea1a5daeab82b6cb93b746854ed07639391460bdcb3544e57"
+  },
+  "2010 scratch county_features.csv": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/features/county_features.csv",
+   "value": "edc8d5a9c82fa91338af5c149c25d7a0b42aa0fa2aaf945f91dc12ac9488cb50"
+  },
+  "2010 scratch rf.joblib": {
+   "kind": "stat",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/model/rf.joblib",
+   "value": "size 171257906 mtime_ns 1795652841482740404"
+  },
+  "2010 scratch pop_2010.tif": {
+   "kind": "stat",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2010.tif",
+   "value": "size 390952609 mtime_ns 1795654572961155441"
+  },
+  "2010 results Y2010/best_params.json": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/best_params.json",
+   "value": "4794377b69bff90f0ea1893dc8083ad2efa1915d66cc33ef9d462ea0d7680265"
+  },
+  "2010 results Y2010/compare_Dasy_CONUS_RF_v3_all_nby.json": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/compare_Dasy_CONUS_RF_v3_all_nby.json",
+   "value": "6356d3091524a4f2466dc5d0acb98fc38602c5c7d9c830cf30382aaf1fe479bc"
+  },
+  "2010 results Y2010/compare_Dasy_CONUS_RF_v3_all_nby_test.json": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/compare_Dasy_CONUS_RF_v3_all_nby_test.json",
+   "value": "61b50d9eb1e1a54d9ff3f4947ab329194251c401dd027c3801adec40d5f4c423"
+  },
+  "2010 results Y2010/county_features.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/county_features.csv",
+   "value": "edc8d5a9c82fa91338af5c149c25d7a0b42aa0fa2aaf945f91dc12ac9488cb50"
+  },
+  "2010 results Y2010/cv_results.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/cv_results.csv",
+   "value": "1e84b11117c57ed3d18437513fee195ca0208a0c10df2d1db853ad5a45bca573"
+  },
+  "2010 results Y2010/feature_correlation.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/feature_correlation.csv",
+   "value": "b21925c0f100a4b43e6de9d479542048097022af36e9fba4c4662340163b59ce"
+  },
+  "2010 results Y2010/feature_importance.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/feature_importance.csv",
+   "value": "e2ff2543cc08a5445f4ef3114b3813685492bdcb438d82282546852842583c08"
+  },
+  "2010 results Y2010/folds.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/folds.csv",
+   "value": "e7bf96a52510deabbe4ac0c7318c6691fe1f10fa6dc099520ce4c01b19376bea"
+  },
+  "2010 results Y2010/metrics.json": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/metrics.json",
+   "value": "394453e370e5be3ea1a5daeab82b6cb93b746854ed07639391460bdcb3544e57"
+  },
+  "2010 results Y2010/oof_predictions.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/oof_predictions.csv",
+   "value": "dda3862f7ab956843ce1d19ab854d5b8901a498d70f0a26ad2519eb061f7f3a6"
+  },
+  "2010 results Y2010/shap_by_year.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/shap_by_year.csv",
+   "value": "7e326eb84f1bcaeaac193ad553546ed3d6b2762f3f336bbf03320b27d6e282ae"
+  },
+  "2010 results Y2010/shap_importance.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/shap_importance.csv",
+   "value": "5b0a28fb84db036f1f62149ab6ebdd1183527903303f81a6b46b0345bba4a781"
+  },
+  "2010 results Y2010/shap_importance_grouped.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/shap_importance_grouped.csv",
+   "value": "92b73b2c404d866a341e4d184e742cbce97e58db18999f990b5b69400185183b"
+  },
+  "2010 results Y2010/shap_values.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/shap_values.csv",
+   "value": "ef7612ea797707641f9b1c331214bc59b61c003617f2f3d2eea3fd2d80ba545e"
+  },
+  "2010 results Y2010/test_predictions.csv": {
+   "kind": "sha256",
+   "path": "results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2010/test_predictions.csv",
+   "value": "ee6ae14ca977ce977ca9e51d5c7933cffcaf776da41391ce94cfdb32fe86e7c6"
+  },
+  "2010 cv_summary.csv rows": {
+   "kind": "rows",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/cv_summary.csv",
+   "col": "era",
+   "value": "Y2010",
+   "cols": [
+    "era",
+    "years",
+    "n_rows",
+    "n_counties",
+    "n_folds",
+    "features",
+    "cv_rmse",
+    "cv_r2",
+    "pooled_rmse",
+    "pooled_r2",
+    "model",
+    "n_candidates",
+    "best_params",
+    "train_seconds",
+    "n_test_rows",
+    "test_rmse",
+    "test_r2",
+    "Dasy_CONUS_RF_v3_all_nby_test_rmse",
+    "Dasy_CONUS_RF_v3_all_nby_test_r2",
+    "shap_Night lights",
+    "shap_Building",
+    "shap_Undated records",
+    "shap_Land use",
+    "shap_Elevation",
+    "shap_Slope",
+    "shap_Settlement context",
+    "Dasy_CONUS_RF_v3_all_nby_cv_rmse",
+    "Dasy_CONUS_RF_v3_all_nby_cv_r2",
+    "Dasy_CONUS_RF_v3_all_nby_pooled_rmse",
+    "Dasy_CONUS_RF_v3_all_nby_pooled_r2"
+   ],
+   "n": 1,
+   "hash": "c4bd21e1b86c1fb042733569b0ae73a4be9d43c503b94d53ec89e80793724eeb"
+  },
+  "2010 water_mask_by_year.csv rows": {
+   "kind": "rows",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/qa/water_mask_by_year.csv",
+   "col": "year",
+   "value": 2010,
+   "cols": [
+    "year",
+    "era",
+    "study_cells",
+    "masked_cells",
+    "masked_share",
+    "water_with_bui_kept"
+   ],
+   "n": 1,
+   "hash": "7193bb5add75a1abd8f36e28b70aae524e3d2291a9dca8b1f619813fd3214bc8"
+  },
+  "2010 reallocation_qa.csv rows": {
+   "kind": "rows",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/qa/reallocation_qa.csv",
+   "col": "year",
+   "value": 2010,
+   "cols": [
+    "year",
+    "era",
+    "zone_id",
+    "GISJOIN",
+    "state",
+    "name",
+    "status",
+    "n_cells",
+    "pop",
+    "pop_cells",
+    "diff",
+    "rel_diff",
+    "n_masked"
+   ],
+   "n": 3109,
+   "hash": "5d44c75331be729b412ca420de31560e02fa70e8b91e067c330dec1548a6f07b"
+  },
+  "2010 tract_errors_2010.csv": {
+   "kind": "rows",
+   "path": "results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/tract_errors_2010.csv",
+   "col": null,
+   "value": null,
+   "cols": [
+    "GISJOIN",
+    "county_gisjoin",
+    "status",
+    "flag",
+    "n_cells",
+    "small",
+    "pop_obs",
+    "pop_model",
+    "pop_baseline",
+    "lon",
+    "lat",
+    "zone_gisjoin",
+    "part",
+    "gap"
+   ],
+   "n": 72271,
+   "hash": "b9b8ff1bd980f68e46e9af8ceea3f3115e80398719b7665d34a2381aee111aad"
+  },
+  "2010 metrics_by_year.csv rows": {
+   "kind": "rows",
+   "path": "results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/metrics_by_year.csv",
+   "col": "year",
+   "value": 2010,
+   "cols": [
+    "year",
+    "part",
+    "method",
+    "subset",
+    "n",
+    "pop_share",
+    "area_share",
+    "rmse",
+    "mae",
+    "mdape",
+    "r2_log",
+    "r2_logdens",
+    "gap_counties",
+    "gap_tracts"
+   ],
+   "n": 70,
+   "hash": "bb1ca0c54f163f7a3bf2d32ea5f30a2f54a6f5f7c81fc0dc925e1b547438530d"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif",
+   "value": "22dfc98ced8152cb6fd6743b58d4e48b647ed70ba6955b9481366c1beb387d0c"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif",
+   "value": "cfc2d7dfee2cb0687bbfbac525e495d107b265ae204e5f5c7b5fe6d4918fa60b"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif",
+   "value": "02570b3f6d5eb2046f9d0f861a661c5976aa530cc6aaca449753faba7a311163"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif",
+   "value": "c93c2ea67dc7f463ac2941452bab589daa3a911ebc501dfb3a34875c413d9eb1"
+  }
+ }
+}

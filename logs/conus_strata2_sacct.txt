@@ -1,0 +1,44 @@
+JobID                       JobName      State    Elapsed     MaxRSS  ReqCPUS   TotalCPU 
+------------ ---------------------- ---------- ---------- ---------- -------- ---------- 
+36706942                 ntlv_check  COMPLETED   00:01:08                   2  00:08.933 
+36706942.ba+                  batch  COMPLETED   00:01:08   3209080K        2  00:08.932 
+36706942.ex+                 extern  COMPLETED   00:01:08       256K        2  00:00.001 
+36706943                grid_cutout  COMPLETED   00:01:29                   4  00:26.141 
+36706943.ba+                  batch  COMPLETED   00:01:29  10060120K        4  00:26.141 
+36706943.ex+                 extern  COMPLETED   00:01:29          0        4   00:00:00 
+36706944        dasymetric_features  COMPLETED   00:01:13                   6  00:54.427 
+36706944.ba+                  batch  COMPLETED   00:01:13  10216652K        6  00:54.425 
+36706944.ex+                 extern  COMPLETED   00:01:13          0        6  00:00.001 
+36706945           dasymetric_train  COMPLETED   00:11:35                  16  21:36.943 
+36706945.ba+                  batch  COMPLETED   00:11:35   7880616K       16  21:36.941 
+36706945.ex+                 extern  COMPLETED   00:11:35          0       16  00:00.001 
+36706946         dasymetric_predict  COMPLETED   00:03:27                  32  34:24.341 
+36706946.ba+                  batch  COMPLETED   00:03:27  10221288K       32  34:24.339 
+36706946.ex+                 extern  COMPLETED   00:03:27          0       32  00:00.001 
+36706947             validate_tract  COMPLETED   00:05:51                   8  05:06.834 
+36706947.ba+                  batch  COMPLETED   00:05:51  16979372K        8  05:06.833 
+36706947.ex+                 extern  COMPLETED   00:05:51          0        8  00:00.001 
+36706948           kept_years_check  COMPLETED   00:00:06                   1  00:01.682 
+36706948.ba+                  batch  COMPLETED   00:00:06    177992K        1  00:01.681 
+36706948.ex+                 extern  COMPLETED   00:00:06       288K        1   00:00:00 
+36706949        dasymetric_features  COMPLETED   00:02:48                   6  02:27.546 
+36706949.ba+                  batch  COMPLETED   00:02:48  10049212K        6  02:27.545 
+36706949.ex+                 extern  COMPLETED   00:02:48       256K        6  00:00.001 
+36706950           dasymetric_train  COMPLETED   00:23:22                  16  51:28.374 
+36706950.ba+                  batch  COMPLETED   00:23:22   8314884K       16  51:28.373 
+36706950.ex+                 extern  COMPLETED   00:23:22       256K       16  00:00.001 
+36706951         dasymetric_predict  COMPLETED   00:06:09                  32  58:21.940 
+36706951.ba+                  batch  COMPLETED   00:06:09  13646800K       32  58:21.938 
+36706951.ex+                 extern  COMPLETED   00:06:09       256K       32  00:00.001 
+36706952             validate_tract  COMPLETED   00:08:08                   8  07:43.609 
+36706952.ba+                  batch  COMPLETED   00:08:08  18684768K        8  07:43.607 
+36706952.ex+                 extern  COMPLETED   00:08:08          0        8  00:00.001 
+36706953           kept_years_check  COMPLETED   00:00:10                   1  00:01.748 
+36706953.ba+                  batch  COMPLETED   00:00:10    176292K        1  00:01.746 
+36706953.ex+                 extern  COMPLETED   00:00:11       288K        1  00:00.001 
+36706954                    strata2  COMPLETED   00:03:15                  12  04:34.362 
+36706954.ba+                  batch  COMPLETED   00:03:15  23538724K       12  04:34.360 
+36706954.ex+                 extern  COMPLETED   00:03:15          0       12  00:00.001 
+36706955             compare_models  COMPLETED   00:00:09                   1  00:01.779 
+36706955.ba+                  batch  COMPLETED   00:00:09    179664K        1  00:01.778 
+36706955.ex+                 extern  COMPLETED   00:00:09       288K        1  00:00.001 

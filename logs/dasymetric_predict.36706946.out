@@ -1,0 +1,54 @@
+== job 36706946 (dasymetric_predict) on c3cpu-e2-u6 at 2026-12-01T19:10:37-07:00
+== cores=32 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_rf_v3_all_nby_ntl.yaml (name=conus version=Dasy_CONUS_RF_v3_all_nby_ntl)  cutout: /scratch/alpine/jaju1407/hisdac/cutouts/conus  out: /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl  n_jobs: 32  extra args: --years 2000
+19:10:48 INFO arg config = configs/conus_rf_v3_all_nby_ntl.yaml
+19:10:48 INFO arg out_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+19:10:48 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+19:10:48 INFO arg years = [2000]
+19:10:48 INFO arg map_years = None
+19:10:48 INFO arg compare_years = None
+19:10:48 INFO arg counties_gpkg = /projects/jaju1407/data/processed/census/counties_2020.gpkg
+19:10:48 INFO arg n_jobs = 32
+19:10:48 INFO arg measure = 0
+19:10:48 INFO maps: [2010] | side by side with Dasy_CONUS_RF_v3_all_nby: [2010]
+19:10:50 INFO model rf era Y2000 (/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model/rf.joblib) | features ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntl'] | use_status ['ok', 'filled_nhgis', 'filled_nhgis_alloc']
+19:10:50 INFO 1 years -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl
+19:11:14 INFO     2000: dist_built on the whole window in 20.6 s
+19:11:18 INFO     2000 strip 1/23 rows 0-512: 573151 cells | features 2.5 s, RF 0.8 s | 573151/124575566 cells, ETA 13 min
+19:11:21 INFO     2000 strip 2/23 rows 512-1024: 2218506 cells | features 1.2 s, RF 2.1 s | 2791657/124575566 cells, ETA 5 min
+19:11:28 INFO     2000 strip 3/23 rows 1024-1536: 4999567 cells | features 1.4 s, RF 4.6 s | 7791224/124575566 cells, ETA 3 min
+19:11:36 INFO     2000 strip 4/23 rows 1536-2048: 5983383 cells | features 1.4 s, RF 6.6 s | 13774607/124575566 cells, ETA 3 min
+19:11:45 INFO     2000 strip 5/23 rows 2048-2560: 7187612 cells | features 1.6 s, RF 7.3 s | 20962219/124575566 cells, ETA 3 min
+19:11:54 INFO     2000 strip 6/23 rows 2560-3072: 7420650 cells | features 1.5 s, RF 8.0 s | 28382869/124575566 cells, ETA 2 min
+19:12:02 INFO     2000 strip 7/23 rows 3072-3584: 8091247 cells | features 1.6 s, RF 6.2 s | 36474116/124575566 cells, ETA 2 min
+19:12:13 INFO     2000 strip 8/23 rows 3584-4096: 7972362 cells | features 1.7 s, RF 9.1 s | 44446478/124575566 cells, ETA 2 min
+19:12:22 INFO     2000 strip 9/23 rows 4096-4608: 8445502 cells | features 1.7 s, RF 6.5 s | 52891980/124575566 cells, ETA 2 min
+19:12:32 INFO     2000 strip 10/23 rows 4608-5120: 8283929 cells | features 1.7 s, RF 8.8 s | 61175909/124575566 cells, ETA 1 min
+19:12:40 INFO     2000 strip 11/23 rows 5120-5632: 8173308 cells | features 1.6 s, RF 6.1 s | 69349217/124575566 cells, ETA 1 min
+19:12:48 INFO     2000 strip 12/23 rows 5632-6144: 8156684 cells | features 1.5 s, RF 5.9 s | 77505901/124575566 cells, ETA 1 min
+19:12:56 INFO     2000 strip 13/23 rows 6144-6656: 8094490 cells | features 1.5 s, RF 6.3 s | 85600391/124575566 cells, ETA 1 min
+19:13:04 INFO     2000 strip 14/23 rows 6656-7168: 7681672 cells | features 1.6 s, RF 6.0 s | 93282063/124575566 cells, ETA 1 min
+19:13:11 INFO     2000 strip 15/23 rows 7168-7680: 7237449 cells | features 1.6 s, RF 5.5 s | 100519512/124575566 cells, ETA 0 min
+19:13:18 INFO     2000 strip 16/23 rows 7680-8192: 6486171 cells | features 1.5 s, RF 5.1 s | 107005683/124575566 cells, ETA 0 min
+19:13:26 INFO     2000 strip 17/23 rows 8192-8704: 5746071 cells | features 1.6 s, RF 6.8 s | 112751754/124575566 cells, ETA 0 min
+19:13:32 INFO     2000 strip 18/23 rows 8704-9216: 4714797 cells | features 1.5 s, RF 4.4 s | 117466551/124575566 cells, ETA 0 min
+19:13:37 INFO     2000 strip 19/23 rows 9216-9728: 3605063 cells | features 1.2 s, RF 3.1 s | 121071614/124575566 cells, ETA 0 min
+19:13:40 INFO     2000 strip 20/23 rows 9728-10240: 1767121 cells | features 1.1 s, RF 1.8 s | 122838735/124575566 cells, ETA 0 min
+19:13:42 INFO     2000 strip 21/23 rows 10240-10752: 1064229 cells | features 1.1 s, RF 1.1 s | 123902964/124575566 cells, ETA 0 min
+19:13:44 INFO     2000 strip 22/23 rows 10752-11264: 618690 cells | features 1.0 s, RF 0.7 s | 124521654/124575566 cells, ETA 0 min
+19:13:46 INFO     2000 strip 23/23 rows 11264-11615: 53912 cells | features 1.0 s, RF 0.1 s | 124575566/124575566 cells, ETA 0 min
+19:13:58 INFO   2000 (Y2000): 3108 counties, 124575566 cells (772030 masked) | y_hat -1.859..9.787 | pop 279579148 -> cells 279579148 | cell max 3498.7 | max rel diff 3.97e-09 | bad cells 0
+19:13:58 INFO   2000: 2.7 min
+19:13:59 INFO --years: reallocation_qa.csv keeps 3109 rows of years [np.int64(2010)]
+19:13:59 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/qa/reallocation_qa.csv
+19:13:59 INFO mass check by year (tolerance 1e-06):
+      county_years  max_rel_diff  fail
+year                                  
+2000          3108  3.966998e-09     0
+2010          3109  3.752530e-09     0
+19:13:59 INFO mass check: 6217 county-years, max rel diff 3.97e-09 (tolerance 1e-06), 0 fail | bad cells 0
+19:13:59 INFO DONE
+== done 2026-12-01T19:13:59-07:00
+717M	/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions

@@ -1,0 +1,34 @@
+== job 36706953 (kept_years_check) on c3cpu-e2-u1 at 2026-12-01T19:42:10-07:00
+== cores=1 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --json logs/conus_strata2_kept_ntlv.json
+MATCH 2010 scratch metrics.json
+MATCH 2010 scratch county_features.csv
+MATCH 2010 scratch rf.joblib
+MATCH 2010 scratch pop_2010.tif
+MATCH 2010 results Y2010/best_params.json
+MATCH 2010 results Y2010/compare_Dasy_CONUS_RF_v3_all_nby.json
+MATCH 2010 results Y2010/compare_Dasy_CONUS_RF_v3_all_nby_test.json
+MATCH 2010 results Y2010/county_features.csv
+MATCH 2010 results Y2010/cv_results.csv
+MATCH 2010 results Y2010/feature_correlation.csv
+MATCH 2010 results Y2010/feature_importance.csv
+MATCH 2010 results Y2010/folds.csv
+MATCH 2010 results Y2010/metrics.json
+MATCH 2010 results Y2010/oof_predictions.csv
+MATCH 2010 results Y2010/shap_by_year.csv
+MATCH 2010 results Y2010/shap_importance.csv
+MATCH 2010 results Y2010/shap_importance_grouped.csv
+MATCH 2010 results Y2010/shap_values.csv
+MATCH 2010 results Y2010/test_predictions.csv
+MATCH 2010 cv_summary.csv rows
+MATCH 2010 water_mask_by_year.csv rows
+MATCH 2010 reallocation_qa.csv rows
+MATCH 2010 tract_errors_2010.csv
+MATCH 2010 metrics_by_year.csv rows
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif
+KEPT YEARS OK: 28 items (years [2010])
+== done 2026-12-01T19:42:15-07:00

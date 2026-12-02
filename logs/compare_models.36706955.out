@@ -1,0 +1,88 @@
+== job 36706955 (compare_models) on c3cpu-e2-u3 at 2026-12-01T19:42:41-07:00
+== cores=1 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --versions Dasy_CONUS_RF_v3_all_nby Dasy_CONUS_RF_v3_all_nby_ntl Dasy_CONUS_RF_v3_all_nby_ntlv --years 2000 2020 --rank-features ntl ntlv --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv --out results/validation/conus/strata2/model_comparison_2000_2020.csv
+19:42:44 INFO arg versions = ['Dasy_CONUS_RF_v3_all_nby', 'Dasy_CONUS_RF_v3_all_nby_ntl', 'Dasy_CONUS_RF_v3_all_nby_ntlv']
+19:42:44 INFO arg name = conus
+19:42:44 INFO arg results_root = results
+19:42:44 INFO arg out = results/validation/conus/strata2/model_comparison_2000_2020.csv
+19:42:44 INFO arg plot = None
+19:42:44 INFO arg repro_with = None
+19:42:44 INFO arg years = [2000, 2020]
+19:42:44 INFO arg rank_features = ['ntl', 'ntlv']
+19:42:44 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+19:42:44 INFO arg check_against = None
+19:42:44 INFO exclusion set results/hisdac_uncertainty/excluded_counties_t070.csv (t070): 1020 counties
+19:42:45 INFO   2000 test                  622 counties | MdAPE  25.63 % | MAPE   45.66 % | R2 log density 0.9161 (reported test_r2: 0.9161)
+19:42:45 INFO   2000 cv                   2486 counties | MdAPE  25.47 % | MAPE   40.39 % | R2 log density 0.9121 (reported oof_pooled_r2: 0.9121)
+19:42:45 INFO   2000 test_all              622 counties | MdAPE  25.63 % | MAPE   45.66 % | R2 log density 0.9161 (reported test_r2: 0.9161)
+19:42:45 INFO   2000 test_kept_t070        423 counties | MdAPE  21.69 % | MAPE   33.33 % | R2 log density 0.9319
+19:42:45 INFO   2000 test_excluded_t070    199 counties | MdAPE  35.69 % | MAPE   71.86 % | R2 log density 0.8292
+19:42:45 INFO   2020 test                  621 counties | MdAPE  26.26 % | MAPE   50.08 % | R2 log density 0.9102 (reported test_r2: 0.9102)
+19:42:45 INFO   2020 cv                   2485 counties | MdAPE  26.95 % | MAPE   43.34 % | R2 log density 0.9117 (reported oof_pooled_r2: 0.9117)
+19:42:45 INFO   2020 test_all              621 counties | MdAPE  26.26 % | MAPE   50.08 % | R2 log density 0.9102 (reported test_r2: 0.9102)
+19:42:45 INFO   2020 test_kept_t070        422 counties | MdAPE  21.98 % | MAPE   38.20 % | R2 log density 0.9233
+19:42:45 INFO   2020 test_excluded_t070    199 counties | MdAPE  37.01 % | MAPE   75.27 % | R2 log density 0.8206
+19:42:46 INFO   2000 test                  622 counties | MdAPE  17.68 % | MAPE   28.86 % | R2 log density 0.9562 (reported test_r2: 0.9562)
+19:42:46 INFO   2000 cv                   2486 counties | MdAPE  17.42 % | MAPE   24.05 % | R2 log density 0.9643 (reported oof_pooled_r2: 0.9643)
+19:42:46 INFO   2000 test_all              622 counties | MdAPE  17.68 % | MAPE   28.86 % | R2 log density 0.9562 (reported test_r2: 0.9562)
+19:42:46 INFO   2000 test_kept_t070        423 counties | MdAPE  16.45 % | MAPE   24.29 % | R2 log density 0.9600
+19:42:46 INFO   2000 test_excluded_t070    199 counties | MdAPE  21.93 % | MAPE   38.58 % | R2 log density 0.9207
+19:42:46 INFO   2000 test                  622 counties | MdAPE  19.52 % | MAPE   31.13 % | R2 log density 0.9525 (reported test_r2: 0.9525)
+19:42:46 INFO   2000 cv                   2486 counties | MdAPE  17.80 % | MAPE   25.31 % | R2 log density 0.9629 (reported oof_pooled_r2: 0.9629)
+19:42:46 INFO   2000 test_all              622 counties | MdAPE  19.52 % | MAPE   31.13 % | R2 log density 0.9525 (reported test_r2: 0.9525)
+19:42:46 INFO   2000 test_kept_t070        423 counties | MdAPE  17.61 % | MAPE   23.10 % | R2 log density 0.9632
+19:42:46 INFO   2000 test_excluded_t070    199 counties | MdAPE  25.48 % | MAPE   48.21 % | R2 log density 0.8994
+19:42:46 INFO   2020 test                  621 counties | MdAPE  18.40 % | MAPE   64.44 % | R2 log density 0.9414 (reported test_r2: 0.9414)
+19:42:46 INFO   2020 cv                   2485 counties | MdAPE  18.43 % | MAPE   27.29 % | R2 log density 0.9602 (reported oof_pooled_r2: 0.9602)
+19:42:46 INFO   2020 test_all              621 counties | MdAPE  18.40 % | MAPE   64.44 % | R2 log density 0.9414 (reported test_r2: 0.9414)
+19:42:46 INFO   2020 test_kept_t070        422 counties | MdAPE  16.89 % | MAPE   23.80 % | R2 log density 0.9620
+19:42:46 INFO   2020 test_excluded_t070    199 counties | MdAPE  23.18 % | MAPE  150.62 % | R2 log density 0.8568
+19:42:46 INFO 2000 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                      version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+     Dasy_CONUS_RF_v3_all_nby    rf        0.4939      0.9119   0.9161         622       0.9161         25.6323        45.6558        62380            3007          25.4722           25.0370             24.5652          53.9819                20.1070             75.8582           416          0          180.8
+ Dasy_CONUS_RF_v3_all_nby_ntl    rf        0.3156      0.9641   0.9562         622       0.9562         17.6785        28.8575        62380            3007          32.1759           31.4796             31.9762          36.1328                28.2103             75.8582           416          0          639.3
+Dasy_CONUS_RF_v3_all_nby_ntlv    rf        0.3213      0.9627   0.9525         622       0.9525         19.5157        31.1335        62380            3007          40.6550           39.4567             40.4977          43.9830                43.5775             75.8582           416          0          611.5
+19:42:46 INFO 2020 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                      version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+     Dasy_CONUS_RF_v3_all_nby    rf        0.5204      0.9114   0.9102         621       0.9102         26.2610        50.0793        78200            2945          25.4558           26.1060             24.6739          52.7584                20.3970             74.4794           410          0          176.7
+Dasy_CONUS_RF_v3_all_nby_ntlv    rf        0.3504      0.9600   0.9414         621       0.9414         18.4043        64.4417        78200            2945          29.2241           29.0418             29.1790          30.6187                36.9295             74.4794           410          0          762.1
+19:42:46 INFO chosen hyperparameters:
+ year                       version                                                                           best_params
+ 2000      Dasy_CONUS_RF_v3_all_nby   {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 2000  Dasy_CONUS_RF_v3_all_nby_ntl {"max_depth": null, "max_features": 0.75, "min_samples_leaf": 1, "n_estimators": 696}
+ 2000 Dasy_CONUS_RF_v3_all_nby_ntlv    {"max_depth": 15, "max_features": 1.0, "min_samples_leaf": 1, "n_estimators": 659}
+ 2020      Dasy_CONUS_RF_v3_all_nby   {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 2020 Dasy_CONUS_RF_v3_all_nby_ntlv {"max_depth": null, "max_features": 0.75, "min_samples_leaf": 1, "n_estimators": 696}
+19:42:46 INFO county TEST, before allocation (main = test_all, every TEST county of the split; kept / excluded labelled; test_r2 = the model's own reported TEST set):
+ year                       version  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  test_kept_t070_n  test_kept_t070_r2  test_kept_t070_mdape  test_kept_t070_mape  test_excluded_t070_n  test_excluded_t070_r2  test_excluded_t070_mdape  test_excluded_t070_mape
+ 2000      Dasy_CONUS_RF_v3_all_nby    0.916         622        0.916          25.632         45.656               423              0.932                21.691               33.330                   199                  0.829                    35.692                   71.855
+ 2000  Dasy_CONUS_RF_v3_all_nby_ntl    0.956         622        0.956          17.679         28.857               423              0.960                16.454               24.286                   199                  0.921                    21.925                   38.576
+ 2000 Dasy_CONUS_RF_v3_all_nby_ntlv    0.952         622        0.952          19.516         31.133               423              0.963                17.612               23.098                   199                  0.899                    25.485                   48.215
+ 2020      Dasy_CONUS_RF_v3_all_nby    0.910         621        0.910          26.261         50.079               422              0.923                21.981               38.199                   199                  0.821                    37.005                   75.273
+ 2020 Dasy_CONUS_RF_v3_all_nby_ntlv    0.941         621        0.941          18.404         64.442               422              0.962                16.891               23.803                   199                  0.857                    23.181                  150.621
+19:42:46 INFO tract MdAPE (%) by part (gap = BUI gap counties, dens_* = observed people / km2):
+ year                       version   all  test  no_gap   gap  kept_t070  excluded_t070  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus
+ 2000      Dasy_CONUS_RF_v3_all_nby 25.47 25.04   24.57 53.98      24.46          40.22      20.11        23.41          24.33           32.25
+ 2000  Dasy_CONUS_RF_v3_all_nby_ntl 32.18 31.48   31.98 36.13      32.12          32.61      28.21        38.21          26.47           37.94
+ 2000 Dasy_CONUS_RF_v3_all_nby_ntlv 40.66 39.46   40.50 43.98      40.73          40.20      43.58        48.90          35.48           40.59
+ 2020      Dasy_CONUS_RF_v3_all_nby 25.46 26.11   24.67 52.76      24.60          37.89      20.40        22.24          23.94           33.07
+ 2020 Dasy_CONUS_RF_v3_all_nby_ntlv 29.22 29.04   29.18 30.62      29.09          30.62      36.93        29.41          26.49           29.16
+19:42:46 INFO rank of ntl (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):
+ year                       version  ntl_perm_rank  ntl_perm  ntl_shap_rank  ntl_shap  n_features
+ 2000      Dasy_CONUS_RF_v3_all_nby            NaN       NaN            NaN       NaN           9
+ 2000  Dasy_CONUS_RF_v3_all_nby_ntl            1.0  1.628936            1.0  0.886589          10
+ 2000 Dasy_CONUS_RF_v3_all_nby_ntlv            NaN       NaN            NaN       NaN          10
+ 2020      Dasy_CONUS_RF_v3_all_nby            NaN       NaN            NaN       NaN           9
+ 2020 Dasy_CONUS_RF_v3_all_nby_ntlv            NaN       NaN            NaN       NaN          10
+19:42:46 INFO rank of ntlv (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):
+ year                       version  ntlv_perm_rank  ntlv_perm  ntlv_shap_rank  ntlv_shap  n_features
+ 2000      Dasy_CONUS_RF_v3_all_nby             NaN        NaN             NaN        NaN           9
+ 2000  Dasy_CONUS_RF_v3_all_nby_ntl             NaN        NaN             NaN        NaN          10
+ 2000 Dasy_CONUS_RF_v3_all_nby_ntlv             1.0   1.514340             1.0   0.927936          10
+ 2020      Dasy_CONUS_RF_v3_all_nby             NaN        NaN             NaN        NaN           9
+ 2020 Dasy_CONUS_RF_v3_all_nby_ntlv             1.0   1.151058             1.0   0.742555          10
+19:42:46 INFO mass check (reallocation_qa.csv, tolerance 1e-06): 0 county-years fail; years with a failure: none
+19:42:46 INFO wrote results/validation/conus/strata2/model_comparison_2000_2020.csv (5 rows)
+19:42:46 INFO DONE
+== done 2026-12-01T19:42:46-07:00

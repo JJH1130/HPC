@@ -1,0 +1,177 @@
+== job 36706954 (strata2) on c3cpu-e2-u3 at 2026-12-01T19:42:41-07:00
+== cores=12 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 12  args: 
+19:42:46 INFO arg mode = search
+19:42:46 INFO arg config = configs/external_grids.yaml
+19:42:46 INFO arg data_root = None
+19:42:46 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+19:42:46 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+19:42:46 INFO arg census_dir = None
+19:42:46 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+19:42:46 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+19:42:46 INFO arg out_dir = results/validation/conus/strata2
+19:42:46 INFO arg workers = 12
+19:42:46 INFO arg block_rows = None
+19:42:46 INFO arg check = False
+19:42:46 INFO   input 2010 score pq5      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 score ntl      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 score ntlv     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 score pq5ntl   /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 score pq5ntlv  /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+19:42:46 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+19:42:46 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+19:42:46 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+19:42:46 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+19:42:46 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+19:42:46 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+19:42:46 INFO   input 2000 score ntl      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2000.tif
+19:42:46 INFO   input 2000 score ntlv     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2000.tif
+19:42:46 INFO   input 2000 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2000.tif
+19:42:46 INFO   input 2000 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2000.csv
+19:42:46 INFO   input 2000 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2000_BUI.tif
+19:42:46 INFO   input 2000 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2000.tif
+19:42:46 INFO   input 2000 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+19:42:46 INFO   input 2000 tracts        /projects/jaju1407/data/processed/tract/tracts_2000.gpkg
+19:42:46 INFO   input 2000 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2000.csv
+19:42:46 INFO   AREA TYPE 2000: PLURAL 2010 with the 2010 breaks (no PLURAL grid for 2000)
+19:42:46 INFO   input 2020 score ntlv     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2020.tif
+19:42:46 INFO   input 2020 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2020.tif
+19:42:46 INFO   input 2020 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2020.csv
+19:42:46 INFO   input 2020 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2020_BUI.tif
+19:42:46 INFO   input 2020 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2020.tif
+19:42:46 INFO   input 2020 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+19:42:46 INFO   input 2020 tracts        /projects/jaju1407/data/processed/tract/tracts_2020.gpkg
+19:42:46 INFO   input 2020 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2020.csv
+19:42:46 INFO   AREA TYPE 2020: PLURAL 2010 with the 2010 breaks (no PLURAL grid for 2020)
+19:42:46 INFO   input split         configs/conus_split.csv
+19:42:46 INFO   input exclusions    results/hisdac_uncertainty/excluded_counties_t070.csv
+19:42:46 INFO   input county_class  results/validation/conus/missed_cells_1980/county_missed_1980.csv
+19:42:46 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+19:42:46 INFO   LAYER SOURCE 2000: NTLV Version1 2000 (Chen et al. 2021)
+19:42:46 INFO   LAYER SOURCE 2020: NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+19:42:46 INFO BREAKS t1 = 0.619263, t2 = 0.671919 (strata run, results/validation/conus/strata/breaks.csv), used for every year
+19:42:46 INFO RULE search: strata in the fixed order ['urban built', 'urban undated', 'urban no_record', 'peri_urban built', 'peri_urban undated', 'peri_urban no_record', 'rural built', 'rural undated', 'rural no_record']; per stratum every candidate with the other 8 at their current choice; switch to the best if it beats the current by more than 0.10 pp TRAIN MdAPE (float tolerance 1e-09; a tie -> the first candidate), else keep; passes until one changes nothing, at most 5. TEST tracts never enter a choice
+19:42:46 INFO RULE transfer (a): 2010 score -> {'v57': 'v57', 'ntl': 'ntl', 'ntlv': 'ntlv', 'pq5': 'v57', 'pq5ntl': 'ntl', 'pq5ntlv': 'ntlv'}; a mapped score that is not a candidate of the year -> {'ntl': 'ntlv'}. (b) per year: single swaps from v57 (> 0.10 pp), then the same search
+19:42:46 INFO ===== 2010 (search year) =====
+19:43:13 INFO   tracts 2010: 72271 in tracts_2010.gpkg, 72243 evaluated (flag ok) in 3109 counties; cells per tract = the file (26 s)
+19:43:13 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3109 counties, products []
+19:43:22 INFO   cells kept 124576956 (built 10901310, undated 14643762, no_record 99031884); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 0, 'plural_nodata_in_mask': 0, 'pq5_mask_cells_without_value': 0, 'pq5_people_outside_mask': 0.0, 'ntl_mask_cells_without_value': 0, 'ntl_people_outside_mask': 0.0, 'ntlv_mask_cells_without_value': 0, 'ntlv_people_outside_mask': 0.0, 'pq5ntl_mask_cells_without_value': 0, 'pq5ntl_people_outside_mask': 0.0, 'pq5ntlv_mask_cells_without_value': 0, 'pq5ntlv_people_outside_mask': 0.0}
+19:43:22 INFO   v5.7 county sums = census 2010: 3109 counties, max |d| / pop 7.67e-09
+19:43:26 INFO   MATCH 2010: score v57 everywhere = v5.7 cells and 72243 tract sums of the v5.7 tract file
+19:43:48 INFO   2010 strata (cells / v5.7 people): {'urban built': (386580, 47364639), 'urban undated': (113120, 766217), 'urban no_record': (305651, 125823), 'peri_urban built': (1200612, 91398003), 'peri_urban undated': (355654, 2165823), 'peri_urban no_record': (587467, 410632), 'rural built': (9314118, 137286494), 'rural undated': (14174988, 21360487), 'rural no_record': (98138766, 5796888), 'none': 0}
+19:43:48 INFO   MATCH 2010: strata cells and v5.7 people = the strata run's strata_cells.csv
+19:43:48 INFO   start set (strata run): {'peri_urban built': 'ntl', 'rural undated': 'ntl', 'rural no_record': 'pq5ntlv'}
+19:43:52 INFO   start 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the search's
+19:43:53 INFO   MATCH 2010: {'v5.7': 'v5.7', 'start': 'combined'} = the strata run's test_metrics.csv (15 parts, n, counties, rmse, mae, mdape, r2_log, r2_logdens, mape, mape_n)
+19:43:53 INFO   SEARCH 2010 from the start set (TRAIN 23.2540)
+19:43:53 INFO     pass 1: 0 strata changed, set TRAIN MdAPE 23.2540
+19:43:53 INFO   FINAL 2010 after 1 passes (converged True): {'peri_urban built': 'ntl', 'rural undated': 'ntl', 'rural no_record': 'pq5ntlv'}; TRAIN MdAPE 23.2540 -> 23.2540
+19:43:57 INFO   search 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the search's
+19:44:01 INFO   TEST MdAPE 2010 (all): {'v5.7': 25.309, 'start': 23.769, 'search': 23.769, 'full_pq5': 27.594, 'full_ntl': 27.297, 'full_ntlv': 31.064, 'full_pq5ntl': 27.884, 'full_pq5ntlv': 35.795}
+19:44:01 INFO   2010 done (75 s)
+19:44:01 INFO ===== 2000 =====
+19:44:26 INFO   tracts 2000: 64868 in tracts_2000.gpkg, 62380 evaluated (flag ok) in 3007 counties; cells per tract = the file (24 s)
+19:44:26 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3108 counties, products []
+19:44:32 INFO   cells kept 124575566 (built 9915606, undated 15256949, no_record 99403011); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 5465, 'plural_nodata_in_mask': 0, 'ntl_mask_cells_without_value': 0, 'ntl_people_outside_mask': 0.0, 'ntlv_mask_cells_without_value': 0, 'ntlv_people_outside_mask': 0.0}
+19:44:32 INFO   v5.7 county sums = census 2000: 3108 counties, max |d| / pop 5.97e-09
+19:44:36 INFO   MATCH 2000: score v57 everywhere = v5.7 cells and 62380 tract sums of the v5.7 tract file
+19:44:46 INFO   2000 strata (cells / v5.7 people): {'urban built': (372395, 45422331), 'urban undated': (123735, 794606), 'urban no_record': (308600, 131780), 'peri_urban built': (1123437, 83364234), 'peri_urban undated': (412368, 2210470), 'peri_urban no_record': (607159, 429690), 'rural built': (8419774, 119334179), 'rural undated': (14720846, 21719569), 'rural no_record': (98487252, 6172289), 'none': 0}
+19:44:46 INFO   TRANSFER 2000: {'peri_urban built': 'ntl', 'rural undated': 'ntl', 'rural no_record': 'ntlv'}
+19:44:46 INFO   PER YEAR 2000 single swaps: {'urban built': 'ntl', 'peri_urban built': 'ntl', 'rural undated': 'ntl', 'rural no_record': 'ntlv'}
+19:44:46 INFO     pass 1 peri_urban built      ntl -> v57 (TRAIN 24.3540 -> 24.2477, gain 0.106 pp)
+19:44:46 INFO     pass 1: 1 strata changed, set TRAIN MdAPE 24.2477
+19:44:46 INFO     pass 2: 0 strata changed, set TRAIN MdAPE 24.2477
+19:44:46 INFO   PER YEAR 2000 after the search (2 passes, converged True): {'urban built': 'ntl', 'rural undated': 'ntl', 'rural no_record': 'ntlv'}
+19:44:50 INFO   transfer 2000: county x stratum sums = v5.7, county sums = census (max 6.0e-09), tract sums = the search's
+19:44:54 INFO   per_year 2000: county x stratum sums = v5.7, county sums = census (max 6.0e-09), tract sums = the search's
+19:44:57 INFO   TEST MdAPE 2000 (all): {'v5.7': 25.037, 'transfer': 24.08, 'per_year': 24.058, 'full_ntl': 31.48, 'full_ntlv': 39.457}
+19:44:57 INFO   2000 done (56 s)
+19:44:57 INFO ===== 2020 =====
+19:45:24 INFO   tracts 2020: 83507 in tracts_2020.gpkg, 78200 evaluated (flag ok) in 2945 counties; cells per tract = the file (27 s)
+19:45:24 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3108 counties, products []
+19:45:30 INFO   cells kept 124576670 (built 11288769, undated 14404139, no_record 98883762); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 11345, 'plural_nodata_in_mask': 0, 'ntlv_mask_cells_without_value': 0, 'ntlv_people_outside_mask': 0.0}
+19:45:30 INFO   v5.7 county sums = census 2020: 3108 counties, max |d| / pop 7.48e-09
+19:45:34 INFO   MATCH 2020: score v57 everywhere = v5.7 cells and 78200 tract sums of the v5.7 tract file
+19:45:39 INFO   2020 strata (cells / v5.7 people): {'urban built': (392626, 50999337), 'urban undated': (108400, 752290), 'urban no_record': (304325, 119335), 'peri_urban built': (1231437, 99878408), 'peri_urban undated': (333483, 2090448), 'peri_urban no_record': (578813, 389447), 'rural built': (9664706, 149193146), 'rural undated': (13962256, 20524446), 'rural no_record': (98000624, 5313762), 'none': 0}
+19:45:40 INFO   TRANSFER 2020: {'peri_urban built': 'ntlv', 'rural undated': 'ntlv', 'rural no_record': 'ntlv'}
+19:45:40 INFO   PER YEAR 2020 single swaps: {'peri_urban built': 'ntlv', 'rural undated': 'ntlv', 'rural no_record': 'ntlv'}
+19:45:40 INFO     pass 1: 0 strata changed, set TRAIN MdAPE 24.0847
+19:45:40 INFO   PER YEAR 2020 after the search (1 passes, converged True): {'peri_urban built': 'ntlv', 'rural undated': 'ntlv', 'rural no_record': 'ntlv'}
+19:45:44 INFO   transfer 2020: county x stratum sums = v5.7, county sums = census (max 7.5e-09), tract sums = the search's
+19:45:48 INFO   per_year 2020: county x stratum sums = v5.7, county sums = census (max 7.5e-09), tract sums = the search's
+19:45:50 INFO   TEST MdAPE 2020 (all): {'v5.7': 26.106, 'transfer': 24.627, 'per_year': 24.627, 'full_ntlv': 29.042}
+19:45:50 INFO   2020 done (53 s)
+19:45:51 INFO   wrote results/validation/conus/strata2/strata2_mdape.png
+19:45:51 INFO SUMMARY search path (changes):
+ year       selection  pass  area_type     group current  new  train_mdape_current  train_mdape_best  gain_pp
+ 2000 per_year_single     0      urban     built     v57  ntl              25.5771           25.4151   0.1621
+ 2000 per_year_single     0 peri_urban     built     v57  ntl              25.5771           25.4079   0.1693
+ 2000 per_year_single     0      rural   undated     v57  ntl              25.5771           24.3099   1.2672
+ 2000 per_year_single     0      rural no_record     v57 ntlv              25.5771           25.0053   0.5719
+ 2000        per_year     1 peri_urban     built     ntl  v57              24.3540           24.2477   0.1063
+ 2020 per_year_single     0 peri_urban     built     v57 ntlv              25.2953           25.0272   0.2680
+ 2020 per_year_single     0      rural   undated     v57 ntlv              25.2953           24.2543   1.0409
+ 2020 per_year_single     0      rural no_record     v57 ntlv              25.2953           25.0311   0.2641
+19:45:51 INFO SUMMARY final 2010 set:
+ year  area_type     group    cells   start   final  changed  start_train_mdape  final_train_mdape  passes  converged
+ 2010      urban     built   386580     v57     v57    False             23.254             23.254       1       True
+ 2010      urban   undated   113120     v57     v57    False             23.254             23.254       1       True
+ 2010      urban no_record   305651     v57     v57    False             23.254             23.254       1       True
+ 2010 peri_urban     built  1200612     ntl     ntl    False             23.254             23.254       1       True
+ 2010 peri_urban   undated   355654     v57     v57    False             23.254             23.254       1       True
+ 2010 peri_urban no_record   587467     v57     v57    False             23.254             23.254       1       True
+ 2010      rural     built  9314118     v57     v57    False             23.254             23.254       1       True
+ 2010      rural   undated 14174988     ntl     ntl    False             23.254             23.254       1       True
+ 2010      rural no_record 98138766 pq5ntlv pq5ntlv    False             23.254             23.254       1       True
+19:45:51 INFO SUMMARY transfer rules:
+ year score_2010 score                                                 rule                                                           layer_source                                                                                             strata
+ 2000        v57   v57                                         same feature                                  NTLV Version1 2000 (Chen et al. 2021) urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+ 2000        ntl   ntl                                         same feature                                  NTLV Version1 2000 (Chen et al. 2021)                                                                    peri_urban built; rural undated
+ 2000       ntlv  ntlv                                         same feature                                  NTLV Version1 2000 (Chen et al. 2021)                                                                                                   
+ 2000        pq5   v57                          pq5 -> v57 (no PLURAL grid)                                  NTLV Version1 2000 (Chen et al. 2021)                                                                                                   
+ 2000     pq5ntl   ntl                       pq5ntl -> ntl (no PLURAL grid)                                  NTLV Version1 2000 (Chen et al. 2021)                                                                                                   
+ 2000    pq5ntlv  ntlv                     pq5ntlv -> ntlv (no PLURAL grid)                                  NTLV Version1 2000 (Chen et al. 2021)                                                                                    rural no_record
+ 2020        v57   v57                                         same feature NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file) urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+ 2020        ntl  ntlv                    ntl -> ntlv (no ntl in this year) NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)                                                                    peri_urban built; rural undated
+ 2020       ntlv  ntlv                                         same feature NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)                                                                                                   
+ 2020        pq5   v57                          pq5 -> v57 (no PLURAL grid) NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)                                                                                                   
+ 2020     pq5ntl  ntlv pq5ntl -> ntlv (no ntl in this year; no PLURAL grid) NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)                                                                                                   
+ 2020    pq5ntlv  ntlv                     pq5ntlv -> ntlv (no PLURAL grid) NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)                                                                                    rural no_record
+19:45:51 INFO SUMMARY sets by year:
+year                     2010              2000                              2020                         
+set                     start   search transfer per_year_single per_year transfer per_year_single per_year
+area_type  group                                                                                          
+urban      built          v57      v57      v57             ntl      ntl      v57             v57      v57
+           undated        v57      v57      v57             v57      v57      v57             v57      v57
+           no_record      v57      v57      v57             v57      v57      v57             v57      v57
+peri_urban built          ntl      ntl      ntl             ntl      v57     ntlv            ntlv     ntlv
+           undated        v57      v57      v57             v57      v57      v57             v57      v57
+           no_record      v57      v57      v57             v57      v57      v57             v57      v57
+rural      built          v57      v57      v57             v57      v57      v57             v57      v57
+           undated        ntl      ntl      ntl             ntl      ntl     ntlv            ntlv     ntlv
+           no_record  pq5ntlv  pq5ntlv     ntlv            ntlv     ntlv     ntlv            ntlv     ntlv
+19:45:51 INFO SUMMARY TEST MdAPE by year, method and part:
+part                 all  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus  kept_t070  excluded_t070  no_gap    gap   city  town_suburb  rural  type_urban  type_peri_urban  type_rural
+year method                                                                                                                                                                                 
+2010 v5.7          25.31      20.28        22.40          25.08           30.41      24.78          33.80   24.65  44.23  31.17        27.64  17.75       28.76            30.50       20.76
+     start         23.77      15.89        21.38          24.25           29.77      23.94          21.90   23.60  28.43  29.74        26.74  15.09       28.61            29.90       18.69
+     search        23.77      15.89        21.38          24.25           29.77      23.94          21.90   23.60  28.43  29.74        26.74  15.09       28.61            29.90       18.69
+     full_pq5      27.59      25.87        26.32          26.20           31.26      27.13          35.62   27.04  47.68  29.85        29.91  21.75       28.55            31.29       25.24
+     full_ntl      27.30      24.11        28.59          25.08           30.81      27.32          26.64   27.13  32.26  28.32        29.63  23.06       27.62            30.86       24.97
+     full_ntlv     31.06      30.55        39.41          28.35           29.54      31.42          27.02   31.11  29.34  30.04        32.50  29.87       29.99            31.01       31.60
+     full_pq5ntl   27.88      23.23        29.34          25.63           32.64      27.95          26.89   27.68  35.09  29.13        31.10  22.39       28.30            32.25       25.22
+     full_pq5ntlv  35.80      39.19        45.58          31.82           33.97      36.02          33.24   35.76  35.98  34.24        36.41  36.32       33.83            34.68       37.59
+2000 v5.7          25.04      20.20        23.75          25.55           28.63      24.36          36.82   24.35  49.69  29.79        27.84  17.51       29.11            30.00       20.97
+     full_ntl      31.48      27.48        37.78          27.34           34.02      31.27          33.22   31.26  35.19  29.43        34.65  27.18       30.46            33.60       30.14
+     full_ntlv     39.46      41.61        50.41          35.64           36.79      39.46          39.51   39.25  43.00  37.06        41.34  38.10       36.34            40.54       40.10
+     transfer      24.08      16.61        23.89          24.43           29.33      23.95          25.05   23.75  30.28  29.20        27.33  15.82       29.00            30.01       19.16
+     per_year      24.06      17.07        23.22          24.84           28.41      23.88          25.52   23.71  31.00  29.12        26.78  15.73       28.28            29.72       19.42
+2020 v5.7          26.11      21.12        22.72          25.64           31.13      25.54          34.06   25.46  44.33  31.18        28.77  18.37       29.71            31.24       21.64
+     full_ntlv     29.04      37.66        29.87          27.91           27.09      28.93          31.14   29.01  30.22  27.65        28.57  31.55       27.42            28.55       30.38
+     transfer      24.63      18.01        20.41          25.63           29.75      24.47          26.47   24.30  33.15  29.49        27.43  16.52       29.43            29.41       19.89
+     per_year      24.63      18.01        20.41          25.63           29.75      24.47          26.47   24.30  33.15  29.49        27.43  16.52       29.43            29.41       19.89
+19:45:51 INFO wrote results/validation/conus/strata2 (5 tables + 1 PNG), 185 s
+19:45:51 INFO DONE
+== done 2026-12-01T19:45:51-07:00

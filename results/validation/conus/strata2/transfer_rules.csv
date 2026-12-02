@@ -1,0 +1,13 @@
+year,score_2010,score,rule,layer_source,strata
+2000,v57,v57,same feature,NTLV Version1 2000 (Chen et al. 2021),urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+2000,ntl,ntl,same feature,NTLV Version1 2000 (Chen et al. 2021),peri_urban built; rural undated
+2000,ntlv,ntlv,same feature,NTLV Version1 2000 (Chen et al. 2021),
+2000,pq5,v57,pq5 -> v57 (no PLURAL grid),NTLV Version1 2000 (Chen et al. 2021),
+2000,pq5ntl,ntl,pq5ntl -> ntl (no PLURAL grid),NTLV Version1 2000 (Chen et al. 2021),
+2000,pq5ntlv,ntlv,pq5ntlv -> ntlv (no PLURAL grid),NTLV Version1 2000 (Chen et al. 2021),rural no_record
+2020,v57,v57,same feature,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+2020,ntl,ntlv,ntl -> ntlv (no ntl in this year),NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),peri_urban built; rural undated
+2020,ntlv,ntlv,same feature,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),
+2020,pq5,v57,pq5 -> v57 (no PLURAL grid),NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),
+2020,pq5ntl,ntlv,pq5ntl -> ntlv (no ntl in this year; no PLURAL grid),NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),
+2020,pq5ntlv,ntlv,pq5ntlv -> ntlv (no PLURAL grid),NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file),rural no_record

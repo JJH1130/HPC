@@ -1,0 +1,100 @@
+== job 36706945 (dasymetric_train) on c3cpu-e2-u7 at 2026-12-01T18:58:59-07:00
+== cores=16 gpus=none restart=0
+== git d34c38b (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_rf_v3_all_nby_ntl.yaml (name=conus version=Dasy_CONUS_RF_v3_all_nby_ntl)  out: /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl  n_jobs: 16  extra args: --years 2000
+18:59:45 INFO arg config = configs/conus_rf_v3_all_nby_ntl.yaml
+18:59:45 INFO arg out_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+18:59:45 INFO arg n_jobs = 16
+18:59:45 INFO arg years = [2000]
+18:59:45 INFO split /projects/jaju1407/HPC/configs/conus_split.csv: 3109 counties, 2487 train / 622 test, train folds {0: 498, 1: 498, 2: 497, 3: 497, 4: 497}
+18:59:45 INFO eras: ['Y2000']
+18:59:45 INFO era Y2000: 3 rows trained on with status ['filled_nhgis']: [('G1200860', 'Miami-Dade County', 'filled_nhgis'), ('G4601130', 'Shannon County', 'filled_nhgis'), ('G5105150', 'Bedford city', 'filled_nhgis')]
+18:59:45 INFO era Y2000: split: 2486 train rows (2486 counties), 622 test rows (622 counties)
+18:59:45 INFO era Y2000: training rows: 2486 county-years | 2486 counties (groups) | 1 years 2000-2000 | features ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntl']
+18:59:45 INFO era Y2000: folds (split table conus_split.csv by GISJOIN): counties per fold {0: 498, 1: 498, 2: 497, 3: 496, 4: 497} -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model/folds.csv
+18:59:45 INFO Spearman rho of county features (all training rows):
+              bui  bldg_size  mu_ratio  dist_built  res_share  rent_share   elev  slope    nby    ntl
+bui         1.000      0.979     0.938      -0.780      0.932       0.867 -0.338  0.029  0.476  0.733
+bldg_size   0.979      1.000     0.960      -0.830      0.950       0.844 -0.372  0.051  0.481  0.730
+mu_ratio    0.938      0.960     1.000      -0.875      0.982       0.829 -0.372  0.060  0.509  0.718
+dist_built -0.780     -0.830    -0.875       1.000     -0.882      -0.691  0.336  0.017 -0.395 -0.650
+res_share   0.932      0.950     0.982      -0.882      1.000       0.833 -0.372  0.064  0.487  0.712
+rent_share  0.867      0.844     0.829      -0.691      0.833       1.000 -0.259  0.098  0.397  0.648
+elev       -0.338     -0.372    -0.372       0.336     -0.372      -0.259  1.000  0.479 -0.441 -0.467
+slope       0.029      0.051     0.060       0.017      0.064       0.098  0.479  1.000 -0.085 -0.113
+nby         0.476      0.481     0.509      -0.395      0.487       0.397 -0.441 -0.085  1.000  0.793
+ntl         0.733      0.730     0.718      -0.650      0.712       0.648 -0.467 -0.113  0.793  1.000
+18:59:45 INFO   |rho| > 0.80: mu_ratio - res_share 0.982
+18:59:45 INFO   |rho| > 0.80: bui - bldg_size 0.979
+18:59:45 INFO   |rho| > 0.80: bldg_size - mu_ratio 0.960
+18:59:45 INFO   |rho| > 0.80: bldg_size - res_share 0.950
+18:59:45 INFO   |rho| > 0.80: bui - mu_ratio 0.938
+18:59:45 INFO   |rho| > 0.80: bui - res_share 0.932
+18:59:45 INFO   |rho| > 0.80: dist_built - res_share -0.882
+18:59:45 INFO   |rho| > 0.80: mu_ratio - dist_built -0.875
+18:59:45 INFO   |rho| > 0.80: bui - rent_share 0.867
+18:59:45 INFO   |rho| > 0.80: bldg_size - rent_share 0.844
+18:59:45 INFO   |rho| > 0.80: res_share - rent_share 0.833
+18:59:45 INFO   |rho| > 0.80: bldg_size - dist_built -0.830
+18:59:45 INFO   |rho| > 0.80: mu_ratio - rent_share 0.829
+18:59:46 INFO   plot /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model/feature_correlation.png
+18:59:46 INFO era Y2000: model rf | search 60 of continuous candidates | 5 folds | scoring neg_root_mean_squared_error | n_jobs 16
+18:59:46 INFO era Y2000: search space {'n_estimators': {'dist': 'randint', 'low': 200, 'high': 1000}, 'max_depth': [None, 5, 10, 15, 20, 30], 'min_samples_leaf': {'dist': 'randint', 'low': 1, 'high': 10}, 'max_features': ['sqrt', 0.33, 0.5, 0.75, 1.0]} | fixed {'random_state': 42}
+19:00:38 INFO   fold 0: CV RMSE 0.3037 | R2 0.967
+19:00:38 INFO   fold 1: CV RMSE 0.3262 | R2 0.959
+19:00:38 INFO   fold 2: CV RMSE 0.3143 | R2 0.965
+19:00:38 INFO   fold 3: CV RMSE 0.3135 | R2 0.967
+19:00:38 INFO   fold 4: CV RMSE 0.3206 | R2 0.962
+19:00:38 INFO era Y2000: best params {'max_depth': None, 'max_features': 0.75, 'min_samples_leaf': 1, 'n_estimators': 696} (search 52 s)
+19:00:38 INFO era Y2000: CV RMSE 0.3156 +/- 0.0075 | CV R2 0.964 +/- 0.003 | train RMSE 0.1153 | sd(y) 1.6707
+19:00:39 INFO era Y2000: TEST (scored once, 622 test counties): RMSE 0.3496 | R2 0.956
+19:00:43 INFO feature importance (permutation = increase in RMSE when shuffled):
+   feature  impurity  permutation_mean  permutation_sd
+       ntl    0.6854            1.6289          0.0186
+       bui    0.1817            0.3581          0.0039
+      elev    0.0106            0.1222          0.0026
+       nby    0.0350            0.1107          0.0016
+rent_share    0.0116            0.1031          0.0020
+ bldg_size    0.0524            0.0913          0.0015
+     slope    0.0065            0.0819          0.0029
+dist_built    0.0056            0.0668          0.0018
+ res_share    0.0054            0.0373          0.0006
+  mu_ratio    0.0058            0.0308          0.0006
+19:10:18 INFO mean |SHAP| per feature:
+ntl           0.8866
+bui           0.3015
+bldg_size     0.0785
+rent_share    0.0622
+nby           0.0607
+elev          0.0519
+slope         0.0383
+dist_built    0.0288
+res_share     0.0139
+mu_ratio      0.0119
+19:10:18 INFO grouped mean |SHAP|:
+Night lights          0.8866
+Building              0.3560
+Land use              0.0692
+Undated records       0.0607
+Elevation             0.0519
+Slope                 0.0383
+Settlement context    0.0288
+19:10:18 INFO mean |SHAP| by year:
+        bui  bldg_size  mu_ratio  dist_built  res_share  rent_share   elev  slope    nby    ntl
+year                                                                                           
+2000  0.302      0.079     0.012       0.029      0.014       0.062  0.052  0.038  0.061  0.887
+19:10:19 INFO   plot /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model/shap_summary.png
+19:10:19 INFO   plot /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model/shap_by_year.png
+19:10:25 INFO Dasy_CONUS_RF_v3_all_nby (its saved out-of-fold predictions, same folds, 2486 rows, its own target): CV RMSE 0.4939 +/- 0.0383 | CV R2 0.912 +/- 0.014 | pooled RMSE 0.4954 R2 0.912 (reported: RMSE 0.4939106424857463, R2 0.9119237273611945)
+19:10:25 INFO Dasy_CONUS_RF_v3_all_nby on the same 622 test rows (its own y): RMSE 0.4842 | R2 0.916
+19:10:25 INFO era Y2000: CV Dasy_CONUS_RF_v3_all_nby_ntl vs Dasy_CONUS_RF_v3_all_nby (same folds and rows): RMSE 0.3156 vs 0.4939 | R2 0.964 vs 0.912 | pooled RMSE 0.3157 vs 0.4954
+19:10:25 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/Y2000/model
+19:10:25 INFO --years: cv_summary.csv keeps the rows of eras ['Y2010']
+19:10:25 INFO CV by era:
+  era     years  n_rows  n_counties  n_folds  cv_rmse  cv_r2  pooled_rmse  pooled_r2 model  n_candidates                                                                           best_params  train_seconds  n_test_rows  test_rmse  test_r2  Dasy_CONUS_RF_v3_all_nby_test_rmse  Dasy_CONUS_RF_v3_all_nby_test_r2  shap_Night lights  shap_Building  shap_Undated records  shap_Land use  shap_Elevation  shap_Slope  shap_Settlement context  Dasy_CONUS_RF_v3_all_nby_cv_rmse  Dasy_CONUS_RF_v3_all_nby_cv_r2  Dasy_CONUS_RF_v3_all_nby_pooled_rmse  Dasy_CONUS_RF_v3_all_nby_pooled_r2
+Y2000 2000-2000    2486        2486        5    0.316  0.964        0.316      0.964    rf            60 {"max_depth": null, "max_features": 0.75, "min_samples_leaf": 1, "n_estimators": 696}          639.3          622      0.350    0.956                               0.484                             0.916              0.887          0.356                 0.061          0.069           0.052       0.038                    0.029                             0.494                           0.912                                 0.495                               0.912
+Y2010 2010-2010    2487        2487        5    0.341  0.960        0.341      0.961    rf            60    {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}          888.1          622      0.362    0.955                               0.493                             0.917              0.753          0.466                 0.103          0.092           0.066       0.039                    0.025                             0.506                           0.912                                 0.508                               0.913
+19:10:25 INFO wrote /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/cv_summary.csv
+19:10:25 INFO DONE
+== done 2026-12-01T19:10:27-07:00

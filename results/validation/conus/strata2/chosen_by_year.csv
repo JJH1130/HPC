@@ -1,0 +1,73 @@
+year,set,area_type,group,cells,people_v57,score,county_strata_kept_v57,set_train_mdape,passes,converged,layer_source
+2010,start,urban,built,386580,47364639.08940461,v57,0,23.253964303241865,,,
+2010,start,urban,undated,113120,766217.4112538211,v57,0,23.253964303241865,,,
+2010,start,urban,no_record,305651,125822.76962435525,v57,0,23.253964303241865,,,
+2010,start,peri_urban,built,1200612,91398003.21518451,ntl,0,23.253964303241865,,,
+2010,start,peri_urban,undated,355654,2165823.225299757,v57,0,23.253964303241865,,,
+2010,start,peri_urban,no_record,587467,410631.9835809185,v57,0,23.253964303241865,,,
+2010,start,rural,built,9314118,137286493.82099113,v57,0,23.253964303241865,,,
+2010,start,rural,undated,14174988,21360486.802463513,ntl,0,23.253964303241865,,,
+2010,start,rural,no_record,98138766,5796887.6843775,pq5ntlv,0,23.253964303241865,,,
+2010,search,urban,built,386580,47364639.08940461,v57,0,23.253964303241865,1.0,True,
+2010,search,urban,undated,113120,766217.4112538211,v57,0,23.253964303241865,1.0,True,
+2010,search,urban,no_record,305651,125822.76962435525,v57,0,23.253964303241865,1.0,True,
+2010,search,peri_urban,built,1200612,91398003.21518451,ntl,0,23.253964303241865,1.0,True,
+2010,search,peri_urban,undated,355654,2165823.225299757,v57,0,23.253964303241865,1.0,True,
+2010,search,peri_urban,no_record,587467,410631.9835809185,v57,0,23.253964303241865,1.0,True,
+2010,search,rural,built,9314118,137286493.82099113,v57,0,23.253964303241865,1.0,True,
+2010,search,rural,undated,14174988,21360486.802463513,ntl,0,23.253964303241865,1.0,True,
+2010,search,rural,no_record,98138766,5796887.6843775,pq5ntlv,0,23.253964303241865,1.0,True,
+2000,transfer,urban,built,372395,45422331.156502806,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,urban,undated,123735,794605.7307714634,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,urban,no_record,308600,131779.81489820918,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,peri_urban,built,1123437,83364234.15574837,ntl,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,peri_urban,undated,412368,2210470.1600998007,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,peri_urban,no_record,607159,429690.056264712,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,rural,built,8419774,119334178.98041531,v57,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,rural,undated,14720846,21719569.366609197,ntl,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,transfer,rural,no_record,98487252,6172288.5813022945,ntlv,0,24.351911635723194,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,urban,built,372395,45422331.156502806,ntl,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,urban,undated,123735,794605.7307714634,v57,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,urban,no_record,308600,131779.81489820918,v57,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,peri_urban,built,1123437,83364234.15574837,ntl,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,peri_urban,undated,412368,2210470.1600998007,v57,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,peri_urban,no_record,607159,429690.056264712,v57,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,rural,built,8419774,119334178.98041531,v57,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,rural,undated,14720846,21719569.366609197,ntl,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year_single,rural,no_record,98487252,6172288.5813022945,ntlv,0,24.354004880071205,,,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,urban,built,372395,45422331.156502806,ntl,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,urban,undated,123735,794605.7307714634,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,urban,no_record,308600,131779.81489820918,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,peri_urban,built,1123437,83364234.15574837,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,peri_urban,undated,412368,2210470.1600998007,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,peri_urban,no_record,607159,429690.056264712,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,rural,built,8419774,119334178.98041531,v57,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,rural,undated,14720846,21719569.366609197,ntl,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2000,per_year,rural,no_record,98487252,6172288.5813022945,ntlv,0,24.24769071402059,2.0,True,NTLV Version1 2000 (Chen et al. 2021)
+2020,transfer,urban,built,392626,50999336.89185363,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,urban,undated,108400,752289.624130588,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,urban,no_record,304325,119334.88641530462,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,peri_urban,built,1231437,99878408.10215752,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,peri_urban,undated,333483,2090448.4809578136,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,peri_urban,no_record,578813,389447.43071167776,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,rural,built,9664706,149193145.87014177,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,rural,undated,13962256,20524446.222009208,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,transfer,rural,no_record,98000624,5313761.5014703125,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,urban,built,392626,50999336.89185363,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,urban,undated,108400,752289.624130588,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,urban,no_record,304325,119334.88641530462,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,peri_urban,built,1231437,99878408.10215752,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,peri_urban,undated,333483,2090448.4809578136,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,peri_urban,no_record,578813,389447.43071167776,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,rural,built,9664706,149193145.87014177,v57,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,rural,undated,13962256,20524446.222009208,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year_single,rural,no_record,98000624,5313761.5014703125,ntlv,0,24.084654666044813,,,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,urban,built,392626,50999336.89185363,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,urban,undated,108400,752289.624130588,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,urban,no_record,304325,119334.88641530462,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,peri_urban,built,1231437,99878408.10215752,ntlv,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,peri_urban,undated,333483,2090448.4809578136,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,peri_urban,no_record,578813,389447.43071167776,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,rural,built,9664706,149193145.87014177,v57,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,rural,undated,13962256,20524446.222009208,ntlv,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+2020,per_year,rural,no_record,98000624,5313761.5014703125,ntlv,0,24.084654666044813,1.0,True,NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
