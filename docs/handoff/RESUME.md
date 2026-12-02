@@ -1,8 +1,8 @@
 # Where we stopped (2026-12-03)
 
 Strata 2 read 2026-12-03 (`docs/conus_plan.md` "Strata 2: result"): 2010 search = the strata set (no change); the 2010
-rule transferred to 2000 / 2020 gives -1.0 / -1.5 pp TEST tracts, gap counties -19 / -11 pp. Next: report to Stefan
-(cap results + strata + strata 2).
+rule transferred to 2000 / 2020 gives -1.0 / -1.5 pp TEST tracts, gap counties -19 / -11 pp. Next (user 2026-12-03): NTLV Version2 for every
+year, strata redone (`docs/handoff/strata3_ntlv2_request.md`); then report to Stefan (cap results + strata 2 / 3).
 
 (2026-12-02)
 
