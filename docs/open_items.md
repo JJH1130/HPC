@@ -264,6 +264,12 @@ Ideas of the user (2026-11-26; both taken up by the strata test, step 6, code 20
   same tracts); expect noise from many comparisons. Fits Stefan's points 2 (PLURAL as a related variable, here a
   classifier), 3 (refine only where records are uncertain) and 5 (strata).
 
+Strata follow-ups (2026-12-02, after "Strata: result"; statistics deferred by the user, not urgent): county-cluster
+bootstrap 95 % interval of the TEST tract MdAPE difference (all / gap / rural), the TRAIN / TEST roles swapped, and
+note in the paper that the TEST tracts were looked at across many experiments. Candidate next run: coordinate search over
+the 9 strata (start from the chosen set, one stratum at a time, until nothing changes; TRAIN tracts) + the same for
+2000 / 2020 (2020: NTLV only, DMSP ends 2013).
+
 Also pending: scratch backed up 2026-11-25 to `/projects/jaju1407/data/scratch_backup/hisdac/` (snapshot; later outputs
 still on scratch only); ask Stefan about BUPR_contemp; the user shares the
 paper draft with co-authors and the abstract is revised after everyone has read it (Stefan).
