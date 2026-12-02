@@ -4,11 +4,14 @@
 # Not a job: run it on a login node from the repo root (two zip files of 60-160 MB; light IO).
 #   bash sbatch/ntlv_download.sh                # Version1 (the 2021 paper: 2000-2012 DMSP converted, 2013-2018 VIIRS)
 #   VERSION=2 bash sbatch/ntlv_download.sh      # Version2 (Chen et al. 2026, 1992-2025), kept in its own folder
+#   VERSION=2 YEARS=2020 bash sbatch/ntlv_download.sh   # Strata 2 (2026-12-02): the 2020 NTLV layer (Version1 has no
+#                                               # plain 2020 file; configs/conus_study_area.yaml NTLV path_by_year)
 #
 # Per year: the file id and md5 come from the Dataverse API (dataset listing); if the API cannot be reached, the
-# values recorded on 2026-10-28 (dataset version 10.1) are used. A zip already there with the right md5 is not
+# values recorded on 2026-10-28 / 2026-12-02 (dataset version 10.1) are used. A zip already there with the right md5 is not
 # downloaded again (also one copied from a laptop: see docs/runbooks/Running_CONUS.md, section 7). Each zip is
-# unpacked into <year>/; the cutout config reads viirs_like/v1/<year>/*.tif (exactly one .tif per year).
+# unpacked into <year>/; the cutout config reads viirs_like/v1/<year>/*.tif (exactly one .tif per year; 2020 from
+# viirs_like/v2/2020/*.tif).
 # Then check the rasters with: sbatch --wait sbatch/ntlv_check.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -23,17 +26,19 @@ PY=$ENVS/hisdac/bin/python  # python 3 for the JSON (bare python on a login node
 mkdir -p "$OUT"
 echo "== $(date -Is) host $(hostname) | VIIRS-like NTL Version$VERSION, years $YEARS -> $OUT"
 
-# label id md5, recorded from $API/datasets/:persistentId/?persistentId=$DOI on 2026-10-28 (dataset version 10.1)
+# label id md5, recorded from $API/datasets/:persistentId/?persistentId=$DOI on 2026-10-28 (dataset version 10.1);
+# 2020_Version2.zip on 2026-12-02 (still version 10.1, released 2026-07-19; 82,415,922 bytes)
 RECORDED="2000_Version1.zip 3986638 2a206d41905af713248ca37959110613
 2010_Version1.zip 3987119 cb98449db9d4e2e38235e145394f2113
 2000_Version2.zip 13295261 573fb3dc1b22744c83292fd4eca4a84d
-2010_Version2.zip 13295266 c68bcd57d2fff2e5afca2c351f037d9f"
+2010_Version2.zip 13295266 c68bcd57d2fff2e5afca2c351f037d9f
+2020_Version2.zip 13295279 df9db7e3f1b8a5909744d3c0d2b8cd06"
 
 listing=$(curl -sSfL --max-time 60 "$API/datasets/:persistentId/?persistentId=$DOI" || true)
 if [[ -n $listing ]]; then
     echo "== Dataverse API reached: $(printf '%s' "$listing" | $PY -c "import json,sys; d=json.load(sys.stdin)['data']['latestVersion']; print('dataset version', d['versionNumber'], d['versionMinorNumber'], '| license', (d.get('license') or {}).get('name'))")"
 else
-    echo "== Dataverse API not reachable: using the ids / md5 recorded on 2026-10-28"
+    echo "== Dataverse API not reachable: using the ids / md5 recorded on 2026-10-28 / 2026-12-02"
 fi
 
 for y in $YEARS; do

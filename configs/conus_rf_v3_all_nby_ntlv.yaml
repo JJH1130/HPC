@@ -5,11 +5,14 @@
 # src/validation/strata.py (its cell people order the cells inside each county x area type x cell group; v5.7's people
 # per stratum kept) and reported as a full version next to v5.7 / pq5 (compare_models.py). Checked against v5.7 by
 # `strata.py config` (the era = v5.7's Y2010 + ntlv, every other setting = v5.7's).
+# Strata 2 (2026-12-02, docs/handoff/strata2_request.md; docs/conus_plan.md "Strata 2 (search + 2000 / 2020)"):
+# + Y2000, Y2020 = v5.7's era of that year + ntlv, run with --years 2000 2020; the era Y2010 (strata run,
+# 2026-11-25) stays as it is (kept_years_check). Checked by `strata.py config` (strata2.new_eras).
 # Output: $HISDAC_SCRATCH/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/
 version: Dasy_CONUS_RF_v3_all_nby_ntlv
 
 study_area: configs/conus_study_area.yaml
-years: [2010]
+years: [2000, 2010, 2020]
 
 water_mask: yearly
 compare_with: Dasy_CONUS_RF_v3_all_nby
@@ -21,8 +24,14 @@ unusable: skip
 block_rows: 512
 
 eras:
+  Y2000:
+    years: [2000]
+    features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ntlv]
   Y2010:
     years: [2010]
+    features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ntlv]
+  Y2020:
+    years: [2020]
     features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ntlv]
 
 # elev and slope are separate groups, not one Terrain group (decided 2026-10-20).

@@ -2774,6 +2774,109 @@ What to look for in the log: `strata` (the confusion matrix PLURAL type x SMOD c
 one line per stratum with the TRAIN MdAPE of every score and the choice, `SUMMARY` tables: chosen, TRAIN / TEST d MdAPE
 per stratum and score, TEST MdAPE by method and part); `compare_models` (the four new versions next to v5.7 / pq5).
 
+## 33. Strata 2: coordinate search over the 9 strata (2010) + 2000 / 2020 (2026-12-02)
+
+Request `docs/handoff/strata2_request.md`; design `docs/conus_plan.md` "Strata 2 (search + 2000 / 2020)". One submit:
+NTLV 2020 (VIIRS-like **Version2**: Version1 has no plain 2020 file) checked and cut, new eras `Y2000` of
+`Dasy_CONUS_RF_v3_all_nby_ntl` and `Y2000` / `Y2020` of `Dasy_CONUS_RF_v3_all_nby_ntlv` (v5.7's era of the year +
+the feature, `--years`; their 2010 eras and the NTL / NTLV 2000 / 2010 cut files must stay as they are: snapshot +
+`kept_years_check`), then one `strata2` job: the 2010 coordinate search (start = section 32's chosen set, its TEST
+numbers reproduced first) and 2000 / 2020 (area type from PLURAL 2010 with the same breaks; (a) the final 2010 set
+transferred by feature, (b) per-year selection), reported on TEST-county tracts. v5.7 itself is not changed or rerun.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| block 0 | login node | `VERSION=2 YEARS=2020 bash sbatch/ntlv_download.sh` -> `$DATA_ROOT/raw/ntl/viirs_like/v2/2020/` (md5) | 1-2 min |
+| pre-check | login node | `strata.py config` (`CONFIG OK`), inputs, `strata2.sh --check` (`CHECK OK`), kept-years snapshots `logs/conus_strata2_kept_{ntl,ntlv}.json` | seconds |
+| ntlv_check | 2 cores, 20 min | NTLV sources 2000 / 2010 (v1) / 2020 (v2): CRS, coverage, values -> `results/cutout/conus/ntlv_check.csv` | ~1 min |
+| cutout | 4 cores, 1 h | `grid_cutout.sh --layers NTLV --years 2020` (only the 2020 file is written) | ~5 min |
+| features / train / predict / validate | as section 32 | + ntl: 2000; + ntlv: 2000 / 2020 (after the cut); validate every year of the version | ~30 min per chain |
+| kept_years_check x 2 | 1 core | the 2010 eras (+ NTL / NTLV 2000 / 2010 cut files) = snapshot: `KEPT YEARS OK` | < 1 min |
+| strata2 | 12 cores, 1:30 h | three year passes (2010, 2000, 2020), ~45 swaps per year, searches on tract vectors | ~10-20 min |
+| compare_models | 1 core, 20 min | v5.7 / + ntl / + ntlv, 2000 / 2020 -> `strata2/model_comparison_2000_2020.csv` | < 1 min |
+
+14 jobs; ~1.5 h after the first one starts (estimate). Override: `CUTOUT_TIME`, `FEATURES_TIME`, `TRAIN_TIME`,
+`PREDICT_TIME`, `VALIDATE_TIME`, `STRATA2_TIME`, `STRATA2_TASKS`, `SUMMARY_TIME`.
+
+Block 0, NTLV 2020 download (login node; ~80 MB from Harvard Dataverse):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+VERSION=2 YEARS=2020 bash sbatch/ntlv_download.sh 2>&1 | tee logs/ntlv_download_v2_2020.txt
+ls -l /projects/jaju1407/data/raw/ntl/viirs_like/v2/2020/
+echo "== end of block 0 (success = 2020_Version2.zip: md5 ok, one .tif unpacked, no WARNING, == done)"
+```
+
+Good: `== Dataverse API reached: dataset version 10 1 | license CC0 1.0`, `2020_Version2.zip: downloading file id
+13295279` then `md5 ok (79M)`, one `.tif` in the listing, no `WARNING`, `== done`. `WARNING: ... md5 changed` or `has N
+.tif files`, or `ERROR`: stop and send the log (no route to Dataverse: the laptop route of section 7, block 0, into
+`viirs_like/v2/2020/`).
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+bash sbatch/submit_conus.sh strata2
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, NTLV 2020 source, CHECK OK, PRECHECK: 0 missing, 2 SNAPSHOT lines, one 'ntlv_check N | ... | strata2 N | compare_models N' line, 14 jobs)"
+```
+
+Good: `CONFIG OK: [...] = v5.7's era Y2010 (+ the eras {'ntl': [2000], 'ntlv': [2000, 2020]}) + {...}`, `NTLV 2020
+source: .../v2/2020/<name>.tif`, `CHECK OK: search inputs for [2010, 2000, 2020], ...`, lines `input 2000 score ntl ...
+(made by this chain)` (3 of them), `AREA TYPE 2000: PLURAL 2010 ...` / `AREA TYPE 2020: ...`, `LAYER SOURCE 2020: NTLV
+Version2 2020 ...`, `PRECHECK: 0 missing of the inputs (...)`, `SNAPSHOT n items of years [2010] -> logs/conus_strata2_kept_ntl.json`
+(and `_ntlv.json`), one line `ntlv_check N | cutout NTLV 2020 N | ntl features N ... kept N | ntlv ... | strata2 N |
+compare_models N` (also in `logs/conus_strata2_jobs.txt`), 14 jobs in `squeue`; `== end of block 1`. `CONFIG DIFFERS`
+/ `MISSING ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_strata2_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%22,State,Elapsed,ReqCPUS
+squeue -u $USER -o "%.10i %.20j %.8T %.30R"
+grep -hE "KEPT YEARS" $(ls -t logs/kept_years_check.*.out 2>/dev/null | head -2) 2>/dev/null
+grep -hE "MATCH|FINAL|TRANSFER|PER YEAR|DONE|ERROR" $(ls -t logs/strata2.*.out 2>/dev/null | head -1) 2>/dev/null
+echo "== end of block 2 (success = states PENDING / RUNNING / COMPLETED, no FAILED; KEPT YEARS OK x 2 once they ran)"
+```
+
+Good: `PENDING` (reason `Dependency`) / `RUNNING` / `COMPLETED`; `KEPT YEARS OK: n items (years [2010])` twice; once
+strata2 runs: `MATCH 2010: ... = the strata run's test_metrics.csv`, `FINAL 2010 after N passes (converged True)`,
+`TRANSFER 2000 / 2020`, `PER YEAR ...`; `== end of block 2`. A `FAILED` job: the later ones of its chain (and strata2 /
+compare_models) stay `PENDING (DependencyNeverSatisfied)`; `scancel` them and send the log.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_strata2_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%22,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_strata2_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_strata2_seff.txt
+cat logs/conus_strata2_sacct.txt
+grep -hE "KEPT YEARS" $(ls -t logs/kept_years_check.*.out | head -2)
+grep -hE "BREAKS|MATCH|FINAL|TRANSFER|PER YEAR|AREA TYPE|LAYER SOURCE|DONE|ERROR" $(ls -t logs/strata2.*.out | head -1)
+ls results/validation/conus/strata2/
+git add logs/ results/
+git commit -m "run: strata 2 (2010 coordinate search; 2000 / 2020 + ntl / + ntlv eras, transfer and per-year sets) (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = every job COMPLETED, KEPT YEARS OK x 2, MATCH lines, FINAL ... converged True, DONE, 7 files in strata2/, push main -> main)"
+```
+
+Good: every job `COMPLETED`; `KEPT YEARS OK` twice; `MATCH 2010: strata cells ...`, `MATCH 2010: {'v5.7': 'v5.7',
+'start': 'combined'} = the strata run's test_metrics.csv`, `MATCH <year>: score v57 everywhere = v5.7 ...` for 2010 /
+2000 / 2020; `FINAL 2010 after N passes (converged True)`; `DONE`; seven files in `results/validation/conus/strata2/`
+(`search_path.csv`, `final_set.csv`, `transfer_rules.csv`, `chosen_by_year.csv`, `test_metrics.csv`,
+`strata2_mdape.png`, `model_comparison_2000_2020.csv`); `git push` ends with `main -> main`; `== end of block 3`.
+`converged False` is not a failure (max 5 passes reached; the set after pass 5 is reported): tell Claude. Failed jobs:
+commit anyway (same block) and tell Claude.
+
 ## If it fails
 
 | Symptom | Fix |
@@ -2858,6 +2961,12 @@ per stratum and score, TEST MdAPE by method and part); `compare_models` (the fou
 | strata: `ERROR: <year>: tract ...: score v57 ..., v5.7 file ...` or `score v57 everywhere != v5.7 cells` | v5.7's prediction on scratch is not the one of its tract file: nothing written; send the log |
 | strata: `ERROR: ... tracts whose part differs from configs/conus_split.csv` | the tract file was made with another split: send the log |
 | strata: `OUT_OF_MEMORY` | resubmit alone with more cores: `sbatch --ntasks=24 --time=04:00:00 sbatch/strata.sh`; send `seff` |
+| strata2: `NTLV 2020 source ... 0 files` / `MISSING .../v2/2020/*.tif` | block 0 not run (or unpacked elsewhere): run block 0 of section 33 |
+| strata2: `ntlv_check` `ERROR: VIIRS-like check failed` (2020) | Version2 2020 differs from what the cut expects (CRS, coverage, negative values): the chain stops before the cut; send the log |
+| strata2: `CONFIG DIFFERS ... Y2000` / `Y2020` | a new era is not v5.7's era of that year + the feature (edited on the cluster?): `git pull`; send the line |
+| strata2: `KEPT YEARS DIFFERS` | a 2010 era of + ntl / + ntlv or an NTL / NTLV 2000 / 2010 cut file changed: strata2 does not start (it waits for the check); send both `kept_years_check` logs |
+| strata2: `ERROR: 2010: the strata run's TEST numbers not reproduced` / `strata cells ... != strata run` | the v5.7 or score maps on scratch are not the ones of section 32: nothing written; send the log |
+| strata2: `OUT_OF_MEMORY` | resubmit alone with more cores: `sbatch --ntasks=24 --time=02:00:00 sbatch/strata2.sh`; send `seff` |
 
 ## Notes
 

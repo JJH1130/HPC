@@ -7,7 +7,8 @@ docs/handoff/v57_all_years_request.md): a snapshot of their files before the run
             model *.joblib, predictions/pop_<year>.tif: a rewrite changes the mtime); the year's rows of cv_summary.csv,
             qa/water_mask_by_year.csv, qa/reallocation_qa.csv (scratch) and, with --validation-dir, tract_errors_<year>.csv
             and the year's rows of metrics_by_year.csv (a rerun of the tract validation must give the same numbers) ->
-            --out JSON.
+            --out JSON. --files adds the sha256 of other files that must stay byte for byte (Strata 2: the NTL / NTLV
+            2000 / 2010 cutout layers while NTLV 2020 is cut).
   check     (a job after the run) recomputes every item of the JSON: `MATCH <item>` or `DIFFERS <item>: before ... |
             after ...` per item, then one line `KEPT YEARS OK: n items` or `KEPT YEARS DIFFERS: k of n items`; exit 1 on a
             difference or a missing file (nothing depends on the job).
@@ -35,6 +36,7 @@ def parse_args(argv=None):
     p.add_argument("--results-dir", type=Path, help="snapshot: results/dasymetric/<name>/<version>")
     p.add_argument("--validation-dir", type=Path, help="snapshot: results/validation/<name>/<version> (optional)")
     p.add_argument("--years", type=int, nargs="+", help="snapshot: the years that must stay")
+    p.add_argument("--files", type=Path, nargs="+", default=[], help="snapshot: more files kept byte for byte")
     return p.parse_args(argv)
 
 
@@ -117,6 +119,8 @@ def snapshot(args) -> dict:
             if te.exists():  # every row
                 add(f"{y} tract_errors_{y}.csv", rows_item, te, None, None)
             add(f"{y} metrics_by_year.csv rows", rows_item, args.validation_dir / "metrics_by_year.csv", "year", y)
+    for f in args.files:
+        add(f"file {f}", file_item, f, "sha256")
     return items
 
 

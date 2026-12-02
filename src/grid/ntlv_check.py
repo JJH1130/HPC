@@ -108,7 +108,8 @@ def main(argv=None):
         sys.exit(f"ERROR: no yearly layer {args.layer!r} in {args.config}")
     layer = entries[0]
     box = lonlat_box(args.cutout_root / cfg["name"])
-    log.info("layer %s: %s | years %s | resampling %s, %s | window as lon/lat box %s", args.layer, layer["path"],
+    log.info("layer %s: %s (by year: %s) | years %s | resampling %s, %s | window as lon/lat box %s", args.layer,
+             layer["path"], layer.get("path_by_year") or "-",
              layer["years"], layer["resampling"], layer["dtype"], tuple(round(x, 3) for x in box))
     rows, fail = [], []
     for year in layer["years"]:

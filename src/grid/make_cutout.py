@@ -20,6 +20,8 @@ Steps:
      instead of nodata; how many, and how many of them lie inside that year's zones, is logged.
      `clip: [lo, hi]` (PLURAL cubic, which can overshoot 0-1): warped values are clipped to that range; the cells
      below / above it (all, and inside that year's zones) are logged.
+     `path_by_year: {YEAR: pattern}`: those years read their file from that pattern instead of `path` (NTLV 2020 =
+     VIIRS-like Version2, the other years Version1); the years must be listed years of the layer.
   4. zone_id = the county's GPKG feature id (1-based row number in counties_{YEAR}.gpkg).
      Counties not picked, and cells outside all counties, are 0.
 
@@ -111,6 +113,9 @@ def expand_layers(cfg: dict) -> list[dict]:
             errors.append(f"  {name}: clip must be [lo, hi] with lo < hi, not {clip!r}")
         y = entry.get("years", "all")
         static = y is None or y == "none"
+        pby = {int(k): str(v) for k, v in (entry.get("path_by_year") or {}).items()}
+        if pby and (static or y == "all" or not set(pby) <= set(parse_years(y))):
+            errors.append(f"  {name}: path_by_year years {sorted(pby)} must be listed years of the layer ({y!r})")
         if static:
             years = None
         elif y == "all":
@@ -125,7 +130,7 @@ def expand_layers(cfg: dict) -> list[dict]:
             out.append({"label": f"{name}_{cls}" if cls else name, "name": name, "class": cls,
                         "path": entry["path"], "years": years, "resampling": res, "dtype": dtype,
                         "out": entry.get("out", default_out), "nodata_to": entry.get("nodata_to"),
-                        "clip": entry.get("clip"), "aligned": {}})
+                        "clip": entry.get("clip"), "path_by_year": pby, "aligned": {}})
     labels = [layer["label"] for layer in out]
     dup = sorted({x for x in labels if labels.count(x) > 1})
     if dup:
@@ -141,8 +146,9 @@ def fill(pattern: str, layer: dict, year) -> str:
 
 
 def resolve(layer: dict, year, hisdac_dir: Path):
-    """Path of one input file, or an error string that shows what the folder does contain."""
-    rel = fill(layer["path"], layer, year)
+    """Path of one input file, or an error string that shows what the folder does contain. `path_by_year`: that
+    year's file from its own path pattern (NTLV 2020 from the VIIRS-like Version2)."""
+    rel = fill((layer.get("path_by_year") or {}).get(year, layer["path"]), layer, year)
     is_abs = Path(rel).is_absolute()
     if any(ch in rel for ch in "*?["):
         base = Path(Path(rel).anchor) if is_abs else hisdac_dir

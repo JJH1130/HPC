@@ -818,7 +818,10 @@ def test_ntlv():
 
     st = cutout_mod.load_config(REPO / "configs" / "conus_study_area.yaml")
     lay = {lay["name"]: lay for lay in st["layers"]}
-    assert lay["NTLV"]["years"] == [2000, 2010] and lay["NTLV"]["dtype"] == "float32"
+    assert lay["NTLV"]["years"] == [2000, 2010, 2020] and lay["NTLV"]["dtype"] == "float32"
+    # 2020 (Strata 2) from the VIIRS-like Version2, 2000 / 2010 Version1 as before
+    assert lay["NTLV"]["path_by_year"] == {2020: "/projects/jaju1407/data/raw/ntl/viirs_like/v2/{YEAR}/*.tif"}
+    assert "/v1/" in lay["NTLV"]["path"]
     assert lay["NTLV"]["resampling"] == "nearest" and lay["NTLV"]["nodata_to"] == 0 and lay["NTL"]["nodata_to"] is None
     real = dcommon.load_config(REPO / "configs" / "conus_rf_v3_ntlv.yaml")
     dmsp = dcommon.load_config(REPO / "configs" / "conus_rf_v3_ntl.yaml")
@@ -829,7 +832,7 @@ def test_ntlv():
     for k in ("split", "use_status", "train_status", "water_mask", "block_rows", "unusable", "model", "search",
               "models", "permutation", "maps", "correlation_threshold"):
         assert real[k] == dmsp[k], k
-    print("ok configs: NTLV layer 2000 / 2010 float32 nearest nodata_to 0; v3_ntlv = v3_ntl with ntlv for ntl")
+    print("ok configs: NTLV layer 2000 / 2010 (v1) / 2020 (v2) float32 nearest nodata_to 0; v3_ntlv = v3_ntl with ntlv for ntl")
 
     tmp = Path(tempfile.mkdtemp())
     try:

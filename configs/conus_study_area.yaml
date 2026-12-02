@@ -50,7 +50,11 @@ layers:
   # lies in (average gives nearly the same; bilinear would smear the light further, against the point of the test).
   # nodata_to: 0 = the producers' sea mask (no light) is written as 0 instead of nodata, so coastal county cells whose
   # centre falls on a masked pixel do not stop the features; the cutout log counts those cells inside the counties.
-  - {name: NTLV, path: "/projects/jaju1407/data/raw/ntl/viirs_like/v1/{YEAR}/*.tif", years: [2000, 2010], resampling: nearest, dtype: float32, nodata_to: 0}
+  # 2020 (Strata 2, 2026-12-02): Version1 has no plain 2020 file (only 2020_HasMask_Version1.zip); the record's later
+  # Version2 (Chen et al. 2026, 1992-2025) covers 2020 -> path_by_year (make_cutout: that year's file from another
+  # path). 2000 / 2010 stay Version1, their cut files byte for byte (cut with --layers NTLV --years 2020 only).
+  - {name: NTLV, path: "/projects/jaju1407/data/raw/ntl/viirs_like/v1/{YEAR}/*.tif", years: [2000, 2010, 2020], resampling: nearest, dtype: float32, nodata_to: 0,
+     path_by_year: {2020: "/projects/jaju1407/data/raw/ntl/viirs_like/v2/{YEAR}/*.tif"}}
   # PLURAL 900 m grid from Siqiao ("index3", 0 = urban ... 1 = remote; docs/data_sources.md "PLURAL") for the PLURAL
   # feature test on v5.6 (request 2026-10-30, docs/handoff/plural_grid_request.md; docs/conus_plan.md "PLURAL grid
   # test"). Source: LAEA 45N 100W, 900 m, float32, no nodata value, 0 outside the US (fill) as well as in big cities.

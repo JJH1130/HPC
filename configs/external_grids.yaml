@@ -246,6 +246,26 @@ strata:
   min_gain_pp: 0.1
   mape_min: 10
 
+# Strata 2 (src/validation/strata.py search; request docs/handoff/strata2_request.md; docs/conus_plan.md "Strata 2
+# (search + 2000 / 2020)"): the strata run's 2010 set as the start of a coordinate search over the 9 strata (TRAIN
+# tracts, strata.min_gain_pp), then 2000 / 2020 with the 2010 breaks on PLURAL 2010: (a) the final 2010 set by
+# feature (transfer), (b) the strata rule + the search with the year's candidates. Everything else = `strata:`.
+strata2:
+  search_year: 2010
+  start_dir: results/validation/conus/strata          # breaks / chosen / test_metrics / strata_cells of the strata run
+  max_passes: 5
+  years: [2000, 2020]
+  scores:                                           # candidates of the other years (v57 always first)
+    2000: {ntl: Dasy_CONUS_RF_v3_all_nby_ntl, ntlv: Dasy_CONUS_RF_v3_all_nby_ntlv}
+    2020: {ntlv: Dasy_CONUS_RF_v3_all_nby_ntlv}     # DMSP NTL ends in 2013: no ntl candidate
+  new_eras: {ntl: [2000], ntlv: [2000, 2020]}       # eras added to those versions (v5.7's era of the year + the feature)
+  plural_year: 2010                                 # area type of 2000 / 2020 (no PLURAL grid for them), same t1 / t2
+  transfer: {v57: v57, ntl: ntl, ntlv: ntlv, pq5: v57, pq5ntl: ntl, pq5ntlv: ntlv}   # no PLURAL grid: drop plural
+  transfer_fallback: {ntl: ntlv}                    # a mapped score that is not a candidate of the year (2020: ntl)
+  layer_source:                                     # NTLV layer of the year (logged, written with the sets)
+    2000: NTLV Version1 2000 (Chen et al. 2021)
+    2020: NTLV Version2 2020 (Chen et al. 2026; Version1 has no plain 2020 file)
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block

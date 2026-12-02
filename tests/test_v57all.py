@@ -163,6 +163,24 @@ def test_kept_years():
         assert kyc.canonical(df.assign(n=[1, 3]), ["year", "n", "s"]) != h
         print("ok kept_years_check: changed QA row / rewritten prediction / changed tract row -> DIFFERS + exit 1; "
               "added column and int -> float are not changes")
+        # --files (Strata 2: NTL / NTLV 2000 / 2010 cut files byte for byte while NTLV 2020 is cut)
+        te.to_csv(val / "tract_errors_1960.csv", index=False)
+        cut_files = [tmp / "cut" / "2000_NTLV.tif", tmp / "cut" / "2010_NTLV.tif"]
+        cut_files[0].parent.mkdir()
+        for i, f in enumerate(cut_files):
+            f.write_bytes(bytes([i]) * 100)
+        snap2 = tmp / "logs" / "kept_files.json"
+        kyc.main(["snapshot", "--json", str(snap2), "--version-dir", str(v), "--results-dir", str(res),
+                  "--validation-dir", str(val), "--years", "1960", "--files", *map(str, cut_files)])
+        items2 = json.loads(snap2.read_text())["items"]
+        assert {f"file {f}" for f in cut_files} <= set(items2) and len(items2) == len(items) + 2
+        (tmp / "cut" / "2020_NTLV.tif").write_bytes(b"new year")                   # a new year's file: not a change
+        code, txt = check(snap2)
+        assert code == 0 and "KEPT YEARS OK" in txt, txt[-2000:]
+        cut_files[1].write_bytes(bytes([1]) * 99 + b"x")
+        code, txt = check(snap2)
+        assert code == 1 and f"DIFFERS file {cut_files[1]}" in txt and "KEPT YEARS DIFFERS: 1 of" in txt, txt[-2000:]
+        print("ok kept_years_check --files: sha256 of extra files, a changed byte -> DIFFERS")
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 
