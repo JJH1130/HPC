@@ -1881,6 +1881,38 @@ et al. 2026), so the product changed between the years. User decision 2026-12-03
 | Resources | ntlv_check 2 cores 20 min; cut 4 cores 1 h; ntl_qa 8 cores 45 min; ntlv2 chain features 40 min / train 2:30 / predict 1:30 / validate 45 min; pq5ntlv2 the same walls; twin 4 cores 30 min each; strata3 12 cores 1:30 h; estimates |
 | Tests | `tests/test_strata.py`: `test_s3_configs` (NTLV2 = NTLV's settings, one 2020 source; ntlv2 / pq5ntlv2 configs = v5.7 eras + one addition and = the ntlv configs apart from names; config and strata3-block mutations; the real transfer with ntlv2), `test_ntlv_pair` (pair numbers by hand, identical 2020, a changed NTLV2 2020 cell fails after writing; files-only snapshot + a changed file -> DIFFERS), `test_twin` (features equal / a changed value stops; same seed = SAME MODEL incl. a pickle round trip, another seed or other trees = MODEL DIFFERS), `test_strata3_run` (strata world + a new 2010 score: single swaps and every search step by hand, strata2 rows recomputed = its file, transfer with fallback / per year by hand; a changed strata2 TEST number or set score stops, nothing written) |
 
+
+### Strata 3: result (16 jobs COMPLETED, strata3 job 36729364; read 2026-12-04)
+
+Checks passed: `PAIR MATCH 2020` (NTLV2 2020 = NTLV 2020, same sha256); `KEPT YEARS OK` (NTL / NTLV cut files unchanged);
+`TWIN FEATURES OK` and `SAME MODEL Y2020` (`_ntlv2` Y2020 = `_ntlv` Y2020: training is deterministic); every strata2
+row recomputed = strata2's `test_metrics.csv` (2000 / 2010 / 2020); v57 everywhere = v5.7; county sums = census.
+
+NTLV Version1 vs Version2 on our cells (`ntlv_v1_v2.csv`): 2000 Pearson 0.83 / Spearman 0.75, total V2 / V1 1.32, lit
+cells 6.4 % -> 11.3 %; 2010 Pearson 0.79 / Spearman 0.63, total 1.60, lit cells 6.4 % -> 16.8 % (lit BUI = 0 cells 3.4 %
+-> 12.3 %). Version2 lights many more dim cells.
+
+Full models (county CV RMSE / all-TEST county MdAPE / TEST tract MdAPE): + NTLV2 2000 0.296 / 16.7 / 32.2 (V1 0.321 /
+19.5 / 39.5); 2010 0.321 / 17.0 / 31.4 (V1 0.344 / 18.5 / 31.1); + PLURAL + NTLV2 2010 0.313 / 16.5 / 31.4. Version2 fits
+counties better; as a whole model it still allocates worse than v5.7.
+
+Selection (fresh from v5.7, TRAIN tracts): 2010 single swaps = search (1 pass, no change): peri-urban built -> NTL,
+rural undated -> NTL, **rural no-record -> NTLV2** (PLURAL + NTLV2 not chosen; with V1 it was PLURAL + NTLV). The 2010
+rule therefore no longer uses PLURAL. 2000 per year: + urban built -> NTL; 2020 per year = transfer (all three -> NTLV2).
+
+| TEST tract MdAPE (%) | all | dens 0-50 | gap | excluded t070 | rural counties |
+|---|---|---|---|---|---|
+| 2000 v5.7 / V1 transfer / **V2 transfer** | 25.0 / 24.1 / **24.0** | 20.2 / 16.6 / **16.4** | 49.7 / 30.3 / **30.6** | 36.8 / 25.1 / **24.6** | 17.5 / 15.8 / **15.8** |
+| 2010 v5.7 / V1 set / **V2 set** | 25.3 / 23.8 / **23.8** | 20.3 / 15.9 / **15.8** | 44.2 / 28.4 / **28.8** | 33.8 / 21.9 / **22.2** | 17.7 / 15.1 / **15.2** |
+| 2020 v5.7 / transfer (same data) | 26.1 / 24.6 | 21.1 / 18.0 | 44.3 / 33.2 | 34.1 / 26.5 | 18.4 / 16.5 |
+
+- Unifying on Version2 leaves the conclusion unchanged (differences within 0.4 pp): ordering people with night lights
+  inside rural uncertain cells and peri-urban built cells, under v5.7's county stratum totals, gives -1.0 to -1.5 pp on
+  all TEST tracts and -11 to -19 pp in the HISDAC gap counties in 2000 / 2010 / 2020.
+- With Version2 the rule needs no PLURAL: NTL (DMSP) for peri-urban built and rural undated, NTLV2 for rural no-record
+  (2020: NTLV2 everywhere, no DMSP).
+- Final rule for the paper: the Version2 set (one product version for every year).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

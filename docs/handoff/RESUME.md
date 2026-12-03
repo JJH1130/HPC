@@ -1,4 +1,10 @@
-# Where we stopped (2026-12-03)
+# Where we stopped (2026-12-04)
+
+Strata 3 read 2026-12-04 (`docs/conus_plan.md` "Strata 3: result"): NTLV Version2 for every year; the 2010 set =
+peri-urban built NTL, rural undated NTL, rural no-record NTLV2 (no PLURAL); same gains as Version1. Next: report to
+Stefan (cap results + strata 2 / 3).
+
+(2026-12-03)
 
 Strata 2 read 2026-12-03 (`docs/conus_plan.md` "Strata 2: result"): 2010 search = the strata set (no change); the 2010
 rule transferred to 2000 / 2020 gives -1.0 / -1.5 pp TEST tracts, gap counties -19 / -11 pp. Next (user 2026-12-03): NTLV Version2 for every
