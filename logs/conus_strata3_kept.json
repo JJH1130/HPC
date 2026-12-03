@@ -1,0 +1,30 @@
+{
+ "years": [],
+ "items": {
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif",
+   "value": "22dfc98ced8152cb6fd6743b58d4e48b647ed70ba6955b9481366c1beb387d0c"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif",
+   "value": "cfc2d7dfee2cb0687bbfbac525e495d107b265ae204e5f5c7b5fe6d4918fa60b"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif",
+   "value": "02570b3f6d5eb2046f9d0f861a661c5976aa530cc6aaca449753faba7a311163"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif",
+   "value": "c93c2ea67dc7f463ac2941452bab589daa3a911ebc501dfb3a34875c413d9eb1"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2020_NTLV.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2020_NTLV.tif",
+   "value": "00e209a19a014ba710d20819d9aea2ac6e13380d0958bceb64a463021fbd4d46"
+  }
+ }
+}

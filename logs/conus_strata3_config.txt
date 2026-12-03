@@ -1,0 +1,15 @@
+12:53:57 INFO arg mode = config
+12:53:57 INFO arg config = configs/external_grids.yaml
+12:53:57 INFO arg data_root = None
+12:53:57 INFO arg dasym_root = None
+12:53:57 INFO arg cutout_root = None
+12:53:57 INFO arg census_dir = None
+12:53:57 INFO arg tract_dir = None
+12:53:57 INFO arg hisdac_dir = None
+12:53:57 INFO arg out_dir = results/validation/conus/strata
+12:53:57 INFO arg workers = 1
+12:53:57 INFO arg block_rows = None
+12:53:57 INFO arg check = False
+12:53:57 INFO arg step = None
+12:53:57 INFO CONFIG OK: ['Dasy_CONUS_RF_v3_all_nby_ntl', 'Dasy_CONUS_RF_v3_all_nby_ntlv', 'Dasy_CONUS_RF_v3_all_nby_pq5ntl', 'Dasy_CONUS_RF_v3_all_nby_pq5ntlv'] = v5.7's era Y2010 (+ the eras {'ntl': [2000], 'ntlv': [2000, 2020]}) + {'ntl': ['ntl'], 'ntlv': ['ntlv'], 'pq5ntl': ['ntl', 'plural'], 'pq5ntlv': ['ntlv', 'plural']}; other settings = v5.7's; plural block = configs/conus_rf_v3_all_nby_pq5.yaml's
+12:53:57 INFO CONFIG OK strata3: ['Dasy_CONUS_RF_v3_all_nby_ntlv2', 'Dasy_CONUS_RF_v3_all_nby_pq5ntlv2'] = v5.7's era Y2010 (+ the eras {'ntlv2': [2000, 2020]}) + {'ntlv2': ['ntlv2'], 'pq5ntlv2': ['ntlv2', 'plural']}; other settings = v5.7's

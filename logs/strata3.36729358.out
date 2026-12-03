@@ -1,0 +1,28 @@
+== job 36729358 (strata3) on c3cpu-c13-u13-2 at 2026-12-02T17:53:32-07:00
+== cores=4 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 4  mode twin  args: --step models
+17:53:36 INFO arg mode = twin
+17:53:36 INFO arg config = configs/external_grids.yaml
+17:53:36 INFO arg data_root = None
+17:53:36 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+17:53:36 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+17:53:36 INFO arg census_dir = None
+17:53:36 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+17:53:36 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+17:53:36 INFO arg out_dir = results/validation/conus/strata3
+17:53:36 INFO arg workers = 4
+17:53:36 INFO arg block_rows = None
+17:53:36 INFO arg check = False
+17:53:36 INFO arg step = models
+17:53:36 INFO TWIN Dasy_CONUS_RF_v3_all_nby_ntlv2 Y2020 against Dasy_CONUS_RF_v3_all_nby_ntlv Y2020 (columns renamed {'ntlv': 'ntlv2'})
+17:53:37 INFO   model file sha256      DIFFERS  63195d286ca6ec41e274a7af7b14beff778cdd140620f4019536baf963828efe | 3edcb2d3b7dd04353b969d7068288b02cc4ae4d4087b8f20046a6391fa3113b6 (differs at least by the stored feature names / version)
+17:53:39 INFO   features               EQUAL   ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv2'] | ['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv2'] 
+17:53:39 INFO   fitted model           EQUAL   RandomForestRegressor | RandomForestRegressor every fitted attribute equal (28 attributes, the trees field by field)
+17:53:39 INFO   best_params.json       EQUAL   {'max_depth': None, 'max_features': 0.75, 'min_samples_leaf': 1, 'n_estimators': 696} | {'max_depth': None, 'max_features': 0.75, 'min_samples_leaf': 1, 'n_estimators': 696} 
+17:53:39 INFO   test_predictions.csv   EQUAL   621 | 621 
+17:53:39 INFO   oof_predictions.csv    EQUAL   2485 | 2485 
+17:53:44 INFO   pop_2020.tif           EQUAL   ecfa3dfa4c6751f8b7e2bf7edea16b5b6deb095c349e75724beaa4fb9d08a981 | ecfa3dfa4c6751f8b7e2bf7edea16b5b6deb095c349e75724beaa4fb9d08a981 0 cells differ
+17:53:44 INFO SAME MODEL Y2020: fitted model (apart from the feature name), parameters, test / out-of-fold predictions and the population map equal: training is deterministic (same seed, same data)
+17:53:44 INFO wrote results/validation/conus/strata3/twin_2020.csv
+== done 2026-12-02T17:53:45-07:00

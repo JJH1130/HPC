@@ -1,0 +1,13 @@
+year,score_2010,score,rule,layer_source,strata
+2000,v57,v57,same feature,NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+2000,ntl,ntl,same feature,NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),peri_urban built; rural undated
+2000,ntlv2,ntlv2,same feature,NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),rural no_record
+2000,pq5,v57,pq5 -> v57 (no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),
+2000,pq5ntl,ntl,pq5ntl -> ntl (no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),
+2000,pq5ntlv2,ntlv2,pq5ntlv2 -> ntlv2 (no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020),
+2020,v57,v57,same feature,NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),urban built; urban undated; urban no_record; peri_urban undated; peri_urban no_record; rural built
+2020,ntl,ntlv2,ntl -> ntlv2 (no ntl in this year),NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),peri_urban built; rural undated
+2020,ntlv2,ntlv2,same feature,NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),rural no_record
+2020,pq5,v57,pq5 -> v57 (no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),
+2020,pq5ntl,ntlv2,pq5ntl -> ntlv2 (no ntl in this year; no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),
+2020,pq5ntlv2,ntlv2,pq5ntlv2 -> ntlv2 (no PLURAL grid),NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020),

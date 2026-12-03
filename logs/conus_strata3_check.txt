@@ -1,0 +1,64 @@
+== job local () on login-ci3 at 2026-12-02T12:53:58-07:00
+== cores=1 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 1  mode strata3  args: --check
+12:54:03 INFO arg mode = strata3
+12:54:03 INFO arg config = configs/external_grids.yaml
+12:54:03 INFO arg data_root = None
+12:54:03 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+12:54:03 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+12:54:03 INFO arg census_dir = None
+12:54:03 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+12:54:03 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+12:54:03 INFO arg out_dir = results/validation/conus/strata3
+12:54:03 INFO arg workers = 1
+12:54:03 INFO arg block_rows = None
+12:54:03 INFO arg check = True
+12:54:03 INFO arg step = None
+12:54:03 INFO   input 2010 score pq5       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 score ntl       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 score ntlv      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 score pq5ntl    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 score pq5ntlv   /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 score ntlv2     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif  (made by this chain)
+12:54:03 INFO   input 2010 score pq5ntlv2  /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif  (made by this chain)
+12:54:03 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+12:54:03 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+12:54:03 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+12:54:03 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+12:54:03 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+12:54:03 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+12:54:03 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+12:54:03 INFO   REFERENCE 2010 (strata2): sets ['start', 'search'], full ['pq5', 'ntl', 'ntlv', 'pq5ntl', 'pq5ntlv']
+12:54:03 INFO   input 2000 score ntl       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2000.tif
+12:54:03 INFO   input 2000 score ntlv      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2000.tif
+12:54:03 INFO   input 2000 score ntlv2     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2000.tif  (made by this chain)
+12:54:03 INFO   input 2000 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2000.tif
+12:54:03 INFO   input 2000 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2000.csv
+12:54:03 INFO   input 2000 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2000_BUI.tif
+12:54:03 INFO   input 2000 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2000.tif
+12:54:03 INFO   input 2000 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+12:54:03 INFO   input 2000 tracts        /projects/jaju1407/data/processed/tract/tracts_2000.gpkg
+12:54:03 INFO   input 2000 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2000.csv
+12:54:03 INFO   AREA TYPE 2000: PLURAL 2010 with the 2010 breaks (no PLURAL grid for 2000)
+12:54:03 INFO   REFERENCE 2000 (strata2): sets ['transfer', 'per_year'], full ['ntl', 'ntlv']
+12:54:03 INFO   input 2020 score ntlv      /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/predictions/pop_2020.tif
+12:54:03 INFO   input 2020 score ntlv2     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2020.tif  (made by this chain)
+12:54:03 INFO   input 2020 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2020.tif
+12:54:03 INFO   input 2020 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2020.csv
+12:54:03 INFO   input 2020 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2020_BUI.tif
+12:54:03 INFO   input 2020 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2020.tif
+12:54:03 INFO   input 2020 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+12:54:03 INFO   input 2020 tracts        /projects/jaju1407/data/processed/tract/tracts_2020.gpkg
+12:54:03 INFO   input 2020 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2020.csv
+12:54:03 INFO   AREA TYPE 2020: PLURAL 2010 with the 2010 breaks (no PLURAL grid for 2020)
+12:54:03 INFO   REFERENCE 2020 (strata2): sets ['transfer', 'per_year'], full ['ntlv']
+12:54:03 INFO   input split         configs/conus_split.csv
+12:54:03 INFO   input exclusions    results/hisdac_uncertainty/excluded_counties_t070.csv
+12:54:03 INFO   input county_class  results/validation/conus/missed_cells_1980/county_missed_1980.csv
+12:54:03 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+12:54:03 INFO   LAYER SOURCE 2010: NTLV2 = VIIRS-like NTL Version2 2010 (Chen et al. 2026); NTL = DMSP (Li et al. 2020)
+12:54:03 INFO   LAYER SOURCE 2000: NTLV2 = VIIRS-like NTL Version2 2000 (Chen et al. 2026); NTL = DMSP (Li et al. 2020)
+12:54:03 INFO   LAYER SOURCE 2020: NTLV2 = VIIRS-like NTL Version2 2020 (Chen et al. 2026; = NTLV 2020)
+12:54:03 INFO CHECK OK: strata3 inputs for [2010, 2000, 2020], candidates {2010: ['pq5', 'ntl', 'ntlv2', 'pq5ntl', 'pq5ntlv2'], 2000: ['ntl', 'ntlv2'], 2020: ['ntlv2']}, reference maps {2010: ['pq5', 'ntl', 'ntlv', 'pq5ntl', 'pq5ntlv'], 2000: ['ntl', 'ntlv'], 2020: ['ntlv']}, breaks from results/validation/conus/strata, block_rows 512
+== done 2026-12-02T12:54:04-07:00

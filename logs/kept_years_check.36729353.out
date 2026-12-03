@@ -1,0 +1,11 @@
+== job 36729353 (kept_years_check) on c3cpu-c13-u5-2 at 2026-12-02T16:48:30-07:00
+== cores=1 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --json logs/conus_strata3_kept.json
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2000_NTL.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTL/2010_NTL.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2000_NTLV.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2010_NTLV.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/NTLV/2020_NTLV.tif
+KEPT YEARS OK: 5 items (years [])
+== done 2026-12-02T16:48:40-07:00

@@ -1,0 +1,52 @@
+== job 36729350 (ntlv_check) on c3cpu-c9-u5-2 at 2026-12-02T16:33:47-07:00
+== cores=2 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_study_area.yaml (name=conus)  cutout: /scratch/alpine/jaju1407/hisdac/cutouts/conus  extra args: --layer NTLV2 --out results/cutout/conus/ntlv2_check.csv
+16:35:15 INFO arg config = configs/conus_study_area.yaml
+16:35:15 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+16:35:15 INFO arg layer = NTLV2
+16:35:15 INFO arg out = results/cutout/conus/ntlv2_check.csv
+16:35:24 INFO layer NTLV2: /projects/jaju1407/data/raw/ntl/viirs_like/v2/{YEAR}/*.tif (by year: -) | years [2000, 2010, 2020] | resampling nearest, float32 | window as lon/lat box (-127.893, 22.871, -65.342, 51.609)
+16:35:38 INFO   2000: /projects/jaju1407/data/raw/ntl/viirs_like/v2/2000/nppviirs_like_V2_2000.tif (10064.9 MB)
+16:35:50 INFO     Atlantic, off New Jersey   ( -72.000, 38.500) sea  -> 0
+16:35:50 INFO     Gulf of Mexico             ( -90.000, 27.000) sea  -> 0
+16:35:50 INFO     Pacific, off N California  (-125.500, 40.500) sea  -> 0
+16:35:50 INFO     Lake Michigan centre       ( -87.000, 43.500) lake -> 0
+16:35:50 INFO     Great Salt Lake            (-112.500, 41.100) lake -> 0
+16:35:50 INFO     Nevada, Great Basin        (-116.600, 39.300) dark -> 0
+16:35:50 INFO     Chicago Loop               ( -87.630, 41.880) city -> 158.844
+16:35:50 INFO     Midtown Manhattan          ( -73.980, 40.750) city -> 134.144
+16:35:50 INFO     Las Vegas Strip            (-115.170, 36.110) city -> 121.352
+16:35:50 INFO     Boston downtown            ( -71.060, 42.360) city -> 115.034
+16:35:50 INFO   2000: EPSG:4326 | cell 0.004492 deg = 16.17 arc-sec | 80149x31392 float32 nodata=None | bounds W -180.000 S -65.000 E 179.995 N 76.000 | covers the window: True
+16:35:50 INFO   2000: window box 89098548 cells: nodata 0 (0.0 %), negative 0, zero 83852948 (94.1 %), lit 5245600 (5.9 %) | min 0 max 209.198 | lit quantiles p50 2.54, p90 16.8, p99 41.7, p99.9 73.7
+16:35:50 INFO   2010: /projects/jaju1407/data/raw/ntl/viirs_like/v2/2010/nppviirs_like_V2_2010.tif (10113.3 MB)
+16:36:14 INFO     Atlantic, off New Jersey   ( -72.000, 38.500) sea  -> 0
+16:36:14 INFO     Gulf of Mexico             ( -90.000, 27.000) sea  -> 0
+16:36:14 INFO     Pacific, off N California  (-125.500, 40.500) sea  -> 0
+16:36:14 INFO     Lake Michigan centre       ( -87.000, 43.500) lake -> 0
+16:36:14 INFO     Great Salt Lake            (-112.500, 41.100) lake -> 0
+16:36:14 INFO     Nevada, Great Basin        (-116.600, 39.300) dark -> 0
+16:36:14 INFO     Chicago Loop               ( -87.630, 41.880) city -> 93.1484
+16:36:14 INFO     Midtown Manhattan          ( -73.980, 40.750) city -> 104.891
+16:36:14 INFO     Las Vegas Strip            (-115.170, 36.110) city -> 161.149
+16:36:14 INFO     Boston downtown            ( -71.060, 42.360) city -> 88.4458
+16:36:14 INFO   2010: EPSG:4326 | cell 0.004492 deg = 16.17 arc-sec | 80150x31392 float32 nodata=-3.4028234663852886e+38 | bounds W -180.000 S -65.000 E 180.000 N 76.000 | covers the window: True
+16:36:14 INFO   2010: window box 89098548 cells: nodata 0 (0.0 %), negative 0, zero 81393085 (91.4 %), lit 7705463 (8.6 %) | min 0 max 235.671 | lit quantiles p50 0.923, p90 11.7, p99 35.2, p99.9 63.8
+16:36:16 INFO   2020: /projects/jaju1407/data/raw/ntl/viirs_like/v2/2020/nppviirs_like_V2_2020.tif (10113.3 MB)
+16:36:36 INFO     Atlantic, off New Jersey   ( -72.000, 38.500) sea  -> 0
+16:36:36 INFO     Gulf of Mexico             ( -90.000, 27.000) sea  -> 0
+16:36:36 INFO     Pacific, off N California  (-125.500, 40.500) sea  -> 0
+16:36:36 INFO     Lake Michigan centre       ( -87.000, 43.500) lake -> 0
+16:36:36 INFO     Great Salt Lake            (-112.500, 41.100) lake -> 0
+16:36:36 INFO     Nevada, Great Basin        (-116.600, 39.300) dark -> 0
+16:36:36 INFO     Chicago Loop               ( -87.630, 41.880) city -> 193.54
+16:36:36 INFO     Midtown Manhattan          ( -73.980, 40.750) city -> 129.39
+16:36:36 INFO     Las Vegas Strip            (-115.170, 36.110) city -> 391.61
+16:36:36 INFO     Boston downtown            ( -71.060, 42.360) city -> 162.06
+16:36:36 INFO   2020: EPSG:4326 | cell 0.004492 deg = 16.17 arc-sec | 80149x31392 float32 nodata=-3.4028234663852886e+38 | bounds W -180.000 S -65.000 E 179.995 N 76.000 | covers the window: True
+16:36:36 INFO   2020: window box 89098548 cells: nodata 0 (0.0 %), negative 0, zero 84149538 (94.4 %), lit 4949010 (5.6 %) | min 0 max 391.61 | lit quantiles p50 2.3, p90 19.6, p99 63.6, p99.9 123
+16:36:36 INFO wrote results/cutout/conus/ntlv2_check.csv
+16:36:36 INFO DONE
+== done 2026-12-02T16:36:37-07:00

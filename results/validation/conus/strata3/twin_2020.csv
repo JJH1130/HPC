@@ -1,0 +1,9 @@
+year,item,version,of,equal,note
+2020,model file sha256,63195d286ca6ec41e274a7af7b14beff778cdd140620f4019536baf963828efe,3edcb2d3b7dd04353b969d7068288b02cc4ae4d4087b8f20046a6391fa3113b6,False,(differs at least by the stored feature names / version)
+2020,features,"['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv2']","['bui', 'bldg_size', 'mu_ratio', 'dist_built', 'res_share', 'rent_share', 'elev', 'slope', 'nby', 'ntlv2']",True,
+2020,fitted model,RandomForestRegressor,RandomForestRegressor,True,"every fitted attribute equal (28 attributes, the trees field by field)"
+2020,best_params.json,"{'max_depth': None, 'max_features': 0.75, 'min_samples_leaf': 1, 'n_estimators': 696}","{'max_depth': None, 'max_features': 0.75, 'min_samples_leaf': 1, 'n_estimators': 696}",True,
+2020,test_predictions.csv,621,621,True,
+2020,oof_predictions.csv,2485,2485,True,
+2020,pop_2020.tif,ecfa3dfa4c6751f8b7e2bf7edea16b5b6deb095c349e75724beaa4fb9d08a981,ecfa3dfa4c6751f8b7e2bf7edea16b5b6deb095c349e75724beaa4fb9d08a981,True,0 cells differ
+2020,verdict,Dasy_CONUS_RF_v3_all_nby_ntlv2,Dasy_CONUS_RF_v3_all_nby_ntlv,True,"SAME MODEL Y2020: fitted model (apart from the feature name), parameters, test / out-of-fold predictions and the population map equal: training is deterministic (same seed, same data)"

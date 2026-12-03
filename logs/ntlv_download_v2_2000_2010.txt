@@ -1,0 +1,21 @@
+== 2026-12-02T12:46:20-07:00 host login-ci3 | VIIRS-like NTL Version2, years 2000 2010 -> /projects/jaju1407/data/raw/ntl/viirs_like/v2
+== Dataverse API reached: dataset version 11 0 | license CC0 1.0
+== 2000_Version2.zip: downloading file id 13295261
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+ 24 85.2M   24 20.4M    0     0  16.1M      0  0:00:05  0:00:01  0:00:04 16.1M 82 85.2M   82 70.0M    0     0  30.9M      0  0:00:02  0:00:02 --:--:-- 49.6M100 85.2M  100 85.2M    0     0  34.1M      0  0:00:02  0:00:02 --:--:-- 52.8M
+== 2000_Version2.zip: md5 ok (111M)
+== 2000: unpacked:
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2000/nppviirs_like_V2_2000.tif 10064904150 bytes
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2000/nppviirs_like_V2_2000.tif.xml 608 bytes
+== 2010_Version2.zip: downloading file id 13295266
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0  0     0    0     0    0     0      0      0 --:--:-- --:--:-- --:--:--     0
+ 21  149M   21 32.5M    0     0  25.1M      0  0:00:05  0:00:01  0:00:04 25.1M 62  149M   62 93.7M    0     0  41.0M      0  0:00:03  0:00:02  0:00:01 61.7M100  149M  100  149M    0     0  47.9M      0  0:00:03  0:00:03 --:--:-- 63.9M
+== 2010_Version2.zip: md5 ok (197M)
+== 2010: unpacked:
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2010/nppviirs_like_V2_2010.tif.xml 603 bytes
+   /projects/jaju1407/data/raw/ntl/viirs_like/v2/2010/nppviirs_like_V2_2010.tif 10113341314 bytes
+== done 2026-12-02T12:48:10-07:00: next: sbatch --wait sbatch/ntlv_check.sh

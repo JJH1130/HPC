@@ -1,0 +1,6 @@
+{
+  "version": "Dasy_CONUS_RF_v3_all_nby",
+  "n_test_rows": 621,
+  "test_rmse": 0.5214875187571733,
+  "test_r2": 0.9102353587812609
+}

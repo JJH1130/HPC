@@ -1,0 +1,22 @@
+== job 36729355 (strata3) on c3cpu-c9-u5-1 at 2026-12-02T16:52:21-07:00
+== cores=4 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 4  mode twin  args: --step features
+16:52:30 INFO arg mode = twin
+16:52:30 INFO arg config = configs/external_grids.yaml
+16:52:30 INFO arg data_root = None
+16:52:30 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+16:52:30 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+16:52:30 INFO arg census_dir = None
+16:52:30 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+16:52:30 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+16:52:30 INFO arg out_dir = results/validation/conus/strata3
+16:52:30 INFO arg workers = 4
+16:52:30 INFO arg block_rows = None
+16:52:30 INFO arg check = False
+16:52:30 INFO arg step = features
+16:52:32 INFO TWIN Dasy_CONUS_RF_v3_all_nby_ntlv2 Y2020 against Dasy_CONUS_RF_v3_all_nby_ntlv Y2020 (columns renamed {'ntlv': 'ntlv2'})
+16:52:32 INFO   sha256 c4b2abd355900acb51a827d2bc39c4f6092821432ff7ae2194caeaa092591ac7 /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/Y2020/features/county_features.csv
+16:52:32 INFO   sha256 ac8a634d431d237479b49be8d30af9715c32dae7a9751f612537840e6fa0b13e /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv/Y2020/features/county_features.csv
+16:52:32 INFO TWIN FEATURES OK Y2020: 3108 counties x 22 columns equal (exact) after {'ntlv': 'ntlv2'}
+== done 2026-12-02T16:52:32-07:00

@@ -1,0 +1,38 @@
+== job 36729351 (grid_cutout) on c3cpu-a2-u34-1 at 2026-12-02T16:37:11-07:00
+== cores=4 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_study_area.yaml (name=conus)  hisdac: /pl/active/Leyk_Lab/data/HISDAC_US_V2  out: /scratch/alpine/jaju1407/hisdac/cutouts/conus  extra args: --layers NTLV2
+16:37:30 INFO arg config = configs/conus_study_area.yaml
+16:37:30 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+16:37:30 INFO arg census_dir = /projects/jaju1407/data/processed/census_conus
+16:37:30 INFO arg out_root = /scratch/alpine/jaju1407/hisdac/cutouts
+16:37:30 INFO arg years = None
+16:37:30 INFO arg layers = ['NTLV2']
+16:37:30 INFO study area 'conus': states=all | 13 config years 1900-2020 | writing 13 years -> /scratch/alpine/jaju1407/hisdac/cutouts/conus
+16:37:53 INFO layer NTLV2          years 2000-2020        resampling nearest  float32 | files to write: 3
+16:37:53 INFO reference grid: 1900_BUI.tif | 18459x11615 | cell 250.0 | origin (-2356398.7593, 3172999.2873629997) | ESRI:102039
+16:37:53 INFO 0 rasters on the HISDAC grid (window read), 3 to warp onto it
+16:38:05 INFO 1900: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:08 INFO 1910: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:12 INFO 1920: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:19 INFO 1930: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:22 INFO 1940: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:25 INFO 1950: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:28 INFO 1960: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:31 INFO 1970: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:34 INFO 1980: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:36 INFO 1990: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:39 INFO 2000: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:42 INFO 2010: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:45 INFO 2020: 3109 counties, bounds [-2356114.0, 269281.0, 2258244.0, 3172568.0]
+16:38:45 INFO window: full (the whole HISDAC grid of 1900_BUI.tif)
+16:38:45 INFO window: col_off 0 row_off 0 | 18459 x 11615 cells | bounds [-2356399, 269249, 2258351, 3172999] (counties [-2356114, 269281, 2258244, 3172568])
+16:38:45 INFO --layers ['NTLV2']: window matches /scratch/alpine/jaju1407/hisdac/cutouts/conus/window.json; zones, window.json and cutout_qa.csv are kept
+16:38:45 INFO cutting 3 rasters
+16:39:12 INFO   NTLV2 2000         float64, warped (nearest) -> float32 nodata=nan | min 0.0 max 209.1975555419922 | zeros 198452680 | nodata cells 0 | 45.1 MB
+16:39:35 INFO   NTLV2 2010         float64, warped (nearest) -> float32 nodata=-3.4028234663852886e+38 | min 0.0 max 235.6707305908203 | zeros 190966683 | nodata cells 0 | 64.7 MB
+16:39:58 INFO   NTLV2 2020         float64, warped (nearest) -> float32 nodata=-3.4028234663852886e+38 | min 0.0 max 391.6099853515625 | zeros 199097714 | nodata cells 0 | 40.2 MB
+16:39:58 INFO DONE
+5.4G	/scratch/alpine/jaju1407/hisdac/cutouts/conus
+== done 2026-12-02T16:39:59-07:00

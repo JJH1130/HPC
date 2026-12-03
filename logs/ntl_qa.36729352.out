@@ -1,0 +1,117 @@
+== job 36729352 (ntl_qa) on c3cpu-a2-u32-3 at 2026-12-02T16:45:15-07:00
+== cores=8 gpus=none restart=0
+== git 1bf4b0f
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== config: configs/conus_study_area.yaml (name=conus)  cutout: /scratch/alpine/jaju1407/hisdac/cutouts/conus  extra args: --layer NTLV2 --pair NTLV NTLV2 --pair-equal-years 2020 --pair-out results/validation/conus/strata3/ntlv_v1_v2.csv
+16:45:42 INFO arg config = configs/conus_study_area.yaml
+16:45:42 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+16:45:42 INFO arg layer = ['NTLV2']
+16:45:42 INFO arg lon = -71.06
+16:45:42 INFO arg lat = 42.36
+16:45:42 INFO arg box_km = 20.0
+16:45:42 INFO arg bright = 60
+16:45:42 INFO arg bright_pct = 99.0
+16:45:42 INFO arg edge_km = 5.0
+16:45:42 INFO arg glow_dn = 30
+16:45:42 INFO arg glow_rad = 10.0
+16:45:42 INFO arg top = 15
+16:45:42 INFO arg pair = ['NTLV', 'NTLV2']
+16:45:42 INFO arg pair_equal_years = [2020]
+16:45:42 INFO arg pair_out = results/validation/conus/strata3/ntlv_v1_v2.csv
+16:45:42 INFO pair ['NTLV', 'NTLV2']: years [2000, 2010, 2020], identical required in [2020]
+16:45:42 INFO cutout /scratch/alpine/jaju1407/hisdac/cutouts/conus | layers {'NTLV2': [2000, 2010, 2020]} | box 20 km around (-71.06, 42.36) | DN layers ['NTL']: DN >= 60, others: >= p99 of the lit zone cells
+16:46:09 INFO   NTLV2 2000: 0.0..209.1975555419922 | nodata 0 | zero share 0.926 | box: bright >= 42 (p99 of the lit zone cells; radiance, no DN rule): 1122 of 6400 cells, centroid (-71.0796, 42.3562), shift - km | Spearman ntl~bui 0.412 over 124576956 zone cells
+16:46:09 INFO   NTLV2 2000 edges: outside every zone 1852341 lit / 18884 bright cells | zone cells with nodata 0 | glow (BUI 0, >= 10): edge (<= 5 km) 97044 of 2782557 cells (0.0349), interior 884166 of 121794399 (0.0073) | lit share of BUI 0 cells: edge 0.2047, interior 0.0745 | mean on BUI 0 cells: edge 1.467, interior 0.307 (x 0.136, x 0.065 of the mean on built cells)
+16:46:09 INFO   NTLV2 2000: counties with the most edge glow cells:
+ zone_id  edge_glow_cells  glow_cells  zone_cells  GISJOIN          state                name
+     326             3102        4497       34007 G1200710        Florida          Lee County
+     194             2819        5745      175587 G0600730     California    San Diego County
+    1846             2250        5251       38145 G3601030       New York      Suffolk County
+    2590             2226       16893       73019 G4802010          Texas       Harris County
+     610             2038       12290       19500 G1700970       Illinois         Lake County
+    1279             1876        8281       25606 G2601630       Michigan        Wayne County
+    1752             1649        4390       13022 G3400230     New Jersey    Middlesex County
+     187             1310        6472       33048 G0600590     California       Orange County
+     708             1303        2539       20891 G1800890        Indiana         Lake County
+     319             1293        2965       44318 G1200570        Florida Hillsborough County
+     289             1198        2938       17972 G1000030       Delaware   New Castle County
+    1105             1142        3996       15127 G2200510      Louisiana    Jefferson Parish
+    2292             1097        1608       39195 G4500190 South Carolina   Charleston County
+     158             1089        2053       30863 G0600010     California      Alameda County
+     343             1036        1189       12077 G1201030        Florida     Pinellas County
+16:46:28 INFO   PAIR NTLV/NTLV2 2000: identical False | 124576956 zone cells | Pearson 0.8268, log1p 0.9056, Spearman 0.7533 | totals 6.644e+07 / 8.792e+07 (B / A 1.3232) | lit share 0.0641 / 0.1132, lit in A only 123901, in B only 6240771 | lit share of BUI 0 cells 0.0364 / 0.0770 | BUI 0 / built mean 0.0510 / 0.0651 | max |B - A| 299.6
+16:46:28 INFO   PAIR NTLV/NTLV2 2000 sha256: 02570b3f6d5eb2046f9d0f861a661c5976aa530cc6aaca449753faba7a311163 2000_NTLV.tif | ead42b070f9bc881a1266906600bf4f3b9e55eee3915b7f2d8b023926af6fdf1 2000_NTLV2.tif
+16:46:55 INFO   NTLV2 2010: 0.0..235.6707305908203 | nodata 0 | zero share 0.891 | box: bright >= 35.42 (p99 of the lit zone cells; radiance, no DN rule): 1145 of 6400 cells, centroid (-71.0750, 42.3529), shift 0.523 km | Spearman ntl~bui 0.420 over 124576956 zone cells
+16:46:55 INFO   NTLV2 2010 edges: outside every zone 2491005 lit / 27296 bright cells | zone cells with nodata 0 | glow (BUI 0, >= 10): edge (<= 5 km) 81195 of 2782557 cells (0.0292), interior 739761 of 121794399 (0.0061) | lit share of BUI 0 cells: edge 0.2611, interior 0.1206 | mean on BUI 0 cells: edge 1.221, interior 0.272 (x 0.132, x 0.063 of the mean on built cells)
+16:46:55 INFO   NTLV2 2010: counties with the most edge glow cells:
+ zone_id  edge_glow_cells  glow_cells  zone_cells  GISJOIN          state                name
+     326             4046        6861       34007 G1200710        Florida          Lee County
+     194             1949        4218      175587 G0600730     California    San Diego County
+    2590             1939       14920       73019 G4802010          Texas       Harris County
+     610             1716       10336       19500 G1700970       Illinois         Lake County
+    1279             1600        7030       25606 G2601630       Michigan        Wayne County
+    1846             1516        3905       38145 G3601030       New York      Suffolk County
+    1752             1501        3802       13022 G3400230     New Jersey    Middlesex County
+     319             1409        2936       44318 G1200570        Florida Hillsborough County
+     708             1060        2051       20891 G1800890        Indiana         Lake County
+    1105             1023        4260       15127 G2200510      Louisiana    Jefferson Parish
+     187              993        5453       33048 G0600590     California       Orange County
+     289              933        2218       17972 G1000030       Delaware   New Castle County
+     176              929        5800      169294 G0600370     California  Los Angeles County
+     577              918        8745       39685 G1700310       Illinois         Cook County
+    2292              917        1389       39195 G4500190 South Carolina   Charleston County
+16:47:16 INFO   PAIR NTLV/NTLV2 2010: identical False | 124576956 zone cells | Pearson 0.7938, log1p 0.8952, Spearman 0.6324 | totals 5.168e+07 / 8.291e+07 (B / A 1.6044) | lit share 0.0636 / 0.1681, lit in A only 108348, in B only 13122629 | lit share of BUI 0 cells 0.0337 / 0.1233 | BUI 0 / built mean 0.0549 / 0.0632 | max |B - A| 299.2
+16:47:16 INFO   PAIR NTLV/NTLV2 2010 sha256: c93c2ea67dc7f463ac2941452bab589daa3a911ebc501dfb3a34875c413d9eb1 2010_NTLV.tif | 4e6260ca603fbeeaf007588aee071591b11a6ff6afa18af2a9b35cd69c4a5548 2010_NTLV2.tif
+16:47:43 INFO   NTLV2 2020: 0.0..391.6099853515625 | nodata 0 | zero share 0.929 | box: bright >= 63.99 (p99 of the lit zone cells; radiance, no DN rule): 551 of 6400 cells, centroid (-71.0663, 42.3573), shift 0.872 km | Spearman ntl~bui 0.460 over 124576956 zone cells
+16:47:43 INFO   NTLV2 2020 edges: outside every zone 1287390 lit / 13539 bright cells | zone cells with nodata 0 | glow (BUI 0, >= 10): edge (<= 5 km) 75344 of 2782557 cells (0.0271), interior 757931 of 121794399 (0.0062) | lit share of BUI 0 cells: edge 0.1673, interior 0.0672 | mean on BUI 0 cells: edge 1.497, interior 0.322 (x 0.124, x 0.061 of the mean on built cells)
+16:47:43 INFO   NTLV2 2020: counties with the most edge glow cells:
+ zone_id  edge_glow_cells  glow_cells  zone_cells  GISJOIN          state                name
+     326             3587        6321       34007 G1200710        Florida          Lee County
+    2590             1891       14876       73019 G4802010          Texas       Harris County
+     194             1768        3560      175587 G0600730     California    San Diego County
+    1279             1714        7277       25606 G2601630       Michigan        Wayne County
+     610             1597        6240       19500 G1700970       Illinois         Lake County
+    1752             1281        2970       13022 G3400230     New Jersey    Middlesex County
+    1105             1206        4469       15127 G2200510      Louisiana    Jefferson Parish
+    1846             1139        3168       38145 G3601030       New York      Suffolk County
+     319             1120        2591       44318 G1200570        Florida Hillsborough County
+     708              993        1866       20891 G1800890        Indiana         Lake County
+     289              975        2161       17972 G1000030       Delaware   New Castle County
+    1923              883         952       31678 G3701330 North Carolina       Onslow County
+     577              852        8137       39685 G1700310       Illinois         Cook County
+    1749              842         864        2003 G3400170     New Jersey       Hudson County
+     176              839        5369      169294 G0600370     California  Los Angeles County
+16:48:02 INFO   PAIR NTLV/NTLV2 2020: identical True | 124576956 zone cells | Pearson 1.0000, log1p 1.0000, Spearman 1.0000 | totals 1.03e+08 / 1.03e+08 (B / A 1.0000) | lit share 0.1125 / 0.1125, lit in A only 0, in B only 0 | lit share of BUI 0 cells 0.0691 / 0.0691 | BUI 0 / built mean 0.0608 / 0.0608 | max |B - A| 0
+16:48:02 INFO   PAIR NTLV/NTLV2 2020 sha256: 00e209a19a014ba710d20819d9aea2ac6e13380d0958bceb64a463021fbd4d46 2020_NTLV.tif | 00e209a19a014ba710d20819d9aea2ac6e13380d0958bceb64a463021fbd4d46 2020_NTLV2.tif
+16:48:02 INFO   PAIR MATCH 2020: NTLV2 = NTLV (values and nodata)
+16:48:02 INFO wrote /scratch/alpine/jaju1407/hisdac/cutouts/conus/qa/ntlv2_qa.csv
+16:48:02 INFO wrote /scratch/alpine/jaju1407/hisdac/cutouts/conus/qa/ntlv2_glow_counties.csv
+16:48:02 INFO wrote /scratch/alpine/jaju1407/hisdac/cutouts/conus/qa/ntlv_ntlv2_pair.csv
+16:48:02 INFO wrote results/validation/conus/strata3/ntlv_v1_v2.csv
+16:48:02 INFO pair ['NTLV', 'NTLV2'] side by side:
+                                 0              1               2
+year                          2000           2010            2020
+layer_a                       NTLV           NTLV            NTLV
+layer_b                      NTLV2          NTLV2           NTLV2
+identical                    False          False            True
+zone_cells               124576956      124576956       124576956
+zone_cells_nodata_a              0              0               0
+zone_cells_nodata_b              0              0               0
+pearson                     0.8268         0.7938             1.0
+pearson_log1p               0.9056         0.8952             1.0
+spearman                    0.7533         0.6324             1.0
+total_a              66441433.0604  51680359.4984  102957575.9528
+total_b              87916263.9106  82914792.1754  102957575.9528
+total_b_over_a              1.3232         1.6044             1.0
+lit_share_a                 0.0641         0.0636          0.1125
+lit_share_b                 0.1132         0.1681          0.1125
+lit_only_a                  123901         108348               0
+lit_only_b                 6240771       13122629               0
+max_abs_diff              299.6115       299.1597             0.0
+lit_bui0_share_a            0.0364         0.0337          0.0691
+bui0_to_built_a              0.051         0.0549          0.0608
+lit_bui0_share_b             0.077         0.1233          0.0691
+bui0_to_built_b             0.0651         0.0632          0.0608
+must_be_identical            False          False            True
+16:48:02 INFO DONE
+== done 2026-12-02T16:48:03-07:00
