@@ -1,4 +1,10 @@
-# Where we stopped (2026-12-04)
+# Where we stopped (2026-12-05)
+
+Meeting doc in progress (Claude Doc "Progress since the Nov 25 meeting", sections 1-5 written: unbuilt-cell shares,
+group shares 1980, group shares learned in 2010, strata 2010, strata 2000 / 2020). Next run requested 2026-12-05:
+county type models (`docs/handoff/county_type_request.md`, Stefan point 5 second half). Then report to Stefan.
+
+(2026-12-04)
 
 Strata 3 read 2026-12-04 (`docs/conus_plan.md` "Strata 3: result"): NTLV Version2 for every year; the 2010 set =
 peri-urban built NTL, rural undated NTL, rural no-record NTLV2 (no PLURAL); same gains as Version1. Next: report to
