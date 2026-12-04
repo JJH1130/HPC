@@ -30,6 +30,12 @@ PLURAL at county level only (docs/conus_plan.md "PLURAL at county level only"):
                                      the model file's sha256, the county-feature / breaks hashes and the era's
                                      cv_summary row go to the log and to <version>/<era>/model_from.json.
 
+County type models (`county_type:` block, docs/conus_plan.md "County type models (Stefan point 5, second half)"): the
+county types of the year are recomputed (common.county_type_setup: the source version's county PLURAL and the threshold
+file, = county_type.csv) and, for mode separate, must equal the types and t stored with the era models (else stop); each
+county's cells get the weights of its type's model (mass preservation, water mask, NoData unchanged); mode feature
+gives every cell its county's ctype. A used county without a type must have no unmasked cell (it is skipped), else stop.
+
 Checks (the job fails after writing everything if one fails): |sum pop_cell - pop_c| / pop_c < 1e-6
 for every county-year, no negative or NaN cell values in used counties, and no people on masked cells.
 
@@ -56,9 +62,9 @@ from affine import Affine
 
 import plots
 from models import set_threads
-from common import (NODATA_OUT, add_common_args, built_local_setup, cell_features, check_factors, county_selection,
-                    dist_built, era_of, load_config, log, log_args, nby_age_setup, out_dir, plural_setup, read_zones,
-                    setup_logging, strips, used_mask, water_mask, write_tif)
+from common import (COUNTY_TYPES, NODATA_OUT, add_common_args, built_local_setup, cell_features, check_factors,
+                    county_selection, county_type_setup, dist_built, era_of, load_config, log, log_args, nby_age_setup,
+                    out_dir, plural_setup, read_zones, setup_logging, strips, used_mask, water_mask, write_tif)
 
 MASS_TOL = 1e-6
 MODEL_RTOL = 1e-9  # model_from: TEST predictions of the loaded model = the source version's test_predictions.csv
@@ -188,14 +194,30 @@ def model_check(bundle: dict, mpath: Path, src: Path, cfg: dict, era: str, out_r
     return info
 
 
+def check_county_type(ctype: dict, bundle: dict, cfg: dict, year: int):
+    """mode separate: the types recomputed for prediction must be the ones the type models were trained with."""
+    kt = bundle.get("county_type") or {}
+    if kt.get("t") != ctype["t"]:
+        sys.exit(f"ERROR: {year}: county type threshold {ctype['t']!r} != {kt.get('t')!r} of the era models (rerun train)")
+    tab = ctype["table"]
+    got = dict(zip(tab["GISJOIN"], np.where(tab["ctype"] == 1, COUNTY_TYPES[0], COUNTY_TYPES[1])))
+    want = (kt.get("types") or {}).get(year)
+    if got != want:
+        n = len(set(got.items()) ^ set((want or {}).items()))
+        sys.exit(f"ERROR: {year}: county types differ from those of the era models ({n} differences); rerun train")
+    log.info("  %d: county types = the era models' (%d counties, t = %.6f): each county's cells get its type's model",
+             year, len(got), ctype["t"])
+
+
 def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, measure: int = 0,
-                 src: Path | None = None):
+                 src: Path | None = None, out_root: Path | None = None):
     """Predict + reallocate one year. Pass 1 predicts the weights strip by strip (`block_rows`; one strip = the
     whole window without it) for the cells of used counties only; pass 2 scales them to the county totals.
     src = the era folder of the model and its county features (src_dir; default <out>/<era>).
     measure > 0: stop after that many strips with cells, log the time per cell and the extrapolated total for
     the year, write nothing and return None."""
     src = out / (bundle.get("era") or "") if src is None else src
+    out_root = out.parents[1] if out_root is None else out_root
     zones, table, grid = read_zones(cutout, year)
     used = county_selection(table, zones, bundle["use_status"], year, cfg["unusable"])
     ids = used["zone_id"].to_numpy()
@@ -213,6 +235,15 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
                          cfg.get("block_rows"))
     if nbya:  # the factors of the model's county features, else stop
         check_factors(nbya, src / "features" / "nby_age_factor.csv", year)
+    ctype = None
+    sep = bundle.get("models") is not None
+    if cfg.get("county_type"):
+        ctype = county_type_setup(cfg, out_root, era_of(cfg, year), year, zones, table, used)
+        if sep:
+            check_county_type(ctype, bundle, cfg, year)
+    if sep != ((cfg.get("county_type") or {}).get("mode") == "separate"):
+        sys.exit(f"ERROR: {year}: the era model has {'type models' if sep else 'one model'}, the config's county_type "
+                 f"mode is {(cfg.get('county_type') or {}).get('mode')}")
     if not whole and "dist_built" in bundle["features"]:  # timed on its own (whole-window distance transform)
         t = time.perf_counter()
         full["dist_built"] = dist_built(cutout, year, grid)
@@ -229,9 +260,17 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
             continue
         t1 = time.perf_counter()
         X = cell_features(cutout, year, grid, mask, bundle["features"], None if whole else rws, full, plural, blocal,
-                          nbya)
+                          nbya, ctype)
         t2 = time.perf_counter()
-        y_hat = bundle["model"].predict(X)
+        if sep:  # county type models: each cell by its county's type model (no type: 0, the county is skipped below)
+            tz = ctype["lut"][zones[rws][mask]]
+            y_hat = np.zeros(len(X))
+            for code, tk in ((1, COUNTY_TYPES[0]), (0, COUNTY_TYPES[1])):
+                sel = tz == code
+                if sel.any():
+                    y_hat[sel] = bundle["models"][tk].predict(X[sel])
+        else:
+            y_hat = bundle["model"].predict(X)
         del X
         y_lo, y_hi = min(y_lo, float(y_hat.min())), max(y_hi, float(y_hat.max()))
         w = np.exp(y_hat)
@@ -276,6 +315,11 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
         used, ids = used[~empty], ids[~empty]
     elif empty.any():
         sys.exit(f"ERROR: {year}: counties with no unmasked cell (weights sum to 0):\n{used[empty].to_string()}")
+    if ctype and ctype["missing"]:  # counties without a type must be the skipped ones
+        left = sorted(ctype["missing"] & set(ids.tolist()))
+        if left:
+            sys.exit(f"ERROR: {year}: {len(left)} counties without a county type have unmasked cells (zone ids "
+                     f"{left[:20]})")
     keep = w_sum[z] > 0
     cells = np.zeros(len(w))
     cells[keep] = pop[z[keep]] * w[keep] / w_sum[z[keep]]
@@ -385,7 +429,8 @@ def main(argv=None):
         if not mpath.exists():
             sys.exit(f"ERROR: {mpath} not found (run stage 2, train.py, first)")
         bundle = joblib.load(mpath)
-        set_threads(bundle["model"], args.n_jobs)
+        for m in (bundle["models"].values() if bundle.get("models") is not None else [bundle["model"]]):
+            set_threads(m, args.n_jobs)
         if bundle["features"] != cfg["eras"][era]["features"]:
             sys.exit(f"ERROR: {mpath} was trained on {bundle['features']}, the config says "
                      f"{cfg['eras'][era]['features']}; rerun stages 1-2")
@@ -404,7 +449,7 @@ def main(argv=None):
     parts, bad_cells = [], 0
     for year in years:
         res = predict_year(cutout, year, bundles[era_of(cfg, year)], cfg, out, args.measure,
-                           src_dir(cfg, args.out_root, era_of(cfg, year)))
+                           src_dir(cfg, args.out_root, era_of(cfg, year)), args.out_root)
         if res is None:  # --measure
             continue
         qa, n_bad, (arr, mask, grid) = res

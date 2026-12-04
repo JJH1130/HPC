@@ -1913,6 +1913,32 @@ rule therefore no longer uses PLURAL. 2000 per year: + urban built -> NTL; 2020 
   (2020: NTLV2 everywhere, no DMSP).
 - Final rule for the paper: the Version2 set (one product version for every year).
 
+## County type models (Stefan point 5, second half) (request 2026-12-05, `docs/handoff/county_type_request.md`; runbook section 35)
+
+Background: Stefan 2026-11-25 point 5 ("classify whole counties and model them separately, or partition at fine
+granularity"). The fine partition was the strata runs; this tests the other half: **separate models by county type**
+(user decision 2026-12-05). v5.7 unchanged, nothing earlier overwritten. Expectation stated before the run: low (2010
+TEST tract MdAPE is highest in city counties, 31 %, lowest in rural counties, 18 %); the run tells. One submit (`bash
+sbatch/submit_conus.sh countytype`, `src/validation/county_type.py config|classify|strata`, `county_type:` block of
+`configs/external_grids.yaml`). Code + tests 2026-12-05, not run.
+
+| Topic | Decision |
+|---|---|
+| County PLURAL | Column `plural` of `Dasy_CONUS_RF_v3_all_nby_plc`'s `<era>/features/county_features.csv` (county mean of the bilinear PLURAL grid over the study cells), 1940 / 1980 / 2010 |
+| Threshold (fixed before any model result) | 2010 only: DEGURBA level 1 class of each 2010 county from GHS-POP 2010 + GHS-SMOD 2010 with the `missed_cells.py` rule and cell handling (v5.7's 2010 mask cells, GHS-POP moved with `to_grid` per column tile, SMOD scheme A per 1 km block; >= 50 % of the county's GHS people on urban-centre cells -> city, >= 50 % on rural cells -> rural, else town_suburb; no GHS people -> no_ghs, left out). s = share of city + town_suburb among the used counties of v5.7's 2010 era; t = smallest county PLURAL with share(<= t) >= s (numpy inverted_cdf, as `strata.quantile_breaks`). Type `urban` = plural <= t, `rural` otherwise; the same t for 1940 / 1980 / 2010 (2010 GHS classes enter only t). 2 x 2 agreement PLURAL type vs DEGURBA logged and written |
+| Guard | Each type needs >= 300 TRAIN counties (split part train, status in train_status) in every year, else `classify` exits 1 with the counts (tables written, the chain stops); train.py checks the same with the config's `min_train`. No silent fallback |
+| Caveat (logged) | What Siqiao's `index3` is (PLURAL-1 / -2, scaling across years) is unknown; one t across years assumes PLURAL-1 scaled across years |
+| Model-config block | `county_type: {source, column, threshold_file, types_file, mode: separate | feature, min_train}` (`common.check_county_type`; types recomputed from the source's county features and t, must equal `county_type.csv`, else stop). No block = byte for byte as before (tested against 396b482) |
+| `Dasy_CONUS_RF_v3_all_nby_ct` (mode separate) | v5.7's eras 1940 / 1980 / 2010, split, folds, statuses, search space, 60 candidates; two models per year (search + CV inside each type on v5.7's folds, `<era>/model/type_<urban|rural>/` = the usual files). Combined in `<era>/model/`: OOF of both type models = one CV RMSE / R2 per year on the same counties and folds as v5.7 (+ `compare_<v5.7>.json`), TEST predictions by the county's type model, `rf.joblib` with both models + t + the types; predict.py gives each county's cells its type model's weights (mass preservation, water mask, NoData unchanged; the types checked against the stored ones) |
+| `Dasy_CONUS_RF_v3_all_nby_ctf` (mode feature, control) | One model per year = v5.7's features + 0 / 1 feature `ctype` (1 = urban; constant in a county) |
+| Chain | features / train / predict / validate of both (gap counties from v5.6), `compare_models.py --years 1940 1980 2010 --county-types county_type.csv` (v5.7, ct, ctf; county TEST and tract MdAPE by county type: `test_ctype_*`, `tract_ctype_*`) -> `county_type/model_comparison.csv` |
+| Six strata | County type (per county and year) x cell group (built / undated / no_record); v5.7's people per county and stratum kept, inside a stratum cap x score / sum (0 score sum keeps v5.7); counties without a type kept at v5.7. Candidates 1940 / 1980: v57, ct, ctf; 2010: + ntl, ntlv2 (strata3 versions). Selection as strata3 (fixed): single swaps from v57 on TRAIN-county tracts (> 0.1 pp) = `six_single`, then the coordinate search (max 5 passes) = `six_search`; TEST tracts never enter |
+| Report | TEST-county tracts, the parts of `strata3/test_metrics.csv` + `ctype_urban` / `ctype_rural`: v5.7, `full_ct`, `full_ctf` (2010 + `full_ntl`, `full_ntlv2`), `six_single`, `six_search`; 2010 also strata3's nine-strata sets `s3_single` / `s3_search` and its full models `s3_full_*`, recomputed from strata3's maps and = `strata3/test_metrics.csv` (else stop). Checks as strata: v57 everywhere = v5.7 cells and tract file, county sums = census, county x stratum sums = v5.7 |
+| Output | `results/validation/conus/county_type/`: `county_type.csv`, `threshold.csv`, `model_comparison.csv`, `search_path.csv`, `chosen_by_year.csv`, `test_metrics.csv`, `county_type_mdape.png`; the new versions' usual result files (ct: + `type_*/` per era) |
+| Kept files | snapshot (`kept_years_check.py snapshot --files`) of the v5.7 maps 1940 / 1980 / 2010, the plc county features and the strata3 2010 maps before the run, checked before the strata job |
+| Resources | classify 8 cores 1:30; ct / ctf features 40 min, train 2:30, predict 1:30, validate 45 min; strata 12 cores 1:30; estimates |
+| Tests | `tests/test_county_type.py`: threshold / guard by hand, config checks + mutations, default byte for byte (git show 396b482), ct (type rows, combined OOF / CV by hand, cells by the type model, mass), ctf feature, classify on the strata world (GHS / class by hand, strips), six strata end to end (TRAIN-only selection by hand, TEST changes leave the choice, s3 rows checked, a changed strata3 number stops) |
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

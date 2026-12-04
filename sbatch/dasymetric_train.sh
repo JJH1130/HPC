@@ -43,7 +43,18 @@ for ERA in "${ERAS[@]:-}"; do
     M=$OUT_ROOT/$NAME/$VERSION/$ERA/model
     [[ -d $M ]] || continue   # --years: only some eras were trained
     mkdir -p "$RESULTS/$ERA"
-    cp "$M"/*.json "$M"/*.csv "$M"/*.png "$RESULTS/$ERA/"
+    if [[ -d $M/type_urban ]]; then   # county type models (mode separate): combined files (no plots) + one folder per type
+        shopt -s nullglob
+        cp "$M"/*.json "$M"/*.csv "$RESULTS/$ERA/"
+        for T in "$M"/type_*/; do
+            T=$(basename "$T")
+            mkdir -p "$RESULTS/$ERA/$T"
+            cp "$M/$T"/*.json "$M/$T"/*.csv "$M/$T"/*.png "$RESULTS/$ERA/$T/"
+        done
+        shopt -u nullglob
+    else
+        cp "$M"/*.json "$M"/*.csv "$M"/*.png "$RESULTS/$ERA/"
+    fi
 done
 S=$OUT_ROOT/$NAME/$VERSION/cv_summary.csv
 if [[ -f $S ]]; then cp "$S" "$RESULTS/"; fi

@@ -302,6 +302,38 @@ strata3:
     year: 2020
     rename: {ntlv: ntlv2}
 
+# County type models (src/validation/county_type.py; Stefan 2026-11-25 point 5, second half; user decision 2026-12-05,
+# request docs/handoff/county_type_request.md; docs/conus_plan.md "County type models (Stefan point 5, second half)"):
+# county type (fixed before any model result) = county PLURAL (column `column` of `source`'s county features) <= t ->
+# urban, else rural; t from calib_year only: s = share of city + town_suburb among the used counties of v5.7's
+# calib_year era (DEGURBA level 1 from GHS-POP + GHS-SMOD of calib_year, the missed_cells rule and cell handling), t =
+# the inverted-cdf s quantile of the county PLURAL values of those counties; the same t for every year. Guard: >=
+# min_train TRAIN counties per type and year. Two new versions (v5.7's eras + one change, checked by `config`); six
+# strata (county type x cell group) with the strata3 rules (single swaps, then the coordinate search on TRAIN-county
+# tracts, strata.min_gain_pp); everything not listed here = `strata:` / `strata3:` (split, exclusions, county class,
+# tract errors, breaks, mape_min). A score label names one version (strata3's 2010 maps checked).
+county_type:
+  model_config: configs/conus_rf_v3_all_nby.yaml    # v5.7: mask, people per stratum, study area name
+  base: Dasy_CONUS_RF_v3_all_nby
+  base_label: v57
+  source: Dasy_CONUS_RF_v3_all_nby_plc              # county PLURAL = its county feature plural (bilinear grid)
+  column: plural
+  years: [1940, 1980, 2010]
+  calib_year: 2010                                  # the only year whose GHS classes enter (through t only)
+  min_train: 300
+  out_dir: results/validation/conus/county_type
+  new_versions:
+    ct: {config: configs/conus_rf_v3_all_nby_ct.yaml, mode: separate}         # two models per year
+    ctf: {config: configs/conus_rf_v3_all_nby_ctf.yaml, mode: feature, add: [ctype]}   # control: one model + ctype
+  scores:                                           # six-strata candidates per year (v57 always first)
+    1940: {ct: Dasy_CONUS_RF_v3_all_nby_ct, ctf: Dasy_CONUS_RF_v3_all_nby_ctf}
+    1980: {ct: Dasy_CONUS_RF_v3_all_nby_ct, ctf: Dasy_CONUS_RF_v3_all_nby_ctf}
+    2010: {ct: Dasy_CONUS_RF_v3_all_nby_ct, ctf: Dasy_CONUS_RF_v3_all_nby_ctf, ntl: Dasy_CONUS_RF_v3_all_nby_ntl,
+           ntlv2: Dasy_CONUS_RF_v3_all_nby_ntlv2}
+  strata3_scores_year: 2010                         # strata3's nine-strata sets / full models recomputed (s3_* rows)
+  strata3_dir: results/validation/conus/strata3     # its chosen_by_year.csv (sets single / search), test_metrics.csv
+  max_passes: 5
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block

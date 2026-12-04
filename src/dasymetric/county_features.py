@@ -28,6 +28,11 @@ output is the same as before.
 NobuiltYear feature test (docs/conus_plan.md "NobuiltYear feature test"): nby = the cutout layer NOBUILT (HISDAC
 NobuiltYear, records without a built year), nby_age = nby x the county factor f_c(year) (common.nby_age_setup), both
 averaged over the unmasked cells like every other cell feature; the factors go to <era>/features/nby_age_factor.csv.
+
+County type models (docs/conus_plan.md "County type models (Stefan point 5, second half)"): with `county_type:` mode
+feature, ctype = the county's type (1 urban / 0 rural from the source version's county PLURAL and the threshold file,
+common.county_type_setup), the same in every cell, so its county mean is the type; a kept county without a type stops.
+Mode separate adds nothing here (train.py splits the rows by type).
 """
 from __future__ import annotations
 
@@ -38,9 +43,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from common import (CELL_KM, add_common_args, built_local_setup, cell_features, county_selection, era_of,
-                    load_config, log, log_args, nby_age_setup, no_model_from, out_dir, plural_setup, read_layer,
-                    read_zones, setup_logging, strips, used_mask, water_mask, year_filter)
+from common import (CELL_KM, add_common_args, built_local_setup, cell_features, county_selection,
+                    county_type_setup, era_of, load_config, log, log_args, nby_age_setup, no_model_from, out_dir,
+                    plural_setup, read_layer, read_zones, setup_logging, strips, used_mask, water_mask, year_filter)
 
 
 def parse_args(argv=None):
@@ -52,10 +57,11 @@ def parse_args(argv=None):
     return p.parse_args(argv)
 
 
-def year_rows(cutout: Path, year: int, features, cfg: dict):
+def year_rows(cutout: Path, year: int, features, cfg: dict, out_root: Path | None = None):
     """County rows of one year + water-mask QA (None without water_mask) + the table size + the plural breaks row
     (None unless plural is classed) + the nby_age factor table (None without nby_age). The window is read in strips of `block_rows` rows (whole window without it);
-    per-county sums are added up over the strips."""
+    per-county sums are added up over the strips. out_root (feature ctype only): where the county_type source version
+    lives."""
     zones, table, grid = read_zones(cutout, year)
     used = county_selection(table, zones, cfg["use_status"], year, cfg["unusable"])
     ids = used["zone_id"].to_numpy()
@@ -72,13 +78,18 @@ def year_rows(cutout: Path, year: int, features, cfg: dict):
     blocal = built_local_setup(cfg, zones, ids) if "built_local" in features else None
     nbya = nby_age_setup(cutout, year, grid, zones, used, cfg["nby_age"] if "nby_age" in features else None,
                          cfg.get("block_rows"))
+    ctype = None
+    if "ctype" in features:
+        if out_root is None:
+            sys.exit("ERROR: feature ctype needs out_root (the county_type source version)")
+        ctype = county_type_setup(cfg, out_root, era_of(cfg, year), year, zones, table, used)
     parts = strips(zones.shape, cfg.get("block_rows"))
     for k, rws in enumerate(parts):
         mask = used_mask(zones[rws], ids)
         if not mask.any():
             continue
         feats = cell_features(cutout, year, grid, mask, features, None if len(parts) == 1 else rws, full, plural,
-                              blocal, nbya)
+                              blocal, nbya, ctype)
         z = zones[rws][mask]
         keep = np.ones(len(z), bool)
         if cfg.get("water_mask"):
@@ -125,6 +136,13 @@ def year_rows(cutout: Path, year: int, features, cfg: dict):
         nob = n_built[zid] == 0
         log.info("  %d: built-cell means of %s; %d counties without a built cell (value 0, kept): %s", year, bmean,
                  int(nob.sum()), rows.loc[nob, "GISJOIN"].tolist()[:30])
+    if ctype is not None:
+        bad = ~rows["ctype"].isin([0.0, 1.0])
+        if bad.any():
+            sys.exit(f"ERROR: {year}: {int(bad.sum())} kept counties without a county type (no row in the county_type "
+                     f"source): {rows.loc[bad, 'GISJOIN'].tolist()[:20]}")
+        log.info("  %d: ctype county means: urban %d, rural %d counties", year, int((rows["ctype"] == 1).sum()),
+                 int((rows["ctype"] == 0).sum()))
     rows["pop"] = used["pop"].to_numpy()
     if cfg.get("water_mask"):
         rows.insert(rows.columns.get_loc("n_masked") + 1, "area_km2_polygon", used["area_km2"].to_numpy())
@@ -156,7 +174,7 @@ def main(argv=None):
                  e["years"][-1], feats)
         parts, breaks, factors = [], [], []
         for year in e["years"]:
-            rows, qa, n_table, brk, fac = year_rows(cutout, year, feats, cfg)
+            rows, qa, n_table, brk, fac = year_rows(cutout, year, feats, cfg, args.out_root)
             parts.append(rows)
             if brk:
                 breaks.append(brk)

@@ -1,5 +1,11 @@
 # Where we stopped (2026-12-05)
 
+County type models coded 2026-12-05 (not run): `bash sbatch/submit_conus.sh countytype`, runbook section 35,
+`docs/conus_plan.md` "County type models (Stefan point 5, second half)". When the user pushes: read
+`results/validation/conus/county_type/` + the ct / ctf results + logs, record a "County type models: result" section,
+then report to Stefan.
+
+
 Meeting doc in progress (Claude Doc "Progress since the Nov 25 meeting", sections 1-5 written: unbuilt-cell shares,
 group shares 1980, group shares learned in 2010, strata 2010, strata 2000 / 2020). Next run requested 2026-12-05:
 county type models (`docs/handoff/county_type_request.md`, Stefan point 5 second half). Then report to Stefan.

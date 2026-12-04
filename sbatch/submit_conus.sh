@@ -130,6 +130,11 @@
 #                                       # + pq5ntlv2 (2010) features / train / predict / validate -> kept check ->
 #                                       # strata3 job (2010 from scratch, 2000 / 2020 transfer + per year, strata2 rows
 #                                       # reproduced) + compare_models (2000 / 2010 / 2020); one submit
+#   bash sbatch/submit_conus.sh countytype  # County type models (section 35; Stefan point 5, second half): configs +
+#                                       # input check + snapshot of the files read (v5.7 maps, plc county features,
+#                                       # strata3 maps) -> classify (county type, t, guard) -> ct (two models per year)
+#                                       # and ctf (+ ctype) features / train / predict / validate 1940 / 1980 / 2010 ->
+#                                       # kept check -> six-strata job + compare_models (+ county type parts); one submit
 #   bash sbatch/submit_conus.sh missed1980  # 1980 missed cells (after the GHS-BUILT-S download, section 28 block 0):
 #                                       # input check -> one job (GHS-POP / GHS-BUILT on BUI = 0 cells per county and
 #                                       # DEGURBA class, v5.7 / pq5 / v5.4 there, PLURAL capture curves)
@@ -211,10 +216,14 @@
 # down) and + pq5ntlv2 one era; NTLV2 cut of three years 1 h (NTLV 2020 alone: see strata2), ntl_qa one layer + the
 # pair 8 cores 45 min (QA_TIME; ntlv QA took 1.6 min per layer); twin checks 4 cores 30 min; strata3 job = strata2's
 # (job 36706954) with two more score maps per year: 12 cores, 1:30 h (STRATA3_TIME / STRATA3_TASKS; estimates).
+# countytype: classify = one GHS-POP strip pass (8 cores, 1:30 h, CLASSIFY_TIME); ct / ctf = three eras each (features
+# 40 min, train 2:30 (ct: two searches per era on the same rows in all), predict 1:30, validate 45 min, as strata3's
+# ntlv2); six-strata job = strata3's with up to seven score maps in 2010: 12 cores, 1:30 h (COUNTYTYPE_TIME /
+# COUNTYTYPE_TASKS; estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1573,6 +1582,86 @@ elif [[ $mode == strata3 ]]; then
          ${V57}_ntlv2 ${V57}_pq5ntlv2 --years 2000 2010 2020 --rank-features ntl ntlv ntlv2 \
          --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv --out $RV/strata3/model_comparison_ntlv2.csv)
     echo "ntlv_check $jn | cutout NTLV2 $jg | ntl_qa $jq | kept $jk | ntlv2 features $f1 twin $w1 train $t1 predict $p1 twin_models $m1 validate $q1 | pq5ntlv2 features $f2 train $t2 predict $p2 validate $q2 | strata3 $js | compare_models $jc" | tee logs/conus_strata3_jobs.txt
+elif [[ $mode == countytype ]]; then
+    VAL="--name conus --state-prefix= --split configs/conus_split.csv --map-years --gap-share 0.05"
+    V57=Dasy_CONUS_RF_v3_all_nby V56=Dasy_CONUS_RF_v3_u070 PLC=Dasy_CONUS_RF_v3_all_nby_plc
+    D=$HISDAC_SCRATCH/dasymetric/conus
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    RV=results/validation/conus
+    TR=$DATA_ROOT/processed/tract
+    EXT=$DATA_ROOT/raw/external
+    miss=()  # everything is checked before anything is submitted
+    # configs: ct / ctf = v5.7's eras Y1940 / Y1980 / Y2010 + one change (county_type.py config)
+    if ( activate_env hisdac && python -u src/validation/county_type.py config ) > logs/conus_countytype_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_countytype_config.txt
+    else
+        miss+=("config check (logs/conus_countytype_config.txt)")
+        grep -E "CONFIG DIFFERS|ERROR" logs/conus_countytype_config.txt || tail -5 logs/conus_countytype_config.txt
+    fi
+    # files read by this chain that must stay byte for byte (v5.7 maps, plc county features, strata3 2010 maps)
+    KEEP=""
+    for y in 1940 1980 2010; do
+        KEEP="$KEEP $D/$V57/predictions/pop_$y.tif $D/$PLC/Y$y/features/county_features.csv"
+    done
+    for v in pq5 ntl ntlv2 pq5ntl pq5ntlv2; do KEEP="$KEEP $D/${V57}_$v/predictions/pop_2010.tif"; done
+    for f in $KEEP $CUT/window.json $CUT/layers/NOBUILT/NOBUILT.tif $CEN/counties_2010.gpkg \
+             $EXT/ghs_pop/GHS_POP_E2010_GLOBE_R2023A_54009_100_V1_0.tif \
+             $EXT/ghs_smod/GHS_SMOD_E2010_GLOBE_R2023A_54009_1000_V2_0.tif; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in 1940 1980 2010; do
+        for f in $CUT/zones/zones_$y.tif $CUT/zones/zones_$y.csv $CUT/layers/water_frac/${y}_water_frac.tif \
+                 $CUT/layers/PLURAL/${y}_PLURAL.tif $CUT/layers/Land_Use/RO/${y}_RO.tif $D/$V57/Y$y/model/rf.joblib \
+                 $D/$V57/Y$y/model/oof_predictions.csv $D/$V57/Y$y/model/test_predictions.csv \
+                 $D/$V57/Y$y/features/county_features.csv $D/$V56/Y$y/features/county_features.csv \
+                 $TR/tracts_$y.gpkg $RV/$V57/tract_errors_$y.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+        for l in BUI BUPL BUPR BUA; do
+            [[ -f $CUT/layers/$l/${y}_$l.tif ]] || miss+=("$CUT/layers/$l/${y}_$l.tif")
+        done
+    done
+    for f in $RV/strata/breaks.csv $RV/strata3/chosen_by_year.csv $RV/strata3/test_metrics.csv \
+             results/hisdac_uncertainty/excluded_counties_t070.csv configs/conus_split.csv \
+             $RV/missed_cells_1980/county_missed_1980.csv; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for v in ct ctf; do
+        if [[ -e $D/${V57}_$v ]]; then echo "NOTE: $D/${V57}_$v exists already (a rerun overwrites it)"; fi
+    done
+    if [[ -f $RV/county_type/threshold.csv ]]; then echo "NOTE: $RV/county_type/threshold.csv exists (classify writes it again)"; fi
+    # the two jobs' own input lists (classify: GHS 2010 + plc features; strata: the new maps / tables "made by this chain")
+    for m in classify strata; do
+        if bash sbatch/county_type.sh $m --check > logs/conus_countytype_check_$m.txt 2>&1; then
+            grep -E "CHECK OK|NobuiltYear source|made by this chain" logs/conus_countytype_check_$m.txt || true
+        else
+            miss+=("$m inputs (logs/conus_countytype_check_$m.txt)")
+            grep -E "MISSING|ERROR|CONFIG DIFFERS" logs/conus_countytype_check_$m.txt || tail -5 logs/conus_countytype_check_$m.txt
+        fi
+    done
+    echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (configs, GHS-POP / GHS-SMOD 2010, plc county features 1940 / 1980 / 2010, cutout layers, v5.7 eras / maps / tract files, strata3 2010 maps and tables)"
+    if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+    ( activate_env hisdac && python -u src/dasymetric/kept_years_check.py snapshot --json logs/conus_countytype_kept.json \
+        --files $KEEP ) || { echo "ERROR: snapshot failed, nothing submitted"; exit 1; }
+    jt=$(sub "" --ntasks=8 --time=${CLASSIFY_TIME:-01:30:00} sbatch/county_type.sh classify)   # guard: exit 1 stops all
+    Q=""
+    for v in ct ctf; do
+        C=configs/conus_rf_v3_all_nby_$v.yaml
+        f=$(sub "$jt" --ntasks=6 --time=${FEATURES_TIME:-00:40:00} --export=ALL,CONFIG=$C sbatch/dasymetric_features.sh)
+        t=$(sub "$f" --ntasks=16 --time=${TRAIN_TIME:-02:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_train.sh)
+        p=$(sub "$t" --ntasks=32 --time=${PREDICT_TIME:-01:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_predict.sh)
+        q=$(sub "$p" --ntasks=8 --time=${VALIDATE_TIME:-00:45:00} --export=ALL,COVERAGE= sbatch/validate_tract.sh \
+            --version ${V57}_$v --years 1940 1980 2010 $VAL --gap-version $V56)
+        Q="$Q $q"
+        J="${J:-}$v features $f train $t predict $p validate $q | "
+    done
+    Q=${Q# }
+    jk=$(sub "$Q" sbatch/kept_years_check.sh --json logs/conus_countytype_kept.json)
+    js=$(sub "$Q $jk" --ntasks=${COUNTYTYPE_TASKS:-12} --time=${COUNTYTYPE_TIME:-01:30:00} sbatch/county_type.sh strata)
+    jc=$(sub "$Q" --time=${SUMMARY_TIME:-00:20:00} sbatch/compare_models.sh --versions $V57 ${V57}_ct ${V57}_ctf \
+         --years 1940 1980 2010 --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv \
+         --county-types $RV/county_type/county_type.csv --out $RV/county_type/model_comparison.csv)
+    echo "classify $jt | ${J}kept $jk | strata $js | compare_models $jc" | tee logs/conus_countytype_jobs.txt
 elif [[ $mode == uncertainty ]]; then
     CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()

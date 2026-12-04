@@ -2989,6 +2989,89 @@ Good: every job `COMPLETED`; `PAIR NTLV/NTLV2 2000 ...` / `2010` / `2020` lines 
 `ntlv_ntlv2_pair.csv` in `results/cutout/conus/`; `git push` ends with `main -> main`;
 `== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude.
 
+## 35. County type models (Stefan point 5, second half) (2026-12-05)
+
+Request `docs/handoff/county_type_request.md`; design `docs/conus_plan.md` "County type models (Stefan point 5, second
+half)". One submit: config + input checks + a snapshot of the files read, `classify` (county type from county PLURAL,
+threshold from the 2010 DEGURBA county share; guard >= 300 TRAIN counties per type and year, else the chain stops), two
+new versions `Dasy_CONUS_RF_v3_all_nby_ct` (two models per year) and `_ctf` (one model + `ctype`) for 1940 / 1980 /
+2010, the kept-files check, the six-strata job and `compare_models`. v5.7 and earlier results are not changed. No new
+data (GHS-POP 2010 / GHS-SMOD 2010 are on the cluster).
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| pre-check | login node | `county_type.py config` (`CONFIG OK`), files, `county_type.sh classify --check` / `strata --check` (`CHECK OK`), snapshot `logs/conus_countytype_kept.json` | seconds |
+| classify | 8 cores, 1:30 h | DEGURBA 2010 county classes, s, t, types 1940 / 1980 / 2010, guard -> `county_type/county_type.csv`, `threshold.csv` | ~10-20 min |
+| ct, ctf | features 6 / train 16 / predict 32 / validate 8 cores | three eras each (ct: two searches per era) | ~1 h each, in parallel |
+| kept_years_check | 1 core | the v5.7 maps / plc county features / strata3 maps = snapshot: `KEPT YEARS OK` | < 1 min |
+| strata | 12 cores, 1:30 h | six strata 1940 / 1980 / 2010 (+ strata3's 2010 sets checked) | ~15-25 min |
+| compare_models | 1 core, 20 min | v5.7 / ct / ctf + county type parts -> `county_type/model_comparison.csv` | < 1 min |
+
+12 jobs; ~1.5-2 h after the first one starts (estimate). Override: `CLASSIFY_TIME`, `FEATURES_TIME`, `TRAIN_TIME`,
+`PREDICT_TIME`, `VALIDATE_TIME`, `COUNTYTYPE_TIME`, `COUNTYTYPE_TASKS`, `SUMMARY_TIME`.
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+bash sbatch/submit_conus.sh countytype
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, two CHECK OK lines, PRECHECK: 0 missing, SNAPSHOT 11 items, one 'classify N | ct ... | ctf ... | kept N | strata N | compare_models N' line, 12 jobs)"
+```
+
+Good: `CONFIG OK: ['Dasy_CONUS_RF_v3_all_nby_ct', 'Dasy_CONUS_RF_v3_all_nby_ctf'] = v5.7's eras [...] + {...}`, `CHECK
+OK: classify inputs (...)`, `CHECK OK: county type strata inputs for [1940, 1980, 2010], ...` with lines `input <year>
+score ct ... (made by this chain)` (and ctf) and `input county_type ... (made by this chain)`, `PRECHECK: 0 missing of
+the inputs (...)`, `SNAPSHOT 11 items of years [] -> logs/conus_countytype_kept.json`, one line `classify N | ct
+features N train N predict N validate N | ctf features N ... | kept N | strata N | compare_models N` (also in
+`logs/conus_countytype_jobs.txt`), 12 jobs in `squeue`; `== end of block 1`. A `NOTE: ... exists` line is fine. `CONFIG
+DIFFERS` / `MISSING ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_countytype_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%22,State,Elapsed,ReqCPUS
+squeue -u $USER -o "%.10i %.20j %.8T %.30R"
+grep -hE "THRESHOLD|GUARD|TYPES" $(ls -t logs/county_type.*.out 2>/dev/null | tail -1) 2>/dev/null
+echo "== end of block 2 (success = states PENDING / RUNNING / COMPLETED, no FAILED; THRESHOLD and GUARD OK once classify ran)"
+```
+
+Good: `PENDING` (reason `Dependency`) / `RUNNING` / `COMPLETED`; once classify ran `THRESHOLD s = ... -> t = ...`,
+`TYPES 1940 / 1980 / 2010: {...}` and `GUARD OK: every type has >= 300 TRAIN counties ...`; `== end of block 2`.
+`GUARD FAILED: ...` (classify FAILED, the rest `DependencyNeverSatisfied`): a result, not a bug: `scancel` the rest, go
+to block 3 and tell Claude the counts. Another `FAILED` job: `scancel` the pending ones and send the log.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_countytype_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%22,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_countytype_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_countytype_seff.txt
+cat logs/conus_countytype_sacct.txt
+grep -hE "KEPT YEARS" $(ls -t logs/kept_years_check.*.out | head -1)
+grep -hE "CAVEAT|THRESHOLD|TYPES|GUARD|MATCH|SINGLE|SEARCH|TEST MdAPE|DONE|ERROR" $(ls -t logs/county_type.*.out | head -2)
+ls results/validation/conus/county_type/
+git add logs/ results/
+git commit -m "run: county type models (ct / ctf 1940 / 1980 / 2010, six strata) (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = every job COMPLETED, GUARD OK, KEPT YEARS OK, MATCH lines incl. strata3's test_metrics, DONE x 2, 7 files in county_type/, push main -> main)"
+```
+
+Good: every job `COMPLETED`; `GUARD OK`, `KEPT YEARS OK: 11 items`, `MATCH <year>: score v57 everywhere = v5.7 ...` for
+1940 / 1980 / 2010, `MATCH 2010: {...} = strata3's test_metrics.csv`, `SINGLE` / `SEARCH` lines for each year, `DONE`
+(classify and strata); seven files in `results/validation/conus/county_type/` (`county_type.csv`, `threshold.csv`,
+`model_comparison.csv`, `search_path.csv`, `chosen_by_year.csv`, `test_metrics.csv`, `county_type_mdape.png`); `git push`
+ends with `main -> main`; `== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude.
+
 ## If it fails
 
 | Symptom | Fix |

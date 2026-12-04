@@ -37,6 +37,17 @@ only).
 of that table are left out of the search, the refit and the test score in every era (the split table and its folds
 stay as they are; only those rows drop out). predict.py still allocates them (imputation by the model of the other
 counties); excluded_predictions.csv holds the model's prediction for them (+ their split part).
+
+County type models (`county_type:` block, docs/conus_plan.md "County type models (Stefan point 5, second half)"): the
+type of each row's county (common.county_types: urban / rural from the source version's county PLURAL and the
+threshold file) must give at least min_train TRAIN counties per type, else stop with the counts. mode feature: one model
+as always (the feature ctype). mode separate: one model per type, each searched, refit and scored exactly as one era
+model on its type's rows (v5.7's folds filtered to them), written to <era>/model/type_<urban|rural>/ (the usual files);
+<era>/model/ then holds the combined files: <model>.joblib (both models + the types), folds.csv, oof_predictions.csv /
+test_predictions.csv (each row predicted by its type's model, + ctype), metrics.json (CV RMSE / R2 per fold and pooled
+from the combined out-of-fold predictions = the same counties and folds as one model), best_params.json (per type),
+compare_<version>.json on the combined rows; the cv_summary.csv row is the combined one (+ per type counts and CV).
+Without the block nothing changes (the same files byte for byte).
 """
 from __future__ import annotations
 
@@ -56,8 +67,8 @@ from sklearn.model_selection import GroupKFold, RandomizedSearchCV, cross_val_pr
 
 import plots
 from models import MODELS, parse_space, plain
-from common import (add_common_args, era_groups, load_config, log, log_args, no_model_from, out_dir, setup_logging,
-                    year_filter)
+from common import (COUNTY_TYPES, add_common_args, county_types, era_groups, load_config, log, log_args,
+                    no_model_from, out_dir, setup_logging, year_filter)
 
 SPLIT_PARTS = {"train", "test"}
 
@@ -346,6 +357,40 @@ def train_era(cfg: dict, era: str, args, all_folds, split=None, ex_set=None) -> 
         df = df[part == "train"].reset_index(drop=True)
         log.info("%ssplit: %d train rows (%d counties), %d test rows (%d counties)", tag, len(df),
                  df["GISJOIN"].nunique(), len(test), test["GISJOIN"].nunique())
+    ct = cfg.get("county_type")
+    if ct:
+        tmap = type_map(cfg, args.out_root, era, ct, df, test, excluded, tag)
+        if ct["mode"] == "separate":
+            return train_separate(cfg, era, args, all_folds, split, df, test, excluded, out, tag, feats, tmap)
+    return fit_rows(cfg, era, args, all_folds, split, df, test, excluded, out / "model", tag, feats)[0]
+
+
+def type_map(cfg: dict, out_root: Path, era: str, ct: dict, df: pd.DataFrame, test, excluded, tag: str) -> dict:
+    """(GISJOIN, year) -> urban / rural for every training / test / excluded row of the era; every row needs a type and
+    each type at least min_train TRAIN counties, else stop with the counts."""
+    t = pd.concat([county_types(cfg, out_root, era, int(y)) for y in cfg["eras"][era]["years"]], ignore_index=True)
+    tmap = {(g, int(y)): COUNTY_TYPES[0] if c == 1 else COUNTY_TYPES[1]
+            for g, y, c in zip(t["GISJOIN"], t["year"], t["ctype"])}
+    frames = [d for d in (df, test, excluded) if d is not None]
+    miss = [(g, int(y)) for d in frames for g, y in zip(d["GISJOIN"], d["year"]) if (g, int(y)) not in tmap]
+    if miss:
+        sys.exit(f"ERROR: {tag}{len(miss)} rows without a county type: {miss[:20]}")
+    n = {k: int(df[[tmap[(g, int(y))] == k for g, y in zip(df["GISJOIN"], df["year"])]]["GISJOIN"].nunique())
+         for k in COUNTY_TYPES}
+    log.info("%scounty type (t = %.6f): TRAIN counties %s | test rows %s", tag, float(t["t"].iloc[0]), n,
+             {k: sum(tmap[(g, int(y))] == k for g, y in zip(test["GISJOIN"], test["year"])) for k in COUNTY_TYPES}
+             if test is not None else "-")
+    low = {k: v for k, v in n.items() if v < ct["min_train"]}
+    if low:
+        sys.exit(f"ERROR: {tag}county types with fewer than {ct['min_train']} TRAIN counties: {low} (all: {n}); no "
+                 "silent fallback")
+    return tmap
+
+
+def fit_rows(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame, test, excluded, mdir: Path, tag: str,
+             feats: list):
+    """Search, refit, scores and the files of one model on the rows of df (+ its test / excluded rows) -> mdir.
+    Returns (cv_summary row, {model, oof, test_pred, ex_pred, metrics, n_iter, folds})."""
     X, y, groups = df[feats], df["y"], df["GISJOIN"]
     log.info("%straining rows: %d county-years | %d counties (groups) | %d years %d-%d | features %s", tag,
              len(df), groups.nunique(), df["year"].nunique(), df["year"].min(), df["year"].max(), feats)
@@ -361,7 +406,6 @@ def train_era(cfg: dict, era: str, args, all_folds, split=None, ex_set=None) -> 
     space_cfg = space
     space, n_cand = parse_space(space_cfg)
     s = cfg["search"]
-    mdir = out / "model"
     mdir.mkdir(parents=True, exist_ok=True)
     if all_folds is None:
         if groups.nunique() < s["cv_folds"]:
@@ -430,6 +474,7 @@ def train_era(cfg: dict, era: str, args, all_folds, split=None, ex_set=None) -> 
                      metrics["test_rmse"], metrics["test_r2"])
         else:
             log.warning("%sno test rows in this era", tag)
+    ex = None
     if excluded is not None:  # imputation check: the model's prediction for the counties it never saw
         ex = excluded[["GISJOIN", "state", "name", "year", "y"]].copy()
         ex["y_hat"] = model.predict(excluded[feats]) if len(excluded) else []
@@ -501,7 +546,130 @@ def train_era(cfg: dict, era: str, args, all_folds, split=None, ex_set=None) -> 
                     f"{prev['version']}_pooled_rmse": prev["pooled_rmse"],
                     f"{prev['version']}_pooled_r2": prev["pooled_r2"]})
     log.info("wrote %s", mdir)
+    return row, {"model": model, "oof": oof, "test_pred": test_pred, "ex_pred": ex, "metrics": metrics,
+                 "n_iter": n_iter, "folds": folds, "best_params": best_params}
+
+
+def train_separate(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame, test, excluded, out: Path, tag: str,
+                   feats: list, tmap: dict) -> dict:
+    """County type models, mode separate: one fit_rows per type (<era>/model/type_<type>/), then the combined files in
+    <era>/model/ (module docstring)."""
+    t_start = time.perf_counter()
+    ct = cfg["county_type"]
+    mdir = out / "model"
+    mdir.mkdir(parents=True, exist_ok=True)
+
+    def of(d, k):
+        if d is None:
+            return None
+        m = np.array([tmap[(g, int(y))] == k for g, y in zip(d["GISJOIN"], d["year"])], bool)
+        return d[m].reset_index(drop=True)
+
+    res, rows = {}, {}
+    for k in COUNTY_TYPES:
+        log.info("%s===== county type %s =====", tag, k)
+        rows[k], res[k] = fit_rows(cfg, era, args, all_folds, split, of(df, k), of(test, k), of(excluded, k),
+                                   mdir / f"type_{k}", f"{tag}{k}: ", feats)
+    key = ["GISJOIN", "year"]
+    order = df[key].reset_index(drop=True)
+
+    def combined(name):
+        parts = [res[k][name].assign(ctype=k) for k in COUNTY_TYPES if res[k][name] is not None]
+        return pd.concat(parts, ignore_index=True) if parts else None
+
+    folds = pd.concat([res[k]["folds"] for k in COUNTY_TYPES]).sort_values(["fold", "GISJOIN"]).reset_index(drop=True)
+    folds.to_csv(mdir / "folds.csv", index=False)
+    oof = order.merge(combined("oof"), on=key, how="left", validate="one_to_one")
+    if oof["oof"].isna().any():
+        sys.exit(f"ERROR: {tag}combined out-of-fold predictions miss {int(oof['oof'].isna().sum())} rows")
+    oof = oof[["GISJOIN", "year", "y", "fold", "oof", "ctype"]]
+    fm = fold_metrics(oof, "oof")
+    s = cfg["search"]
+    prev, prev_oof = compare_previous(cfg, args.out_root, all_folds, oof.drop(columns="ctype"), s, args.n_jobs, mdir,
+                                      era)
+    if prev_oof is not None:
+        oof = oof.merge(prev_oof, on=key, how="left")
+    oof.to_csv(mdir / "oof_predictions.csv", index=False)
+    test_pred, prev_test = None, None
+    if test is not None:
+        test_pred = test[["GISJOIN", "state", "name", "year", "y"]].merge(
+            combined("test_pred")[["GISJOIN", "year", "y_hat", "ctype"]], on=key, how="left", validate="one_to_one")
+        if test_pred["y_hat"].isna().any():
+            sys.exit(f"ERROR: {tag}combined test predictions miss {int(test_pred['y_hat'].isna().sum())} rows")
+        test_pred = test_pred[["GISJOIN", "state", "name", "year", "y", "y_hat", "ctype"]]
+    if excluded is not None:
+        ex = excluded[["GISJOIN", "year"]].merge(combined("ex_pred"), on=key, how="left", validate="one_to_one")
+        ex.to_csv(mdir / "excluded_predictions.csv", index=False)
+    m = {k: res[k]["metrics"] for k in COUNTY_TYPES}
+    types = {}  # year -> {GISJOIN: type} of every county with a type (predict.py checks its own against it)
+    for (g, yr), v in tmap.items():
+        types.setdefault(int(yr), {})[g] = v
+    tv_ = float(read_t(cfg))
+    joblib.dump({"model": None, "models": {k: res[k]["model"] for k in COUNTY_TYPES}, "features": feats,
+                 "name": cfg["model"], "version": cfg["version"], "era": era or None,
+                 "years": cfg["eras"][era]["years"], "use_status": cfg["use_status"],
+                 "water_mask": cfg.get("water_mask", False),
+                 "county_type": {"mode": ct["mode"], "source": ct["source"], "column": ct["column"], "t": tv_,
+                                 "types": types}},
+                mdir / f"{cfg['model']}.joblib")
+    best = {k: res[k]["best_params"] for k in COUNTY_TYPES}
+    (mdir / "best_params.json").write_text(json.dumps(best, indent=2))
+    metrics = {
+        "model": cfg["model"], "version": cfg["version"], "era": era or None, "features": feats,
+        "county_type": {"mode": ct["mode"], "source": ct["source"], "column": ct["column"], "t": tv_,
+                        "min_train": ct["min_train"]},
+        "n_rows": len(df), "n_counties": int(df["GISJOIN"].nunique()), "n_years": int(df["year"].nunique()),
+        "cv": f"combined out-of-fold predictions of the {len(COUNTY_TYPES)} type models ({m[COUNTY_TYPES[0]]['cv']})",
+        "scoring": s["scoring"], "n_candidates": res[COUNTY_TYPES[0]]["n_iter"], "best_params": best,
+        "cv_rmse_mean": fm["cv_rmse_mean"], "cv_rmse_sd": fm["cv_rmse_sd"], "cv_rmse_folds": fm["cv_rmse_folds"],
+        "cv_r2_mean": fm["cv_r2_mean"], "cv_r2_sd": fm["cv_r2_sd"], "cv_r2_folds": fm["cv_r2_folds"],
+        "oof_pooled_rmse": fm["pooled_rmse"], "oof_pooled_r2": fm["pooled_r2"],
+        "y_sd": float(df["y"].std(ddof=0)), "target": m[COUNTY_TYPES[0]]["target"],
+        "types": {k: {f: m[k].get(f) for f in ("n_rows", "n_counties", "best_params", "cv_rmse_mean", "cv_r2_mean",
+                                                 "oof_pooled_rmse", "oof_pooled_r2", "n_test_rows", "test_rmse",
+                                                 "test_r2", "train_seconds")} for k in COUNTY_TYPES},
+    }
+    if test_pred is not None and len(test_pred):
+        metrics.update({"n_test_rows": len(test_pred), "n_test_counties": int(test_pred["GISJOIN"].nunique()),
+                        "test_rmse": float(root_mean_squared_error(test_pred["y"], test_pred["y_hat"])),
+                        "test_r2": float(r2_score(test_pred["y"], test_pred["y_hat"]))})
+        prev_test = compare_test(cfg, args.out_root, era, test_pred, mdir)
+        test_pred.to_csv(mdir / "test_predictions.csv", index=False)
+    metrics["train_seconds"] = round(time.perf_counter() - t_start, 1)
+    (mdir / "metrics.json").write_text(json.dumps(metrics, indent=2))
+    log.info("%scounty type models combined (%d rows, folds of %s): CV RMSE %.4f +/- %.4f | CV R2 %.3f | pooled RMSE "
+             "%.4f R2 %.3f%s | per type CV RMSE %s", tag, len(oof), mdir / "folds.csv", fm["cv_rmse_mean"],
+             fm["cv_rmse_sd"], fm["cv_r2_mean"], fm["pooled_rmse"], fm["pooled_r2"],
+             f" | TEST RMSE {metrics['test_rmse']:.4f} R2 {metrics['test_r2']:.3f}" if "test_rmse" in metrics else "",
+             {k: round(m[k]["cv_rmse_mean"], 4) for k in COUNTY_TYPES})
+    row = {"era": era or None, "years": f"{int(df['year'].min())}-{int(df['year'].max())}", "n_rows": len(df),
+           "n_counties": int(df["GISJOIN"].nunique()), "n_folds": len(fm["cv_rmse_folds"]), "features": " ".join(feats),
+           "cv_rmse": metrics["cv_rmse_mean"], "cv_r2": metrics["cv_r2_mean"], "pooled_rmse": fm["pooled_rmse"],
+           "pooled_r2": fm["pooled_r2"], "model": cfg["model"], "n_candidates": metrics["n_candidates"],
+           "best_params": json.dumps(best), "train_seconds": metrics["train_seconds"]}
+    if "test_rmse" in metrics:
+        row.update({"n_test_rows": metrics["n_test_rows"], "test_rmse": metrics["test_rmse"],
+                    "test_r2": metrics["test_r2"]})
+    if prev_test:
+        row.update({f"{prev_test['version']}_test_rmse": prev_test["test_rmse"],
+                    f"{prev_test['version']}_test_r2": prev_test["test_r2"]})
+    for k in COUNTY_TYPES:
+        row.update({f"n_counties_{k}": m[k]["n_counties"], f"cv_rmse_{k}": m[k]["cv_rmse_mean"],
+                    f"cv_r2_{k}": m[k]["cv_r2_mean"]})
+    if prev:
+        log.info("%sCV %s vs %s (same folds and rows): RMSE %.4f vs %.4f | R2 %.3f vs %.3f | pooled RMSE %.4f vs "
+                 "%.4f", tag, cfg["version"], prev["version"], metrics["cv_rmse_mean"], prev["cv_rmse_mean"],
+                 metrics["cv_r2_mean"], prev["cv_r2_mean"], fm["pooled_rmse"], prev["pooled_rmse"])
+        row.update({f"{prev['version']}_cv_rmse": prev["cv_rmse_mean"], f"{prev['version']}_cv_r2": prev["cv_r2_mean"],
+                    f"{prev['version']}_pooled_rmse": prev["pooled_rmse"],
+                    f"{prev['version']}_pooled_r2": prev["pooled_r2"]})
+    log.info("wrote %s", mdir)
     return row
+
+
+def read_t(cfg: dict) -> float:
+    from common import read_threshold
+    return read_threshold(cfg["county_type"]["threshold_file"])
 
 
 def main(argv=None):

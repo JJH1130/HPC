@@ -51,7 +51,16 @@ DERIVED_FEATURES = {"bldg_size", "mu_ratio", "age", "dist_built", "year", "res_s
                     "elev", "slope",  # v4: elev, slope from the static DEM layer (docs/dasymetric_v4.md)
                     "plural",  # PLURAL grid test (docs/conus_plan.md "PLURAL grid test"): see plural_spec()
                     "built_local",  # built-cell aggregation test: see built_local_setup()
-                    "nby", "nby_age"}  # NobuiltYear feature test: see nby_age_setup()
+                    "nby", "nby_age",  # NobuiltYear feature test: see nby_age_setup()
+                    "ctype"}  # county type models (control): 1 = urban county, 0 = rural; see county_type_setup()
+# County type models (docs/conus_plan.md "County type models (Stefan point 5, second half)"): the `county_type:` block
+# {source, column, threshold_file, types_file, mode, min_train}. A county of an era's year is urban when its `column`
+# value in <source>/<era>/features/county_features.csv (PLURAL: the county mean, 0 urban ... 1 remote) is <= t (the
+# row section threshold / name t of threshold_file, src/validation/county_type.py classify), else rural; the types must
+# equal those of types_file (county_type.csv). mode separate = one model per type (train.py; predict.py gives each
+# county's cells its type's model), mode feature = one model with the 0 / 1 feature ctype.
+COUNTY_TYPE_MODES = ("separate", "feature")
+COUNTY_TYPES = ("urban", "rural")   # code 1 / 0 (ctype); -1 = no source row
 # NobuiltYear feature test (docs/conus_plan.md "NobuiltYear feature test"): cutout layer NOBUILT = HISDAC
 # FBUY/NobuiltYear.tif (static, ~2016: records without a built year per cell), layers/NOBUILT/NOBUILT.tif.
 NOBUILT_LAYER = "NOBUILT"
@@ -134,6 +143,7 @@ def load_config(path: Path) -> dict:
     cfg["plural"] = check_plural(cfg.get("plural"), "plural" in used, path)
     cfg["aggregation"], cfg["built_local"] = check_aggregation(cfg.get("aggregation"), used, path)
     cfg["nby_age"] = check_nby_age(cfg.get("nby_age"), "nby_age" in used, path)
+    cfg["county_type"] = check_county_type(cfg.get("county_type"), cfg["eras"], path)
     mf = cfg.get("model_from")  # predict.py only: the models / county features of another version (no training)
     if mf is not None and (not isinstance(mf, str) or not mf or mf == cfg["version"]):
         sys.exit(f"ERROR: {path}: model_from must be another version's name, got {mf!r}")
@@ -160,6 +170,100 @@ def check_nby_age(spec, used: bool, path: Path):
     if ref is None:
         sys.exit(f"ERROR: {path}: feature nby_age needs `nby_age: {{bupr_ref: <county_record_uncertainty.csv>}}`")
     return {"bupr_ref": ref}
+
+
+def check_county_type(spec, eras: dict, path: Path):
+    """The `county_type:` block (county type models): {source: <version>, column, threshold_file, types_file, mode:
+    separate | feature, min_train: k}. None without the block (every version before). mode feature needs the feature
+    ctype in every era, mode separate none; ctype needs the block."""
+    with_ct = [n for n, e in eras.items() if "ctype" in e["features"]]
+    if spec is None:
+        if with_ct:
+            sys.exit(f"ERROR: {path}: feature ctype needs a `county_type:` block (mode feature)")
+        return None
+    need = ("source", "column", "threshold_file", "types_file", "mode", "min_train")
+    if not isinstance(spec, dict) or any(k not in spec for k in need) or set(spec) - set(need):
+        sys.exit(f"ERROR: {path}: county_type needs exactly the keys {need}, got {spec!r}")
+    if spec["mode"] not in COUNTY_TYPE_MODES:
+        sys.exit(f"ERROR: {path}: county_type.mode must be one of {COUNTY_TYPE_MODES}, got {spec['mode']!r}")
+    if not isinstance(spec["min_train"], int) or spec["min_train"] < 1:
+        sys.exit(f"ERROR: {path}: county_type.min_train must be an integer >= 1, got {spec['min_train']!r}")
+    if spec["mode"] == "feature" and len(with_ct) != len(eras):
+        sys.exit(f"ERROR: {path}: county_type mode feature needs the feature ctype in every era (missing in "
+                 f"{sorted(set(eras) - set(with_ct))})")
+    if spec["mode"] == "separate" and with_ct:
+        sys.exit(f"ERROR: {path}: county_type mode separate takes no feature ctype (eras {with_ct})")
+    return {**spec, "threshold_file": resolve_repo_path(spec["threshold_file"], path),
+            "types_file": resolve_repo_path(spec["types_file"], path)}
+
+
+def read_threshold(path: Path) -> float:
+    """t of a county type threshold.csv (the row section threshold, name t; exact float)."""
+    if not Path(path).exists():
+        sys.exit(f"ERROR: county_type threshold file {path} not found (src/validation/county_type.py classify writes it)")
+    t = pd.read_csv(path, float_precision="round_trip")
+    r = t[(t["section"] == "threshold") & (t["name"] == "t")]
+    if len(r) != 1 or not np.isfinite(float(r["value"].iloc[0])):
+        sys.exit(f"ERROR: {path}: needs one finite row section threshold / name t")
+    return float(r["value"].iloc[0])
+
+
+def county_types(cfg: dict, out_root: Path, era: str, year: int) -> pd.DataFrame:
+    """GISJOIN, zone_id, year, value, ctype (1 urban / 0 rural) of every county of the source version's era features
+    for `year`, by the threshold of threshold_file; must equal types_file's rows of the year (GISJOIN set and type),
+    else stop."""
+    ct = cfg["county_type"]
+    src = out_root / cfg["name"] / ct["source"] / era / "features" / "county_features.csv"
+    if not src.exists():
+        sys.exit(f"ERROR: county_type source {ct['source']}: {src} not found")
+    cf = pd.read_csv(src, float_precision="round_trip")
+    if not {"year", "zone_id", "GISJOIN", ct["column"]} <= set(cf.columns):
+        sys.exit(f"ERROR: {src}: needs year, zone_id, GISJOIN and {ct['column']} columns")
+    cf = cf[cf["year"] == year]
+    if not len(cf) or cf["GISJOIN"].duplicated().any() or not np.isfinite(cf[ct["column"]].to_numpy(float)).all():
+        sys.exit(f"ERROR: {src}: {len(cf)} rows of {year}, duplicated GISJOINs or non-finite {ct['column']}")
+    t = read_threshold(ct["threshold_file"])
+    out = cf[["GISJOIN", "zone_id", "year"]].copy()
+    out["value"] = cf[ct["column"]].to_numpy(float)
+    out["ctype"] = (out["value"] <= t).astype(np.int64)
+    if not Path(ct["types_file"]).exists():
+        sys.exit(f"ERROR: county_type types file {ct['types_file']} not found (county_type.py classify writes it)")
+    ref = pd.read_csv(ct["types_file"], float_precision="round_trip")
+    ref = ref[ref["year"] == year]
+    got = dict(zip(out["GISJOIN"], np.where(out["ctype"] == 1, "urban", "rural")))
+    want = dict(zip(ref["GISJOIN"], ref["type"]))
+    if got != want:
+        bad = sorted(k for k in set(got) | set(want) if got.get(k) != want.get(k))
+        sys.exit(f"ERROR: {year}: county types from {src} with t = {t!r} differ from {ct['types_file']} for {len(bad)} "
+                 f"counties: {bad[:20]}")
+    n = np.bincount(out["ctype"], minlength=2)
+    log.info("  %d: county type from %s %s <= t = %.6f -> urban %d, rural %d counties (= %s)", year, ct["source"],
+             ct["column"], t, int(n[1]), int(n[0]), Path(ct["types_file"]).name)
+    return out.assign(t=t)
+
+
+def county_type_setup(cfg: dict, out_root: Path, era: str, year: int, zones: np.ndarray, table: pd.DataFrame,
+                      used: pd.DataFrame) -> dict | None:
+    """The county types of one year as a lookup by zone id (None without the county_type block): {t, lut (1 urban,
+    0 rural, -1 no source row), zones, missing (used zone ids without a source row: they must have no unmasked cell),
+    table (county_types)}. zone_id / GISJOIN of the source rows must match the zone table."""
+    if not cfg.get("county_type"):
+        return None
+    ct = county_types(cfg, out_root, era, year)
+    gis = table.set_index("zone_id")["GISJOIN"].reindex(ct["zone_id"]).to_numpy()
+    if (gis != ct["GISJOIN"].to_numpy()).any():
+        sys.exit(f"ERROR: {year}: zone_id / GISJOIN of the county_type source differ from the cutout's zone table")
+    ids = used["zone_id"].to_numpy()
+    extra = sorted(set(ct["zone_id"]) - set(ids))
+    if extra:
+        sys.exit(f"ERROR: {year}: {len(extra)} counties of the county_type source are not used here: {extra[:20]}")
+    lut = np.full(int(max(zones.max(), ids.max(), ct["zone_id"].max())) + 1, -1, np.int64)
+    lut[ct["zone_id"].to_numpy()] = ct["ctype"].to_numpy()
+    missing = ids[lut[ids] < 0]
+    if len(missing):
+        log.info("  %d: %d used counties without a county_type source row (must have no unmasked cell): %s", year,
+                 len(missing), missing[:20].tolist())
+    return {"t": float(ct["t"].iloc[0]), "lut": lut, "zones": zones, "missing": set(missing.tolist()), "table": ct}
 
 
 def check_aggregation(spec, used, path: Path):
@@ -577,13 +681,14 @@ def check_factors(nbya: dict, path: Path, year: int):
 
 def cell_features(cutout: Path, year: int, grid: dict, mask: np.ndarray, names, rows: slice | None = None,
                   full: dict | None = None, plural: dict | None = None, blocal: dict | None = None,
-                  nbya: dict | None = None) -> pd.DataFrame:
+                  nbya: dict | None = None, ctype: dict | None = None) -> pd.DataFrame:
     """Cell features (docs/dasymetric_v1.md, v2) for the masked cells, columns in `names` order. With `rows`,
     only that strip of the window is read (mask has the strip's shape). dist_built needs the whole window: it is
     computed once and kept in `full` (one dict per year, shared by its strips). elev / slope are read per strip
     (slope with one halo row each side, `terrain`). plural = the year's plural_setup() (needed for feature plural);
     blocal = built_local_setup() (needed for feature built_local); nbya = nby_age_setup() (needed for feature nby_age;
-    nby is the NOBUILT layer as it is)."""
+    nby is the NOBUILT layer as it is); ctype = county_type_setup() (needed for feature ctype: the county's type, 1 urban /
+    0 rural, -1 for a county without a source row)."""
     cache = {}
     full = {} if full is None else full
 
@@ -641,6 +746,10 @@ def cell_features(cutout: Path, year: int, grid: dict, mask: np.ndarray, names, 
             if nbya is None:
                 sys.exit("ERROR: feature nby_age without nby_age_setup() (the config's nby_age: block)")
             out[f] = layer(NOBUILT_LAYER, None) * nbya["f"][sub(nbya["zones"])]
+        elif f == "ctype":  # county type models (control): the cell's county type, the same for every cell
+            if ctype is None:
+                sys.exit("ERROR: feature ctype without county_type_setup() (the config's county_type: block)")
+            out[f] = ctype["lut"][sub(ctype["zones"])].astype("float64")
         elif f == "year":
             out[f] = np.full(int(mask.sum()), float(year))
     return pd.DataFrame(out, columns=list(names))

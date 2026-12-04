@@ -240,7 +240,13 @@ decides the next; nothing beyond step 2 is planned in detail.
    kept, cells ordered inside by another model (pq5; 2010 also v5.7 + NTL / NTLV (+ PLURAL), four new versions), the
    score per stratum chosen on TRAIN-county tracts (> 0.1 pp), reported on TEST-county tracts. Code + tests
    2026-11-26 (`src/validation/strata.py`, runbook section 32, `docs/conus_plan.md` "Strata (PLURAL area type x cell
-   group)"); not run.
+   group)"); not run. Second half (county classes modelled separately; user decision 2026-12-05,
+   `docs/handoff/county_type_request.md`): county type urban / rural from the county PLURAL (threshold = the 2010
+   DEGURBA city + town / suburb county share), two models per year (`_ct`) vs one model + a type feature (`_ctf`), six
+   strata (county type x cell group) chosen on TRAIN tracts. Code + tests 2026-12-05, not run (`docs/conus_plan.md`
+   "County type models (Stefan point 5, second half)", runbook section 35, `bash sbatch/submit_conus.sh countytype`).
+   Open: what PLURAL `index3` is (PLURAL-1 / -2, scaled across years) - ask Siqiao; one threshold for every year
+   assumes PLURAL-1 scaled across years.
 
 Keep in mind (Stefan, same meeting):
 - *Road density* would likely help; no usable variable yet. Stefan's group has historical road data: CHRONEX-US (Uhl,

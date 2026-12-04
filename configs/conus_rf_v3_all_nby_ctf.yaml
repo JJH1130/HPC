@@ -1,0 +1,72 @@
+# Dasy_CONUS_RF_v3_all_nby_ctf (county type control; docs/conus_plan.md "County type models (Stefan point 5, second
+# half)"): v5.7 + one 0 / 1 feature ctype (1 = urban county: the type of Dasy_CONUS_RF_v3_all_nby_ct, the same in
+# every cell of a county), one model per year as v5.7. Checked by src/validation/county_type.py config.
+# Years 1940 / 1980 / 2010; compare_with v5.7.
+# Output: $HISDAC_SCRATCH/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/
+version: Dasy_CONUS_RF_v3_all_nby_ctf
+
+study_area: configs/conus_study_area.yaml
+years: [1940, 1980, 2010]
+
+water_mask: yearly
+compare_with: Dasy_CONUS_RF_v3_all_nby
+
+split: configs/conus_split.csv
+use_status: [ok, filled_nhgis, filled_nhgis_alloc]
+train_status: [ok, filled_nhgis]
+unusable: skip
+block_rows: 512
+
+county_type:   # src/dasymetric/common.check_county_type; threshold / types from src/validation/county_type.py classify
+  source: Dasy_CONUS_RF_v3_all_nby_plc   # its <era>/features/county_features.csv, column plural (county mean of PLURAL)
+  column: plural
+  threshold_file: results/validation/conus/county_type/threshold.csv
+  types_file: results/validation/conus/county_type/county_type.csv
+  mode: feature
+  min_train: 300   # TRAIN counties per type and year, else stop
+
+eras:
+  Y1940:
+    years: [1940]
+    features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ctype]
+  Y1980:
+    years: [1980]
+    features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ctype]
+  Y2010:
+    years: [2010]
+    features: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, ctype]
+
+# elev and slope are separate groups, not one Terrain group (decided 2026-10-20).
+feature_groups:
+  Building: [bui, bldg_size, mu_ratio]
+  Undated records: [nby]
+  Settlement context: [dist_built]
+  Land use: [res_share, rent_share]
+  Elevation: [elev]
+  Slope: [slope]
+  County type: [ctype]
+
+maps:
+  years: [2010]
+  compare_years: [2010]   # side by side with v5.7
+
+correlation_threshold: 0.8
+
+model: rf
+
+search:
+  n_iter: 60   # as v5.7
+  random_state: 42
+  cv_folds: 5
+  scoring: neg_root_mean_squared_error
+
+permutation: {n_repeats: 10, random_state: 42}
+
+models:
+  rf:        # sklearn.ensemble.RandomForestRegressor
+    fixed: {random_state: 42}
+    space:
+      n_estimators: {dist: randint, low: 200, high: 1000}
+      max_depth: [null, 5, 10, 15, 20, 30]
+      min_samples_leaf: {dist: randint, low: 1, high: 10}
+      max_features: [sqrt, 0.33, 0.5, 0.75, 1.0]

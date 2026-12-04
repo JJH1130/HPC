@@ -86,6 +86,9 @@ def parse_args(argv=None):
                    help="add the permutation / SHAP rank of these features (e.g. ntl)")
     p.add_argument("--exclusions", type=Path, metavar="CSV",
                    help="excluded_counties_t070.csv: add tract MdAPE of kept / excluded counties")
+    p.add_argument("--county-types", type=Path, metavar="CSV",
+                   help="county_type.csv (county_type.py classify): add county TEST (all TEST counties) and tract "
+                        "n / MdAPE by county type of the year (test_ctype_<type>_*, tract_ctype_<type>_*)")
     p.add_argument("--check-against", type=Path, metavar="CSV",
                    help="v54_nby_comparison.csv: shared county / all-tracts numbers must be the same, else stop")
     return p.parse_args(argv)
@@ -104,6 +107,41 @@ def county_test_row(edir: Path, year: int, excl=None) -> dict:
             out.update({f"{r['set']}_n": r["counties"], f"{r['set']}_r2": r["r2_logdens"],
                         f"{r['set']}_mdape": r["mdape"], f"{r['set']}_mape": r["mape"]})
             out["filtered"] = r["filtered"]
+    return out
+
+
+def ctype_rows(edir: Path, valdir: Path, year: int, ctypes: pd.DataFrame) -> dict:
+    """County type parts (county_type.csv of the year): county TEST metrics on every TEST county of the split
+    (metrics_over_time definitions, before allocation) and tract n / MdAPE (tract_errors_{year}.csv, flag ok, by the
+    tract's county)."""
+    c = ctypes[ctypes["year"] == year]
+    tmap = dict(zip(c["GISJOIN"], c["type"]))
+    out = {}
+    if all((edir / f).exists() for f in ("county_features.csv", "test_predictions.csv")):
+        cf = pd.read_csv(edir / "county_features.csv")
+        cf = cf.loc[cf["year"] == year, ["GISJOIN", "year", "y", "pop", "area_km2"]]
+        p, _ = mot.all_test_predictions(edir)
+        p = p[p["year"] == year]
+        miss = sorted(set(p["GISJOIN"]) - set(tmap))
+        if miss:
+            sys.exit(f"ERROR: {edir}: {len(miss)} TEST counties of {year} without a county type: {miss[:20]}")
+        for k in sorted(set(tmap.values())):
+            q = p[p["GISJOIN"].map(tmap) == k]
+            if not len(q):
+                continue
+            r = mot._score(year, f"test_ctype_{k}", q, cf, "y_hat", MAPE_MIN, None, "", "test predictions")
+            out.update({f"test_ctype_{k}_n": r["counties"], f"test_ctype_{k}_r2": r["r2_logdens"],
+                        f"test_ctype_{k}_mdape": r["mdape"], f"test_ctype_{k}_mape": r["mape"]})
+    te = valdir / f"tract_errors_{year}.csv"
+    if te.exists():
+        t = pd.read_csv(te, usecols=["flag", "zone_gisjoin", "pop_obs", "pop_model"])
+        t = t[t["flag"] == "ok"]
+        ty = t["zone_gisjoin"].map(tmap)
+        for k in sorted(set(tmap.values())):
+            s = t[ty == k]
+            out[f"tract_ctype_{k}_n"] = len(s)
+            out[f"tract_ctype_{k}_mdape"] = mdape(s["pop_obs"].to_numpy(float), s["pop_model"].to_numpy(float))
+        out["tract_ctype_none_n"] = int(ty.isna().sum())
     return out
 
 
@@ -224,6 +262,8 @@ def version_rows(args, v: str) -> list[dict]:
         if met is not None:
             row.update(tract_row(met, year))
         row.update(extra_rows(valdir, year, mass, args.excl))
+        if args.ctypes is not None:
+            row.update(ctype_rows(vdir / era, valdir, year, args.ctypes))
         rows.append(row)
     return rows
 
@@ -307,6 +347,12 @@ def main(argv=None):
         lab = args.exclusions.stem.replace("excluded_counties_", "")
         args.excl = (lab, set(pd.read_csv(args.exclusions)["GISJOIN"]))
         log.info("exclusion set %s (%s): %d counties", args.exclusions, lab, len(args.excl[1]))
+    args.ctypes = None
+    if args.county_types:
+        if not args.county_types.exists():
+            sys.exit(f"ERROR: {args.county_types} not found")
+        args.ctypes = pd.read_csv(args.county_types)
+        log.info("county types %s: %s", args.county_types, args.ctypes.groupby(["year", "type"]).size().to_dict())
     rows = [r for v in args.versions for r in version_rows(args, v)]
     if not rows:
         sys.exit("ERROR: no version / year found")
@@ -344,6 +390,10 @@ def main(argv=None):
             log.info("tract MdAPE (%%) by part (gap = BUI gap counties, dens_* = observed people / km2):\n%s",
                      df[["year", "version"] + parts].rename(columns={c: c[6:-6] for c in parts}).round(2)
                      .to_string(index=False))
+        if args.ctypes is not None:
+            cc = [c for c in df if c.startswith(("test_ctype_", "tract_ctype_")) and c.endswith(("_n", "_mdape"))]
+            log.info("by county type (county TEST before allocation; tract MdAPE %%):\n%s",
+                     df[["year", "version"] + cc].round(3).to_string(index=False))
         for f in args.rank_features:
             cols = [c for c in (f"{f}_perm_rank", f"{f}_perm", f"{f}_shap_rank", f"{f}_shap", "n_features") if c in df]
             log.info("rank of %s (1 = most important; permutation = RMSE increase when shuffled, shap = mean |SHAP|):"
