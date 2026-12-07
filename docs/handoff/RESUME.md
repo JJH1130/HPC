@@ -1,5 +1,23 @@
 # Where we stopped (2026-12-08)
 
+Meeting with Stefan on 2026-12-08 with two Claude Docs: "Progress since the Nov 25 meeting" (Ch1) and "Chapters 2 and 3:
+plan for discussion". Proposals from the session, to confirm in the meeting and then record (research_plan.md /
+open_items.md / data_sources.md):
+- Ch2: settled cells = FBUY <= year, 1900-2020; 8-neighbour patches; small patches kept as dispersed, Burghardt et al.
+  (2022) thresholds (1 km share 5 %, 10 buildings, 90th pct per CBSA) only as sensitivity (steps 3-4 serve their city
+  objective). Patch IDs assigned at emergence and carried forward (whiteboard 2026-09-22; research_plan.md still says
+  backward); merge rule to decide. New growth by LEI (Liu et al. 2010), unit and buffer to decide.
+- Ch2 exposure: per patch and decade, exact cell-level split dE = H0*dP (population) + P1*H1 on new cells (expansion;
+  can be split by H0) + P0*dH (hazard) + dP*dH (overlap); largest part labels the decade. Time-varying hazard needed:
+  ICS-209-PLUS (St. Denis et al. 2023) is 1999-2020 only.
+- Ch3: (1) future-capable Ch1 model chosen by an ablation on past years ((a) bui / dist_built / terrain, (b) + nby
+  (static), (c) + bldg_size / mu_ratio, (d) v5.7) and a time test (one year's model on later years); (2) settled 0/1
+  from FBUY (yearly) on empty cells + (3) BUI growth on settled cells only (HISDAC is 5-yearly 1810-2020, not 13 steps):
+  RF baseline first, ConvLSTM (one net, two outputs) tried on the same hindcast (fit to 2000, predict 2010 / 2020);
+  (4) county totals = Hauer (2019) SSP county projections (SEDAC, 2020-2100, 5-yearly, all SSPs) as growth ratios on
+  the 2020 census, totals only (never a target); ICLUS for comparison; (5) allocate, exposure, SHAP.
+  "Land use" in Ch1 = HISDAC property-use record counts, call it property use.
+
 County type models read 2026-12-08 (`docs/conus_plan.md` "County type models: result"): separate models worse on
 tracts (+4 to +9 pp), six strata ~ nine strata in 2010, +0.24 pp gain in 1980 only. Meeting doc: add section 6, then
 report to Stefan.
