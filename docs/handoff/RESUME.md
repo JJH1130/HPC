@@ -1,4 +1,10 @@
-# Where we stopped (2026-12-05)
+# Where we stopped (2026-12-08)
+
+County type models read 2026-12-08 (`docs/conus_plan.md` "County type models: result"): separate models worse on
+tracts (+4 to +9 pp), six strata ~ nine strata in 2010, +0.24 pp gain in 1980 only. Meeting doc: add section 6, then
+report to Stefan.
+
+(2026-12-05)
 
 County type models coded 2026-12-05 (not run): `bash sbatch/submit_conus.sh countytype`, runbook section 35,
 `docs/conus_plan.md` "County type models (Stefan point 5, second half)". When the user pushes: read

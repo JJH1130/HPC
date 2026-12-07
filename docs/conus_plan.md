@@ -1939,6 +1939,33 @@ sbatch/submit_conus.sh countytype`, `src/validation/county_type.py config|classi
 | Resources | classify 8 cores 1:30; ct / ctf features 40 min, train 2:30, predict 1:30, validate 45 min; strata 12 cores 1:30; estimates |
 | Tests | `tests/test_county_type.py`: threshold / guard by hand, config checks + mutations, default byte for byte (git show 396b482), ct (type rows, combined OOF / CV by hand, cells by the type model, mass), ctf feature, classify on the strata world (GHS / class by hand, strips), six strata end to end (TRAIN-only selection by hand, TEST changes leave the choice, s3 rows checked, a changed strata3 number stops) |
 
+
+### County type models: result (run 2026-12-08, 12 jobs COMPLETED; read 2026-12-08)
+
+First submit (job 36826523) stopped at the guard: 1940 urban 299 TRAIN counties; `min_train` 300 -> 250 (user, before any
+model result; `docs/open_items.md` 2026-12-08). Rerun: `GUARD OK`, `KEPT YEARS OK` (11 items), `MATCH` v57 = v5.7 cells
+and tract files (1940 / 1980 / 2010), strata3's 2010 rows recomputed = its file, `DONE`.
+
+Classification: s = 0.242 (752 of 3,109 counties city / town_suburb in 2010 DEGURBA), t = 0.729 (plc county PLURAL);
+urban counties 373 / 535 / 752 (1940 / 1980 / 2010); PLURAL type vs DEGURBA agreement 0.80.
+
+| | county CV RMSE 1940 / 1980 / 2010 | TEST tract MdAPE 1940 / 1980 / 2010 (%) |
+|---|---|---|
+| v5.7 | 0.486 / 0.495 / 0.506 | 40.9 / 26.7 / 25.3 |
+| ct (two models per year) | 0.487 / **0.480** / **0.504** | 44.8 / 35.2 / 32.2 |
+| ctf (one model + type feature) | **0.485** / 0.487 / **0.503** | 40.9 / 31.1 / 25.2 |
+
+- Separate models fit counties no worse (1980 slightly better) but allocate much worse inside counties: +3.9 / +8.5 /
+  +6.9 pp on TEST tracts, worst in tracts of PLURAL-rural counties (2010 43.7 vs 19.7 %). The county CV rule would
+  pick ct in 1980 / 2010; tracts disagree (the NTL / PLURAL pattern again).
+- Six strata (county type x cell group, TRAIN-tract selection): 1940 nothing chosen; 1980 urban built -> ct
+  (TEST 26.7 -> 26.5 %, city counties 26.4 -> 25.3, sparsest tracts 28.5 -> 29.7); 2010 urban built -> ct, urban undated
+  -> NTLV2, rural undated -> NTL, rural no-record -> NTLV2: TEST 23.65 % vs nine strata 23.76 % (uncertain counties
+  25.3 vs 28.8 %, sparsest tracts 16.4 vs 15.8 %).
+- 1940 TEST tracts: 1,610 in 12 counties (cities only); no 1940 conclusion on rural counties is possible.
+- Reading: modelling county types separately does not help; as a within-stratum score the urban-built ct model adds at
+  most a few tenths of a pp. Before 1990 the gain is 0.24 pp (1980) / none (1940).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
