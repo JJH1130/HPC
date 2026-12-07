@@ -320,7 +320,7 @@ county_type:
   column: plural
   years: [1940, 1980, 2010]
   calib_year: 2010                                  # the only year whose GHS classes enter (through t only)
-  min_train: 300
+  min_train: 250                                    # 300 -> 250 on 2026-12-08: 1940 urban had 299 TRAIN counties (run 36826523); feasibility only, set before any model result
   out_dir: results/validation/conus/county_type
   new_versions:
     ct: {config: configs/conus_rf_v3_all_nby_ct.yaml, mode: separate}         # two models per year

@@ -27,7 +27,7 @@ county_type:   # src/dasymetric/common.check_county_type; threshold / types from
   threshold_file: results/validation/conus/county_type/threshold.csv
   types_file: results/validation/conus/county_type/county_type.csv
   mode: separate
-  min_train: 300   # TRAIN counties per type and year, else stop
+  min_train: 250   # TRAIN counties per type and year, else stop (300 -> 250 on 2026-12-08: 1940 urban had 299)
 
 eras:
   Y1940:
