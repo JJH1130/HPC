@@ -1,0 +1,159 @@
+== job 37080873 (county_type) on c3cpu-c13-u9-1 at 2026-12-07T10:30:26-07:00
+== cores=12 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 12  mode strata  args: 
+10:30:58 INFO arg mode = strata
+10:30:58 INFO arg config = configs/external_grids.yaml
+10:30:58 INFO arg data_root = /projects/jaju1407/data/raw/external
+10:30:58 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+10:30:58 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+10:30:58 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+10:30:58 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+10:30:58 INFO arg out_dir = results/validation/conus/county_type
+10:30:58 INFO arg workers = 12
+10:30:58 INFO arg block_rows = None
+10:30:58 INFO arg check = False
+10:30:58 INFO   input 1940 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_1940.tif
+10:30:58 INFO   input 1940 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_1940.tif
+10:30:58 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+10:30:58 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+10:30:58 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+10:30:58 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+10:30:58 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+10:30:58 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+10:30:58 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+10:30:58 INFO   input 1980 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_1980.tif
+10:30:58 INFO   input 1980 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_1980.tif
+10:30:58 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+10:30:58 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+10:30:58 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+10:30:58 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+10:30:58 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+10:30:58 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+10:30:58 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+10:30:58 INFO   input 2010 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score ntl       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score ntlv2     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score pq5       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score pq5ntl    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 score pq5ntlv2  /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+10:30:58 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+10:30:58 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+10:30:58 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+10:30:58 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+10:30:58 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+10:30:58 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+10:30:58 INFO   input county_type   results/validation/conus/county_type/county_type.csv
+10:30:58 INFO   input threshold     results/validation/conus/county_type/threshold.csv
+10:30:58 INFO   input breaks        results/validation/conus/strata/breaks.csv
+10:30:58 INFO   input s3_chosen     results/validation/conus/strata3/chosen_by_year.csv
+10:30:58 INFO   input s3_test       results/validation/conus/strata3/test_metrics.csv
+10:30:58 INFO   input split         configs/conus_split.csv
+10:30:58 INFO   input exclusions    results/hisdac_uncertainty/excluded_counties_t070.csv
+10:30:58 INFO   input county_class  results/validation/conus/missed_cells_1980/county_missed_1980.csv
+10:30:58 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+10:30:58 INFO CAVEAT what Siqiao's PLURAL grid index3 is (PLURAL-1 / -2, scaled across years or per year) is unknown; one t for every year assumes PLURAL-1 scaled across years
+10:30:58 INFO BREAKS t1 = 0.619263, t2 = 0.671919 (strata run, results/validation/conus/strata/breaks.csv): tract area type parts (type_*) and strata3's nine strata
+10:30:58 INFO RULE six strata: county type (('urban', 'rural'), county_type.csv per year) x cell group ('built', 'undated', 'no_record'); v5.7's people per county stratum, inside a stratum cap x score / sum (0 score sum keeps v5.7); counties without a type kept at v5.7
+10:30:58 INFO RULE selection (fixed, as strata3): single swaps from v57 on TRAIN-county tracts (> 0.10 pp, float tolerance 1e-09, a tie -> the first candidate), then the coordinate search from that set (strata in the order ['urban built', 'urban undated', 'urban no_record', 'rural built', 'rural undated', 'rural no_record'], at most 5 passes). TEST tracts never enter a choice. strata3's sets (s3_*) are reference rows only
+10:30:58 INFO ===== 1940 =====
+10:31:05 INFO   tracts 1940: 7465 in tracts_1940.gpkg, 7350 evaluated (flag ok) in 74 counties; cells per tract = the file (3 s)
+10:31:05 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3087 counties, products []
+10:31:19 INFO   cells kept 124150580 (built 2764121, undated 20111232, no_record 101275227); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 143, 'plural_nodata_in_mask': 0, 'ct_mask_cells_without_value': 0, 'ct_people_outside_mask': 0.0, 'ctf_mask_cells_without_value': 0, 'ctf_people_outside_mask': 0.0}
+10:31:19 INFO   v5.7 county sums = census 1940: 3087 counties, max |d| / pop 1.19e-08
+10:31:24 INFO   MATCH 1940: score v57 everywhere = v5.7 cells and 7350 tract sums of the v5.7 tract file
+10:31:26 INFO   1940 strata (cells / v5.7 people): {'urban built': (65374, 12058332), 'urban undated': (117686, 134854), 'urban no_record': (268446, 41336), 'peri_urban built': (193117, 27921607), 'peri_urban undated': (148065, 349537), 'peri_urban no_record': (86841, 42549), 'rural built': (2505630, 52159393), 'rural undated': (19845481, 23516028), 'rural no_record': (100919940, 15306756), 'none': 0}
+10:31:38 INFO   1940 six strata (cells / v5.7 people): {'urban built': (980656, 58541749), 'urban undated': (2573817, 4407205), 'urban no_record': (3884511, 1258114), 'rural built': (1783465, 33597583), 'rural undated': (17537415, 19593214), 'rural no_record': (97390716, 14132527)} | no type: 0 cells, 0 people (kept at v5.7)
+10:31:38 INFO   1940 county types of the used counties: {'urban': 373, 'rural': 2714}, none 0 | TRAIN tracts by county type {'urban': 5213, 'rural': 527}
+10:31:40 INFO   SINGLE 1940 (strata rule): all v57
+10:31:40 INFO     pass 1: 0 strata changed, set TRAIN MdAPE 39.8691
+10:31:40 INFO   SEARCH 1940 (1 passes, converged True): all v57; TRAIN MdAPE v57 39.8691, single 39.8691, search 39.8691
+10:31:42 INFO   six_single 1940: county x stratum sums = v5.7, county sums = census (max 1.2e-08), tract sums = the selection's
+10:31:45 INFO   six_search 1940: county x stratum sums = v5.7, county sums = census (max 1.2e-08), tract sums = the selection's
+10:31:46 INFO   TEST MdAPE 1940 (all): {'v5.7': 40.936, 'full_ct': 44.816, 'full_ctf': 40.936, 'six_single': 40.936, 'six_search': 40.936}
+10:31:46 INFO   1940 done (48 s)
+10:31:46 INFO ===== 1980 =====
+10:32:08 INFO   tracts 1980: 45923 in tracts_1980.gpkg, 44586 evaluated (flag ok) in 1772 counties; cells per tract = the file (19 s)
+10:32:08 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3106 counties, products []
+10:32:22 INFO   cells kept 124200314 (built 7096420, undated 17050378, no_record 100053516); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 191811, 'plural_nodata_in_mask': 0, 'ct_mask_cells_without_value': 0, 'ct_people_outside_mask': 0.0, 'ctf_mask_cells_without_value': 0, 'ctf_people_outside_mask': 0.0}
+10:32:22 INFO   v5.7 county sums = census 1980: 3106 counties, max |d| / pop 6.79e-09
+10:32:27 INFO   MATCH 1980: score v57 everywhere = v5.7 cells and 44586 tract sums of the v5.7 tract file
+10:32:29 INFO   1980 strata (cells / v5.7 people): {'urban built': (245630, 32026049), 'urban undated': (118647, 683091), 'urban no_record': (287820, 47888), 'peri_urban built': (633579, 57613514), 'peri_urban undated': (297745, 1310086), 'peri_urban no_record': (296346, 431032), 'rural built': (6217211, 103386973), 'rural undated': (16633986, 23380643), 'rural no_record': (99469350, 6287782), 'none': 0}
+10:32:41 INFO   1980 six strata (cells / v5.7 people): {'urban built': (2640970, 131611178), 'urban undated': (2832844, 8320825), 'urban no_record': (6266092, 1218157), 'rural built': (4455450, 61415358), 'rural undated': (14217534, 17052995), 'rural no_record': (93787424, 5548544)} | no type: 0 cells, 0 people (kept at v5.7)
+10:32:41 INFO   1980 county types of the used counties: {'urban': 535, 'rural': 2571}, none 0 | TRAIN tracts by county type {'urban': 25370, 'rural': 10044}
+10:32:43 INFO   SINGLE 1980 (strata rule): {'urban built': 'ct'}
+10:32:43 INFO     pass 1: 0 strata changed, set TRAIN MdAPE 26.7273
+10:32:43 INFO   SEARCH 1980 (1 passes, converged True): {'urban built': 'ct'}; TRAIN MdAPE v57 26.9912, single 26.7273, search 26.7273
+10:32:45 INFO   six_single 1980: county x stratum sums = v5.7, county sums = census (max 6.8e-09), tract sums = the selection's
+10:32:48 INFO   six_search 1980: county x stratum sums = v5.7, county sums = census (max 6.8e-09), tract sums = the selection's
+10:32:50 INFO   TEST MdAPE 1980 (all): {'v5.7': 26.73, 'full_ct': 35.193, 'full_ctf': 31.147, 'six_single': 26.493, 'six_search': 26.493}
+10:32:50 INFO   1980 done (63 s)
+10:32:50 INFO ===== 2010 =====
+10:33:31 INFO   tracts 2010: 72271 in tracts_2010.gpkg, 72243 evaluated (flag ok) in 3109 counties; cells per tract = the file (40 s)
+10:33:31 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3109 counties, products []
+10:34:18 INFO   cells kept 124576956 (built 10901310, undated 14643762, no_record 99031884); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 0, 'plural_nodata_in_mask': 0, 'ct_mask_cells_without_value': 0, 'ct_people_outside_mask': 0.0, 'ctf_mask_cells_without_value': 0, 'ctf_people_outside_mask': 0.0, 'ntl_mask_cells_without_value': 0, 'ntl_people_outside_mask': 0.0, 'ntlv2_mask_cells_without_value': 0, 'ntlv2_people_outside_mask': 0.0, 'pq5_mask_cells_without_value': 0, 'pq5_people_outside_mask': 0.0, 'pq5ntl_mask_cells_without_value': 0, 'pq5ntl_people_outside_mask': 0.0, 'pq5ntlv2_mask_cells_without_value': 0, 'pq5ntlv2_people_outside_mask': 0.0}
+10:34:18 INFO   v5.7 county sums = census 2010: 3109 counties, max |d| / pop 7.67e-09
+10:34:22 INFO   MATCH 2010: score v57 everywhere = v5.7 cells and 72243 tract sums of the v5.7 tract file
+10:34:49 INFO   2010 strata (cells / v5.7 people): {'urban built': (386580, 47364639), 'urban undated': (113120, 766217), 'urban no_record': (305651, 125823), 'peri_urban built': (1200612, 91398003), 'peri_urban undated': (355654, 2165823), 'peri_urban no_record': (587467, 410632), 'rural built': (9314118, 137286494), 'rural undated': (14174988, 21360487), 'rural no_record': (98138766, 5796888), 'none': 0}
+10:35:11 INFO   2010 six strata (cells / v5.7 people): {'urban built': (5080618, 208588898), 'urban undated': (3252977, 10168294), 'urban no_record': (10233442, 1465392), 'rural built': (5820692, 67460238), 'rural undated': (11390785, 14124234), 'rural no_record': (88798442, 4867950)} | no type: 0 cells, 0 people (kept at v5.7)
+10:35:11 INFO   2010 county types of the used counties: {'urban': 752, 'rural': 2357}, none 0 | TRAIN tracts by county type {'urban': 40508, 'rural': 16943}
+10:35:16 INFO   s3_single 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the search's
+10:35:22 INFO   s3_search 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the search's
+10:35:29 INFO   SINGLE 2010 (strata rule): {'urban built': 'ct', 'urban undated': 'ntlv2', 'rural undated': 'ntl', 'rural no_record': 'ntlv2'}
+10:35:29 INFO     pass 1: 0 strata changed, set TRAIN MdAPE 22.9497
+10:35:29 INFO   SEARCH 2010 (1 passes, converged True): {'urban built': 'ct', 'urban undated': 'ntlv2', 'rural undated': 'ntl', 'rural no_record': 'ntlv2'}; TRAIN MdAPE v57 24.7686, single 22.9497, search 22.9497
+10:35:34 INFO   six_single 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the selection's
+10:35:39 INFO   six_search 2010: county x stratum sums = v5.7, county sums = census (max 7.7e-09), tract sums = the selection's
+10:35:41 INFO   MATCH 2010: {'v5.7': 'v5.7', 's3_single': 'single', 's3_search': 'search', 's3_full_pq5': 'full_pq5', 's3_full_ntl': 'full_ntl', 's3_full_ntlv2': 'full_ntlv2', 's3_full_pq5ntl': 'full_pq5ntl', 's3_full_pq5ntlv2': 'full_pq5ntlv2'} = strata3's test_metrics.csv (15 parts, n, counties, rmse, mae, mdape, r2_log, r2_logdens, mape, mape_n)
+10:35:41 INFO   TEST MdAPE 2010 (all): {'v5.7': 25.309, 's3_single': 23.761, 's3_search': 23.761, 's3_full_pq5': 27.594, 's3_full_ntl': 27.297, 's3_full_ntlv2': 31.378, 's3_full_pq5ntl': 27.884, 's3_full_pq5ntlv2': 31.418, 'full_ct': 32.172, 'full_ctf': 25.225, 'full_ntl': 27.297, 'full_ntlv2': 31.378, 'six_single': 23.647, 'six_search': 23.647}
+10:35:41 INFO   2010 done (171 s)
+10:35:43 INFO   wrote results/validation/conus/county_type/county_type_mdape.png
+10:35:43 INFO SUMMARY selection path (changes):
+ year selection  pass county_type     group current   new  train_mdape_current  train_mdape_best  gain_pp
+ 1980    single     0       urban     built     v57    ct              26.9912           26.7273   0.2639
+ 2010    single     0       urban     built     v57    ct              24.7686           24.4020   0.3665
+ 2010    single     0       urban   undated     v57 ntlv2              24.7686           24.4027   0.3659
+ 2010    single     0       rural   undated     v57   ntl              24.7686           23.6596   1.1089
+ 2010    single     0       rural no_record     v57 ntlv2              24.7686           24.2885   0.4801
+10:35:43 INFO SUMMARY six-strata sets by year:
+year                        1940                  1980                  2010           
+set                   six_single six_search six_single six_search six_single six_search
+county_type group                                                                      
+urban       built            v57        v57         ct         ct         ct         ct
+            undated          v57        v57        v57        v57      ntlv2      ntlv2
+            no_record        v57        v57        v57        v57        v57        v57
+rural       built            v57        v57        v57        v57        v57        v57
+            undated          v57        v57        v57        v57        ntl        ntl
+            no_record        v57        v57        v57        v57      ntlv2      ntlv2
+10:35:43 INFO SUMMARY TEST MdAPE by year, method and part:
+part                     all  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus  kept_t070  excluded_t070  no_gap    gap   city  town_suburb  rural  type_urban  type_peri_urban  type_rural  ctype_urban  ctype_rural
+year method                                                                                                                                                                                                               
+1940 v5.7              40.94     163.93        61.49          43.16           37.10      40.94            NaN   40.94    NaN  42.70        34.52    NaN       38.70            41.09       43.94        41.50        34.08
+     full_ct           44.82     511.94        62.33          32.23           44.68      44.82            NaN   44.82    NaN  44.67        46.20    NaN       45.43            42.29       51.93        44.26        60.31
+     full_ctf          40.94     200.38        67.93          41.00           37.28      40.94            NaN   40.94    NaN  42.61        35.72    NaN       38.37            41.64       43.84        41.77        37.04
+     six_single        40.94     163.93        61.49          43.16           37.10      40.94            NaN   40.94    NaN  42.70        34.52    NaN       38.70            41.09       43.94        41.50        34.08
+     six_search        40.94     163.93        61.49          43.16           37.10      40.94            NaN   40.94    NaN  42.70        34.52    NaN       38.70            41.09       43.94        41.50        34.08
+1980 v5.7              26.73      28.47        27.51          26.88           25.43      25.93          54.54   26.11  68.42  26.36        28.82  20.63       25.38            27.82       26.33        27.75        23.73
+     full_ct           35.19      65.80        35.29          37.48           28.66      34.07          73.45   34.52  80.10  24.85        38.55  48.10       24.38            29.49       45.85        29.98        56.54
+     full_ctf          31.15      49.12        33.17          32.20           26.84      30.37          57.03   30.58  78.60  25.51        34.48  32.16       25.30            29.48       35.10        30.49        32.89
+     six_single        26.49      29.74        28.28          25.91           25.47      25.61          56.04   25.76  68.76  25.28        29.17  20.82       24.35            27.68       26.50        27.31        23.73
+     six_search        26.49      29.74        28.28          25.91           25.47      25.61          56.04   25.76  68.76  25.28        29.17  20.82       24.35            27.68       26.50        27.31        23.73
+2010 v5.7              25.31      20.28        22.40          25.08           30.41      24.78          33.80   24.65  44.23  31.17        27.64  17.75       28.76            30.50       20.76        27.52        19.70
+     full_ct           32.17      40.77        30.93          29.10           32.88      31.34          44.68   31.43  55.75  30.38        33.21  32.20       29.45            31.93       33.83        29.00        43.71
+     full_ctf          25.23      20.82        22.00          24.84           29.99      24.57          34.39   24.48  44.92  30.78        27.19  18.00       28.58            30.01       20.94        27.21        20.25
+     six_single        23.65      16.39        21.41          23.30           30.13      23.88          21.33   23.57  25.29  30.23        26.35  15.16       28.68            29.32       18.65        26.52        17.08
+     six_search        23.65      16.39        21.41          23.30           30.13      23.88          21.33   23.57  25.29  30.23        26.35  15.16       28.68            29.32       18.65        26.52        17.08
+     s3_single         23.76      15.78        21.32          24.28           29.77      23.94          22.17   23.60  28.77  29.75        26.79  15.22       28.59            29.91       18.63        26.80        16.98
+     s3_search         23.76      15.78        21.32          24.28           29.77      23.94          22.17   23.60  28.77  29.75        26.79  15.22       28.59            29.91       18.63        26.80        16.98
+     s3_full_pq5       27.59      25.87        26.32          26.20           31.26      27.13          35.62   27.04  47.68  29.85        29.91  21.75       28.55            31.29       25.24        28.81        24.24
+     s3_full_ntl       27.30      24.11        28.59          25.08           30.81      27.32          26.64   27.13  32.26  28.32        29.63  23.06       27.62            30.86       24.97        28.37        24.35
+     s3_full_ntlv2     31.38      38.49        34.41          27.34           30.17      30.94          35.34   31.10  36.26  28.90        31.72  33.40       29.34            30.40       32.76        30.32        34.34
+     s3_full_pq5ntl    27.88      23.23        29.34          25.63           32.64      27.95          26.89   27.68  35.09  29.13        31.10  22.39       28.30            32.25       25.22        29.56        24.25
+     s3_full_pq5ntlv2  31.42      37.90        34.84          27.84           30.72      31.15          35.29   31.21  36.25  29.17        32.27  32.72       29.65            31.08       32.67        30.65        33.80
+     full_ntl          27.30      24.11        28.59          25.08           30.81      27.32          26.64   27.13  32.26  28.32        29.63  23.06       27.62            30.86       24.97        28.37        24.35
+     full_ntlv2        31.38      38.49        34.41          27.34           30.17      30.94          35.34   31.10  36.26  28.90        31.72  33.40       29.34            30.40       32.76        30.32        34.34
+10:35:43 INFO wrote results/validation/conus/county_type (3 tables + 1 PNG), 285 s
+10:35:43 INFO DONE
+== done 2026-12-07T10:35:43-07:00

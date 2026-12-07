@@ -1,0 +1,27 @@
+== job local () on login-ci4 at 2026-12-07T09:12:14-07:00
+== cores=1 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 1  mode classify  args: --check
+09:12:21 INFO arg mode = classify
+09:12:21 INFO arg config = configs/external_grids.yaml
+09:12:21 INFO arg data_root = /projects/jaju1407/data/raw/external
+09:12:21 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+09:12:21 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+09:12:21 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+09:12:21 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+09:12:21 INFO arg out_dir = results/validation/conus/county_type
+09:12:21 INFO arg workers = 1
+09:12:21 INFO arg block_rows = None
+09:12:21 INFO arg check = True
+09:12:21 INFO   input zones          /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+09:12:21 INFO   input zones_csv      /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+09:12:21 INFO   input v57            /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+09:12:21 INFO   input v57_features   /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/Y2010/features/county_features.csv
+09:12:21 INFO   input source_1940    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1940/features/county_features.csv
+09:12:21 INFO   input source_1980    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1980/features/county_features.csv
+09:12:21 INFO   input source_2010    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y2010/features/county_features.csv
+09:12:21 INFO   input ghs_pop        /projects/jaju1407/data/raw/external/ghs_pop/GHS_POP_E2010_GLOBE_R2023A_54009_100_V1_0.tif
+09:12:21 INFO   input smod           /projects/jaju1407/data/raw/external/ghs_smod/GHS_SMOD_E2010_GLOBE_R2023A_54009_1000_V2_0.tif
+09:12:21 INFO   input split          configs/conus_split.csv
+09:12:21 INFO CHECK OK: classify inputs (GHS-POP + GHS-SMOD 2010, v5.7 mask, source Dasy_CONUS_RF_v3_all_nby_plc [1940, 1980, 2010]), rule {'city_urban_share': 0.5, 'rural_share': 0.5}, block_rows 512
+== done 2026-12-07T09:12:21-07:00

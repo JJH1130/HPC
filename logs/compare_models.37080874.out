@@ -1,0 +1,143 @@
+== job 37080874 (compare_models) on c3cpu-c15-u1-1 at 2026-12-07T10:29:23-07:00
+== cores=1 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --versions Dasy_CONUS_RF_v3_all_nby Dasy_CONUS_RF_v3_all_nby_ct Dasy_CONUS_RF_v3_all_nby_ctf --years 1940 1980 2010 --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv --county-types results/validation/conus/county_type/county_type.csv --out results/validation/conus/county_type/model_comparison.csv
+10:29:29 INFO arg versions = ['Dasy_CONUS_RF_v3_all_nby', 'Dasy_CONUS_RF_v3_all_nby_ct', 'Dasy_CONUS_RF_v3_all_nby_ctf']
+10:29:29 INFO arg name = conus
+10:29:29 INFO arg results_root = results
+10:29:29 INFO arg out = results/validation/conus/county_type/model_comparison.csv
+10:29:29 INFO arg plot = None
+10:29:29 INFO arg repro_with = None
+10:29:29 INFO arg years = [1940, 1980, 2010]
+10:29:29 INFO arg rank_features = []
+10:29:29 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+10:29:29 INFO arg county_types = results/validation/conus/county_type/county_type.csv
+10:29:29 INFO arg check_against = None
+10:29:29 INFO exclusion set results/hisdac_uncertainty/excluded_counties_t070.csv (t070): 1020 counties
+10:29:29 INFO county types results/validation/conus/county_type/county_type.csv: {(1940, 'rural'): 2714, (1940, 'urban'): 373, (1980, 'rural'): 2571, (1980, 'urban'): 535, (2010, 'rural'): 2357, (2010, 'urban'): 752}
+10:29:29 INFO   1940 test                  615 counties | MdAPE  25.30 % | MAPE   41.31 % | R2 log density 0.8858 (reported test_r2: 0.8858)
+10:29:29 INFO   1940 cv                   2471 counties | MdAPE  25.78 % | MAPE   39.26 % | R2 log density 0.8759 (reported oof_pooled_r2: 0.8759)
+10:29:29 INFO   1940 test_all              615 counties | MdAPE  25.30 % | MAPE   41.31 % | R2 log density 0.8858 (reported test_r2: 0.8858)
+10:29:29 INFO   1940 test_kept_t070        417 counties | MdAPE  23.84 % | MAPE   38.20 % | R2 log density 0.8942
+10:29:29 INFO   1940 test_excluded_t070    198 counties | MdAPE  28.58 % | MAPE   47.86 % | R2 log density 0.8253
+10:29:29 INFO   1940 test_ctype_rural      541 counties | MdAPE  25.32 % | MAPE   41.45 % | R2 log density 0.8607
+10:29:29 INFO   1940 test_ctype_urban       74 counties | MdAPE  24.38 % | MAPE   40.29 % | R2 log density 0.8489
+10:29:30 INFO   1980 test                  622 counties | MdAPE  26.36 % | MAPE   45.40 % | R2 log density 0.9082 (reported test_r2: 0.9082)
+10:29:30 INFO   1980 cv                   2484 counties | MdAPE  25.81 % | MAPE   40.08 % | R2 log density 0.9035 (reported oof_pooled_r2: 0.9035)
+10:29:30 INFO   1980 test_all              622 counties | MdAPE  26.36 % | MAPE   45.40 % | R2 log density 0.9082 (reported test_r2: 0.9082)
+10:29:30 INFO   1980 test_kept_t070        423 counties | MdAPE  22.82 % | MAPE   33.48 % | R2 log density 0.9274
+10:29:30 INFO   1980 test_excluded_t070    199 counties | MdAPE  33.95 % | MAPE   70.73 % | R2 log density 0.8141
+10:29:30 INFO   1980 test_ctype_rural      518 counties | MdAPE  26.57 % | MAPE   47.33 % | R2 log density 0.8737
+10:29:30 INFO   1980 test_ctype_urban      104 counties | MdAPE  23.52 % | MAPE   35.75 % | R2 log density 0.8248
+10:29:30 INFO   2010 test                  622 counties | MdAPE  25.04 % | MAPE   45.67 % | R2 log density 0.9169 (reported test_r2: 0.9169)
+10:29:30 INFO   2010 cv                   2487 counties | MdAPE  26.31 % | MAPE   41.78 % | R2 log density 0.9126 (reported oof_pooled_r2: 0.9126)
+10:29:30 INFO   2010 test_all              622 counties | MdAPE  25.04 % | MAPE   45.67 % | R2 log density 0.9169 (reported test_r2: 0.9169)
+10:29:30 INFO   2010 test_kept_t070        423 counties | MdAPE  21.41 % | MAPE   35.08 % | R2 log density 0.9301
+10:29:30 INFO   2010 test_excluded_t070    199 counties | MdAPE  37.95 % | MAPE   68.20 % | R2 log density 0.8327
+10:29:31 INFO   2010 test_ctype_rural      483 counties | MdAPE  27.24 % | MAPE   49.48 % | R2 log density 0.8718
+10:29:31 INFO   2010 test_ctype_urban      139 counties | MdAPE  19.79 % | MAPE   32.46 % | R2 log density 0.8665
+10:29:31 INFO   1940 test                  615 counties | MdAPE  25.38 % | MAPE   43.17 % | R2 log density 0.8784 (reported test_r2: 0.8784)
+10:29:31 INFO   1940 cv                   2471 counties | MdAPE  26.45 % | MAPE   39.76 % | R2 log density 0.8752 (reported oof_pooled_r2: 0.8752)
+10:29:31 INFO   1940 test_all              615 counties | MdAPE  25.38 % | MAPE   43.17 % | R2 log density 0.8784 (reported test_r2: 0.8784)
+10:29:31 INFO   1940 test_kept_t070        417 counties | MdAPE  22.48 % | MAPE   39.67 % | R2 log density 0.8871
+10:29:31 INFO   1940 test_excluded_t070    198 counties | MdAPE  30.60 % | MAPE   50.54 % | R2 log density 0.8144
+10:29:31 INFO   1940 test_ctype_rural      541 counties | MdAPE  24.63 % | MAPE   42.18 % | R2 log density 0.8559
+10:29:31 INFO   1940 test_ctype_urban       74 counties | MdAPE  28.83 % | MAPE   50.38 % | R2 log density 0.8063
+10:29:31 INFO   1980 test                  622 counties | MdAPE  27.01 % | MAPE   45.22 % | R2 log density 0.9086 (reported test_r2: 0.9086)
+10:29:31 INFO   1980 cv                   2484 counties | MdAPE  25.89 % | MAPE   39.41 % | R2 log density 0.9095 (reported oof_pooled_r2: 0.9095)
+10:29:31 INFO   1980 test_all              622 counties | MdAPE  27.01 % | MAPE   45.22 % | R2 log density 0.9086 (reported test_r2: 0.9086)
+10:29:31 INFO   1980 test_kept_t070        423 counties | MdAPE  23.50 % | MAPE   35.45 % | R2 log density 0.9209
+10:29:31 INFO   1980 test_excluded_t070    199 counties | MdAPE  32.37 % | MAPE   65.97 % | R2 log density 0.8305
+10:29:31 INFO   1980 test_ctype_rural      518 counties | MdAPE  26.78 % | MAPE   45.57 % | R2 log density 0.8715
+10:29:31 INFO   1980 test_ctype_urban      104 counties | MdAPE  28.02 % | MAPE   43.44 % | R2 log density 0.8402
+10:29:32 INFO   2010 test                  622 counties | MdAPE  25.57 % | MAPE   43.86 % | R2 log density 0.9176 (reported test_r2: 0.9176)
+10:29:32 INFO   2010 cv                   2487 counties | MdAPE  26.42 % | MAPE   48.40 % | R2 log density 0.9134 (reported oof_pooled_r2: 0.9134)
+10:29:32 INFO   2010 test_all              622 counties | MdAPE  25.57 % | MAPE   43.86 % | R2 log density 0.9176 (reported test_r2: 0.9176)
+10:29:32 INFO   2010 test_kept_t070        423 counties | MdAPE  22.54 % | MAPE   34.00 % | R2 log density 0.9269
+10:29:32 INFO   2010 test_excluded_t070    199 counties | MdAPE  36.96 % | MAPE   64.80 % | R2 log density 0.8423
+10:29:32 INFO   2010 test_ctype_rural      483 counties | MdAPE  26.88 % | MAPE   45.06 % | R2 log density 0.8757
+10:29:32 INFO   2010 test_ctype_urban      139 counties | MdAPE  21.68 % | MAPE   39.66 % | R2 log density 0.8544
+10:29:32 INFO   1940 test                  615 counties | MdAPE  26.15 % | MAPE   41.40 % | R2 log density 0.8842 (reported test_r2: 0.8842)
+10:29:32 INFO   1940 cv                   2471 counties | MdAPE  26.01 % | MAPE   39.13 % | R2 log density 0.8761 (reported oof_pooled_r2: 0.8761)
+10:29:32 INFO   1940 test_all              615 counties | MdAPE  26.15 % | MAPE   41.40 % | R2 log density 0.8842 (reported test_r2: 0.8842)
+10:29:32 INFO   1940 test_kept_t070        417 counties | MdAPE  24.13 % | MAPE   38.06 % | R2 log density 0.8929
+10:29:32 INFO   1940 test_excluded_t070    198 counties | MdAPE  28.98 % | MAPE   48.41 % | R2 log density 0.8221
+10:29:32 INFO   1940 test_ctype_rural      541 counties | MdAPE  26.12 % | MAPE   41.35 % | R2 log density 0.8597
+10:29:32 INFO   1940 test_ctype_urban       74 counties | MdAPE  26.27 % | MAPE   41.75 % | R2 log density 0.8389
+10:29:32 INFO   1980 test                  622 counties | MdAPE  26.01 % | MAPE   45.10 % | R2 log density 0.9063 (reported test_r2: 0.9063)
+10:29:33 INFO   1980 cv                   2484 counties | MdAPE  25.92 % | MAPE   39.70 % | R2 log density 0.9067 (reported oof_pooled_r2: 0.9067)
+10:29:33 INFO   1980 test_all              622 counties | MdAPE  26.01 % | MAPE   45.10 % | R2 log density 0.9063 (reported test_r2: 0.9063)
+10:29:33 INFO   1980 test_kept_t070        423 counties | MdAPE  24.66 % | MAPE   35.08 % | R2 log density 0.9218
+10:29:33 INFO   1980 test_excluded_t070    199 counties | MdAPE  34.53 % | MAPE   66.39 % | R2 log density 0.8198
+10:29:33 INFO   1980 test_ctype_rural      518 counties | MdAPE  26.23 % | MAPE   46.00 % | R2 log density 0.8746
+10:29:33 INFO   1980 test_ctype_urban      104 counties | MdAPE  25.65 % | MAPE   40.61 % | R2 log density 0.8020
+10:29:33 INFO   2010 test                  622 counties | MdAPE  25.12 % | MAPE   45.06 % | R2 log density 0.9188 (reported test_r2: 0.9188)
+10:29:33 INFO   2010 cv                   2487 counties | MdAPE  25.76 % | MAPE   41.73 % | R2 log density 0.9135 (reported oof_pooled_r2: 0.9135)
+10:29:33 INFO   2010 test_all              622 counties | MdAPE  25.12 % | MAPE   45.06 % | R2 log density 0.9188 (reported test_r2: 0.9188)
+10:29:33 INFO   2010 test_kept_t070        423 counties | MdAPE  21.23 % | MAPE   34.47 % | R2 log density 0.9313
+10:29:33 INFO   2010 test_excluded_t070    199 counties | MdAPE  36.02 % | MAPE   67.56 % | R2 log density 0.8373
+10:29:33 INFO   2010 test_ctype_rural      483 counties | MdAPE  26.94 % | MAPE   48.38 % | R2 log density 0.8739
+10:29:33 INFO   2010 test_ctype_urban      139 counties | MdAPE  18.11 % | MAPE   33.53 % | R2 log density 0.8734
+10:29:33 INFO 1940 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                     version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+    Dasy_CONUS_RF_v3_all_nby    rf        0.4858      0.8749   0.8858         615       0.8858         25.3039        41.3133         7350              74          40.1334           40.9363             40.1334              NaN               252.5606              86.915           504          0          173.7
+ Dasy_CONUS_RF_v3_all_nby_ct    rf        0.4871      0.8744   0.8784         615       0.8784         25.3840        43.1665         7350              74          44.9953           44.8162             44.9953              NaN               515.2685              86.915           504          0          202.6
+Dasy_CONUS_RF_v3_all_nby_ctf    rf        0.4854      0.8752   0.8842         615       0.8842         26.1470        41.3963         7350              74          40.4979           40.9359             40.4979              NaN               285.5460              86.915           504          0          678.5
+10:29:33 INFO 1980 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                     version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+    Dasy_CONUS_RF_v3_all_nby    rf        0.4948      0.9033   0.9082         622       0.9082         26.3612        45.3952        44586            1772          26.9101           26.7300             25.9658          71.6805                30.1984             79.9093           443          0          169.9
+ Dasy_CONUS_RF_v3_all_nby_ct    rf        0.4797      0.9092   0.9086         622       0.9086         27.0091        45.2154        44586            1772          36.4261           35.1928             35.3270          80.0487                71.9363             79.9093           443          0          520.9
+Dasy_CONUS_RF_v3_all_nby_ctf    rf        0.4872      0.9064   0.9063         622       0.9063         26.0082        45.0966        44586            1772          32.3935           31.1469             31.2553          78.9111                51.1971             79.9093           443          0          578.2
+10:29:33 INFO 2010 (MdAPE / MAE: tracts; no_gap = BUI gap counties left out):
+                     version model  cv_rmse_mean  cv_r2_mean  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  tract_all_n  tract_counties  tract_all_mdape  tract_test_mdape  tract_no_gap_mdape  tract_gap_mdape  tract_dens_0_50_mdape  baseline_all_mdape  gap_counties  mass_fail  train_seconds
+    Dasy_CONUS_RF_v3_all_nby    rf        0.5059      0.9124   0.9169         622       0.9169         25.0428        45.6740        72243            3109          24.8967           25.3091             24.0089          52.1228                20.7234             74.5158           416          0          164.4
+ Dasy_CONUS_RF_v3_all_nby_ct    rf        0.5043      0.9133   0.9176         622       0.9176         25.5726        43.8568        72243            3109          32.0273           32.1720             31.1627          58.8685                41.0665             74.5158           416          0          159.4
+Dasy_CONUS_RF_v3_all_nby_ctf    rf        0.5034      0.9133   0.9188         622       0.9188         25.1244        45.0585        72243            3109          24.8795           25.2250             24.0093          52.6654                21.4753             74.5158           416          0          172.1
+10:29:33 INFO chosen hyperparameters:
+ year                      version                                                                                                                                                                                 best_params
+ 1940     Dasy_CONUS_RF_v3_all_nby                                                                                                         {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 1940  Dasy_CONUS_RF_v3_all_nby_ct {"rural": {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}, "urban": {"max_depth": 30, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 400}}
+ 1940 Dasy_CONUS_RF_v3_all_nby_ctf                                                                                                          {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}
+ 1980     Dasy_CONUS_RF_v3_all_nby                                                                                                         {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 1980  Dasy_CONUS_RF_v3_all_nby_ct {"rural": {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 761}, "urban": {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}}
+ 1980 Dasy_CONUS_RF_v3_all_nby_ctf                                                                                                     {"max_depth": null, "max_features": "sqrt", "min_samples_leaf": 1, "n_estimators": 576}
+ 2010     Dasy_CONUS_RF_v3_all_nby                                                                                                         {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+ 2010  Dasy_CONUS_RF_v3_all_nby_ct {"rural": {"max_depth": 20, "max_features": 0.5, "min_samples_leaf": 1, "n_estimators": 204}, "urban": {"max_depth": 10, "max_features": 0.75, "min_samples_leaf": 3, "n_estimators": 545}}
+ 2010 Dasy_CONUS_RF_v3_all_nby_ctf                                                                                                         {"max_depth": 20, "max_features": 0.75, "min_samples_leaf": 2, "n_estimators": 397}
+10:29:33 INFO county TEST, before allocation (main = test_all, every TEST county of the split; kept / excluded labelled; test_r2 = the model's own reported TEST set):
+ year                      version  test_r2  test_all_n  test_all_r2  test_all_mdape  test_all_mape  test_kept_t070_n  test_kept_t070_r2  test_kept_t070_mdape  test_kept_t070_mape  test_excluded_t070_n  test_excluded_t070_r2  test_excluded_t070_mdape  test_excluded_t070_mape
+ 1940     Dasy_CONUS_RF_v3_all_nby    0.886         615        0.886          25.304         41.313               417              0.894                23.837               38.204                   198                  0.825                    28.578                   47.862
+ 1940  Dasy_CONUS_RF_v3_all_nby_ct    0.878         615        0.878          25.384         43.167               417              0.887                22.484               39.665                   198                  0.814                    30.595                   50.540
+ 1940 Dasy_CONUS_RF_v3_all_nby_ctf    0.884         615        0.884          26.147         41.396               417              0.893                24.133               38.064                   198                  0.822                    28.982                   48.415
+ 1980     Dasy_CONUS_RF_v3_all_nby    0.908         622        0.908          26.361         45.395               423              0.927                22.824               33.477                   199                  0.814                    33.954                   70.729
+ 1980  Dasy_CONUS_RF_v3_all_nby_ct    0.909         622        0.909          27.009         45.215               423              0.921                23.502               35.453                   199                  0.831                    32.371                   65.966
+ 1980 Dasy_CONUS_RF_v3_all_nby_ctf    0.906         622        0.906          26.008         45.097               423              0.922                24.658               35.080                   199                  0.820                    34.528                   66.387
+ 2010     Dasy_CONUS_RF_v3_all_nby    0.917         622        0.917          25.043         45.674               423              0.930                21.407               35.077                   199                  0.833                    37.950                   68.200
+ 2010  Dasy_CONUS_RF_v3_all_nby_ct    0.918         622        0.918          25.573         43.857               423              0.927                22.545               34.005                   199                  0.842                    36.961                   64.799
+ 2010 Dasy_CONUS_RF_v3_all_nby_ctf    0.919         622        0.919          25.124         45.059               423              0.931                21.225               34.474                   199                  0.837                    36.022                   67.558
+10:29:33 INFO tract MdAPE (%) by part (gap = BUI gap counties, dens_* = observed people / km2):
+ year                      version   all  test  no_gap   gap  kept_t070  excluded_t070  dens_0_50  dens_50_500  dens_500_2000  dens_2000_plus
+ 1940     Dasy_CONUS_RF_v3_all_nby 40.13 40.94   40.13   NaN      40.13            NaN     252.56        95.71          45.94           35.87
+ 1940  Dasy_CONUS_RF_v3_all_nby_ct 45.00 44.82   45.00   NaN      45.00            NaN     515.27       116.49          40.21           42.16
+ 1940 Dasy_CONUS_RF_v3_all_nby_ctf 40.50 40.94   40.50   NaN      40.50            NaN     285.55       101.30          43.44           36.14
+ 1980     Dasy_CONUS_RF_v3_all_nby 26.91 26.73   25.97 71.68      25.78          59.57      30.20        26.10          24.89           28.98
+ 1980  Dasy_CONUS_RF_v3_all_nby_ct 36.43 35.19   35.33 80.05      35.00          72.86      71.94        35.88          35.22           33.04
+ 1980 Dasy_CONUS_RF_v3_all_nby_ctf 32.39 31.15   31.26 78.91      31.09          66.24      51.20        31.93          30.19           31.73
+ 2010     Dasy_CONUS_RF_v3_all_nby 24.90 25.31   24.01 52.12      23.93          37.39      20.72        22.09          23.28           32.29
+ 2010  Dasy_CONUS_RF_v3_all_nby_ct 32.03 32.17   31.16 58.87      30.91          47.58      41.07        30.46          27.65           35.46
+ 2010 Dasy_CONUS_RF_v3_all_nby_ctf 24.88 25.23   24.01 52.67      23.89          37.61      21.48        21.86          23.05           31.96
+10:29:33 INFO by county type (county TEST before allocation; tract MdAPE %):
+ year                      version  test_ctype_rural_n  test_ctype_rural_mdape  test_ctype_urban_n  test_ctype_urban_mdape  tract_ctype_rural_n  tract_ctype_rural_mdape  tract_ctype_urban_n  tract_ctype_urban_mdape  tract_ctype_none_n
+ 1940     Dasy_CONUS_RF_v3_all_nby                 541                  25.321                  74                  24.381                  614                   36.677                 6736                   40.526                   0
+ 1940  Dasy_CONUS_RF_v3_all_nby_ct                 541                  24.632                  74                  28.833                  614                   58.099                 6736                   44.029                   0
+ 1940 Dasy_CONUS_RF_v3_all_nby_ctf                 541                  26.119                  74                  26.271                  614                   37.060                 6736                   40.886                   0
+ 1980     Dasy_CONUS_RF_v3_all_nby                 518                  26.566                 104                  23.521                12223                   23.871                32363                   28.036                   0
+ 1980  Dasy_CONUS_RF_v3_all_nby_ct                 518                  26.784                 104                  28.024                12223                   54.301                32363                   31.091                   0
+ 1980 Dasy_CONUS_RF_v3_all_nby_ctf                 518                  26.231                 104                  25.650                12223                   32.999                32363                   32.054                   0
+ 2010     Dasy_CONUS_RF_v3_all_nby                 483                  27.241                 139                  19.794                21114                   20.659                51129                   26.617                   0
+ 2010  Dasy_CONUS_RF_v3_all_nby_ct                 483                  26.879                 139                  21.678                21114                   44.192                51129                   28.466                   0
+ 2010 Dasy_CONUS_RF_v3_all_nby_ctf                 483                  26.943                 139                  18.113                21114                   21.252                51129                   26.284                   0
+10:29:33 INFO mass check (reallocation_qa.csv, tolerance 1e-06): 0 county-years fail; years with a failure: none
+10:29:33 INFO wrote results/validation/conus/county_type/model_comparison.csv (9 rows)
+10:29:33 INFO DONE
+== done 2026-12-07T10:29:33-07:00

@@ -1,0 +1,17 @@
+== job 37080872 (kept_years_check) on c3cpu-e2-u9 at 2026-12-07T10:29:23-07:00
+== cores=1 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  args: --json logs/conus_countytype_kept.json
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1940/features/county_features.csv
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1980/features/county_features.csv
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y2010/features/county_features.csv
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+MATCH file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif
+KEPT YEARS OK: 11 items (years [])
+== done 2026-12-07T10:30:02-07:00

@@ -1,0 +1,12 @@
+09:12:13 INFO arg mode = config
+09:12:13 INFO arg config = configs/external_grids.yaml
+09:12:13 INFO arg data_root = None
+09:12:13 INFO arg dasym_root = None
+09:12:13 INFO arg cutout_root = None
+09:12:13 INFO arg tract_dir = None
+09:12:13 INFO arg hisdac_dir = None
+09:12:13 INFO arg out_dir = results/validation/conus/county_type
+09:12:13 INFO arg workers = 1
+09:12:13 INFO arg block_rows = None
+09:12:13 INFO arg check = False
+09:12:13 INFO CONFIG OK: ['Dasy_CONUS_RF_v3_all_nby_ct', 'Dasy_CONUS_RF_v3_all_nby_ctf'] = v5.7's eras ['Y1940', 'Y1980', 'Y2010'] + {'ct': 'mode separate', 'ctf': ['ctype']}; other settings = v5.7's; county_type blocks = source Dasy_CONUS_RF_v3_all_nby_plc plural, results/validation/conus/county_type

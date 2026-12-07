@@ -1,0 +1,38 @@
+JobID                       JobName      State    Elapsed     MaxRSS  ReqCPUS   TotalCPU 
+------------ ---------------------- ---------- ---------- ---------- -------- ---------- 
+37080863                county_type  COMPLETED   00:08:38                   8  22:01.193 
+37080863.ba+                  batch  COMPLETED   00:08:38   7551324K        8  22:01.192 
+37080863.ex+                 extern  COMPLETED   00:08:38       256K        8  00:00.001 
+37080864        dasymetric_features  COMPLETED   00:11:13                   6  03:17.537 
+37080864.ba+                  batch  COMPLETED   00:11:13  10249876K        6  03:17.536 
+37080864.ex+                 extern  COMPLETED   00:11:13       256K        6  00:00.001 
+37080865           dasymetric_train  COMPLETED   00:15:50                  16  49:25.998 
+37080865.ba+                  batch  COMPLETED   00:15:50   7009772K       16  49:25.997 
+37080865.ex+                 extern  COMPLETED   00:15:50          0       16  00:00.001 
+37080866         dasymetric_predict  COMPLETED   00:13:00                  32   01:13:30 
+37080866.ba+                  batch  COMPLETED   00:13:00  13672000K       32   01:13:30 
+37080866.ex+                 extern  COMPLETED   00:13:00       256K       32  00:00.001 
+37080867             validate_tract  COMPLETED   00:07:38                   8  06:25.453 
+37080867.ba+                  batch  COMPLETED   00:07:38     16293M        8  06:25.452 
+37080867.ex+                 extern  COMPLETED   00:07:38       256K        8  00:00.001 
+37080868        dasymetric_features  COMPLETED   00:09:26                   6  03:02.575 
+37080868.ba+                  batch  COMPLETED   00:09:26  10250208K        6  03:02.573 
+37080868.ex+                 extern  COMPLETED   00:09:26          0        6  00:00.001 
+37080869           dasymetric_train  COMPLETED   00:25:22                  16  55:58.491 
+37080869.ba+                  batch  COMPLETED   00:25:22   8036712K       16  55:58.490 
+37080869.ex+                 extern  COMPLETED   00:25:22       256K       16  00:00.001 
+37080870         dasymetric_predict  COMPLETED   00:13:10                  32   01:28:39 
+37080870.ba+                  batch  COMPLETED   00:13:10  13908904K       32   01:28:39 
+37080870.ex+                 extern  COMPLETED   00:13:10          0       32  00:00.001 
+37080871             validate_tract  COMPLETED   00:04:58                   8  03:39.060 
+37080871.ba+                  batch  COMPLETED   00:04:58  16782868K        8  03:39.058 
+37080871.ex+                 extern  COMPLETED   00:04:58       256K        8  00:00.001 
+37080872           kept_years_check  COMPLETED   00:00:42                   1  00:03.487 
+37080872.ba+                  batch  COMPLETED   00:00:42       181M        1  00:03.486 
+37080872.ex+                 extern  COMPLETED   00:00:43       288K        1  00:00.001 
+37080873                county_type  COMPLETED   00:05:23                  12  05:18.830 
+37080873.ba+                  batch  COMPLETED   00:05:23  26357568K       12  05:18.829 
+37080873.ex+                 extern  COMPLETED   00:05:23          0       12  00:00.001 
+37080874             compare_models  COMPLETED   00:00:16                   1  00:03.142 
+37080874.ba+                  batch  COMPLETED   00:00:16    209248K        1  00:03.141 
+37080874.ex+                 extern  COMPLETED   00:00:16       284K        1  00:00.001 

@@ -1,0 +1,166 @@
+Job ID: 37080863
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+
+-------- CPU Metrics --------
+CPU Utilized: 00:22:01
+CPU Efficiency: 31.88% of 01:09:04 core-walltime
+Job Wall-clock time: 00:08:38
+Memory Utilized: 7.20 GiB
+Memory Efficiency: 24.01% of 30.00 GiB (3.75 GiB/core)
+
+Job ID: 37080864
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 6
+
+-------- CPU Metrics --------
+CPU Utilized: 00:03:18
+CPU Efficiency: 4.90% of 01:07:18 core-walltime
+Job Wall-clock time: 00:11:13
+Memory Utilized: 9.78 GiB
+Memory Efficiency: 43.44% of 22.50 GiB (3.75 GiB/core)
+
+Job ID: 37080865
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+
+-------- CPU Metrics --------
+CPU Utilized: 00:49:26
+CPU Efficiency: 19.51% of 04:13:20 core-walltime
+Job Wall-clock time: 00:15:50
+Memory Utilized: 6.69 GiB
+Memory Efficiency: 11.14% of 60.00 GiB (3.75 GiB/core)
+
+Job ID: 37080866
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 32
+
+-------- CPU Metrics --------
+CPU Utilized: 01:13:30
+CPU Efficiency: 17.67% of 06:56:00 core-walltime
+Job Wall-clock time: 00:13:00
+Memory Utilized: 13.04 GiB
+Memory Efficiency: 10.87% of 120.00 GiB (3.75 GiB/core)
+
+Job ID: 37080867
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+
+-------- CPU Metrics --------
+CPU Utilized: 00:06:25
+CPU Efficiency: 10.51% of 01:01:04 core-walltime
+Job Wall-clock time: 00:07:38
+Memory Utilized: 15.91 GiB
+Memory Efficiency: 53.04% of 30.00 GiB (3.75 GiB/core)
+
+Job ID: 37080868
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 6
+
+-------- CPU Metrics --------
+CPU Utilized: 00:03:03
+CPU Efficiency: 5.39% of 00:56:36 core-walltime
+Job Wall-clock time: 00:09:26
+Memory Utilized: 9.78 GiB
+Memory Efficiency: 43.45% of 22.50 GiB (3.75 GiB/core)
+
+Job ID: 37080869
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 16
+
+-------- CPU Metrics --------
+CPU Utilized: 00:55:58
+CPU Efficiency: 13.79% of 06:45:52 core-walltime
+Job Wall-clock time: 00:25:22
+Memory Utilized: 7.66 GiB
+Memory Efficiency: 12.77% of 60.00 GiB (3.75 GiB/core)
+
+Job ID: 37080870
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 32
+
+-------- CPU Metrics --------
+CPU Utilized: 01:28:40
+CPU Efficiency: 21.04% of 07:01:20 core-walltime
+Job Wall-clock time: 00:13:10
+Memory Utilized: 13.26 GiB
+Memory Efficiency: 11.05% of 120.00 GiB (3.75 GiB/core)
+
+Job ID: 37080871
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 8
+
+-------- CPU Metrics --------
+CPU Utilized: 00:03:39
+CPU Efficiency: 9.19% of 00:39:44 core-walltime
+Job Wall-clock time: 00:04:58
+Memory Utilized: 16.01 GiB
+Memory Efficiency: 53.35% of 30.00 GiB (3.75 GiB/core)
+
+Job ID: 37080872
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Cores: 1
+
+-------- CPU Metrics --------
+CPU Utilized: 00:00:03
+CPU Efficiency: 7.14% of 00:00:42 core-walltime
+Job Wall-clock time: 00:00:42
+Memory Utilized: 181.00 MiB
+Memory Efficiency: 4.71% of 3.75 GiB (3.75 GiB/core)
+
+Job ID: 37080873
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 12
+
+-------- CPU Metrics --------
+CPU Utilized: 00:05:19
+CPU Efficiency: 8.23% of 01:04:36 core-walltime
+Job Wall-clock time: 00:05:23
+Memory Utilized: 25.14 GiB
+Memory Efficiency: 55.86% of 45.00 GiB (3.75 GiB/core)
+
+Job ID: 37080874
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Cores: 1
+
+-------- CPU Metrics --------
+CPU Utilized: 00:00:03
+CPU Efficiency: 18.75% of 00:00:16 core-walltime
+Job Wall-clock time: 00:00:16
+Memory Utilized: 204.34 MiB
+Memory Efficiency: 5.32% of 3.75 GiB (3.75 GiB/core)
+

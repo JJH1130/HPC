@@ -1,0 +1,108 @@
+{
+  "model": "rf",
+  "version": "Dasy_CONUS_RF_v3_all_nby_ct",
+  "era": "Y1940",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby"
+  ],
+  "county_type": {
+    "mode": "separate",
+    "source": "Dasy_CONUS_RF_v3_all_nby_plc",
+    "column": "plural",
+    "t": 0.729454259794867,
+    "min_train": 250
+  },
+  "n_rows": 2471,
+  "n_counties": 2471,
+  "n_years": 1,
+  "cv": "combined out-of-fold predictions of the 2 type models (5 folds, split table conus_split.csv by GISJOIN)",
+  "scoring": "neg_root_mean_squared_error",
+  "n_candidates": 60,
+  "best_params": {
+    "urban": {
+      "max_depth": 30,
+      "max_features": 0.5,
+      "min_samples_leaf": 1,
+      "n_estimators": 400
+    },
+    "rural": {
+      "max_depth": 20,
+      "max_features": 0.75,
+      "min_samples_leaf": 2,
+      "n_estimators": 397
+    }
+  },
+  "cv_rmse_mean": 0.4870814322425905,
+  "cv_rmse_sd": 0.01000659737576224,
+  "cv_rmse_folds": [
+    0.48756235496885414,
+    0.4777184652365071,
+    0.4743011819893036,
+    0.5006329856021055,
+    0.4951921734161821
+  ],
+  "cv_r2_mean": 0.8743867165084855,
+  "cv_r2_sd": 0.009402880899955106,
+  "cv_r2_folds": [
+    0.8719313528030221,
+    0.8671374912803996,
+    0.8837088497073334,
+    0.886754057573169,
+    0.8624018311785039
+  ],
+  "oof_pooled_rmse": 0.48717186104100313,
+  "oof_pooled_r2": 0.8752133432498228,
+  "y_sd": 1.3791075018800703,
+  "target": "log(pop / (0.0625 x unmasked cells))",
+  "types": {
+    "urban": {
+      "n_rows": 299,
+      "n_counties": 299,
+      "best_params": {
+        "max_depth": 30,
+        "max_features": 0.5,
+        "min_samples_leaf": 1,
+        "n_estimators": 400
+      },
+      "cv_rmse_mean": 0.5678190620587971,
+      "cv_r2_mean": 0.8318271012440739,
+      "oof_pooled_rmse": 0.5731765425874114,
+      "oof_pooled_r2": 0.847586127741993,
+      "n_test_rows": 74,
+      "test_rmse": 0.5446008791888973,
+      "test_r2": 0.8063024255873609,
+      "train_seconds": 48.0
+    },
+    "rural": {
+      "n_rows": 2172,
+      "n_counties": 2172,
+      "best_params": {
+        "max_depth": 20,
+        "max_features": 0.75,
+        "min_samples_leaf": 2,
+        "n_estimators": 397
+      },
+      "cv_rmse_mean": 0.4736118504451799,
+      "cv_r2_mean": 0.8359401448824734,
+      "oof_pooled_rmse": 0.47411224877922997,
+      "oof_pooled_r2": 0.8369629997941022,
+      "n_test_rows": 541,
+      "test_rmse": 0.4789659122306802,
+      "test_r2": 0.8558938213919137,
+      "train_seconds": 151.5
+    }
+  },
+  "n_test_rows": 615,
+  "n_test_counties": 615,
+  "test_rmse": 0.48733151500184696,
+  "test_r2": 0.8783742394063814,
+  "train_seconds": 202.6
+}

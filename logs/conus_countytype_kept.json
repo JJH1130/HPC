@@ -1,0 +1,60 @@
+{
+ "years": [],
+ "items": {
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif",
+   "value": "874965c4c381377af0abeed0bc62154052b7d80ad67349f04424ca868b787e28"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1940/features/county_features.csv": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1940/features/county_features.csv",
+   "value": "bc4e75adf80086674aa02915b76756a79965b79bd60600b69f6c78b0d49b9896"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif",
+   "value": "cce9073210afaa8ddece0cdd6ada134a60e4b4700f50592e1bfe915a6e51ab09"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1980/features/county_features.csv": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1980/features/county_features.csv",
+   "value": "dd62193717ea99ab4602e0aec5c0a6d719542caa02d4ba8bb13fb92c7dd1d9b1"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif",
+   "value": "a4d6f6e55d8c6a67e0d39d4b5796cf396653245f5a946e865df585d7ffc6c8b7"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y2010/features/county_features.csv": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y2010/features/county_features.csv",
+   "value": "fb64f35a23426f6b5a65a6e3d0c82f198feaa620a45e4bc64898ed13138b70a0"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif",
+   "value": "46a340a54a04f4d50c506052384da1c551eafb0db83e686d2c96e1fe5bc7a3a0"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif",
+   "value": "2a830f7425baee50f23f471571d9fdb6541f7eb555edd285557b36cc23768f08"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif",
+   "value": "197d5b63c972becb41951a4c748a0f368e29888c06bb952fa73f91a926e8ed26"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif",
+   "value": "95b36eae8f8578b170ff71bf5adc47f5f11af5d743df1e6060afbefe8c105e64"
+  },
+  "file /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif": {
+   "kind": "sha256",
+   "path": "/scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif",
+   "value": "e5c2b6d2a3aae19380a150cf9a97e5997c8e1fe6b3a79434e0f35a4451dac609"
+  }
+ }
+}

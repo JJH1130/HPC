@@ -1,0 +1,51 @@
+== job 37080863 (county_type) on c3cpu-c13-u7-2 at 2026-12-07T09:15:48-07:00
+== cores=8 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 8  mode classify  args: 
+09:17:39 INFO arg mode = classify
+09:17:39 INFO arg config = configs/external_grids.yaml
+09:17:39 INFO arg data_root = /projects/jaju1407/data/raw/external
+09:17:39 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+09:17:39 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+09:17:39 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+09:17:39 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+09:17:39 INFO arg out_dir = results/validation/conus/county_type
+09:17:39 INFO arg workers = 8
+09:17:39 INFO arg block_rows = None
+09:17:39 INFO arg check = False
+09:17:39 INFO   input zones          /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+09:17:39 INFO   input zones_csv      /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+09:17:39 INFO   input v57            /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+09:17:39 INFO   input v57_features   /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/Y2010/features/county_features.csv
+09:17:39 INFO   input source_1940    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1940/features/county_features.csv
+09:17:39 INFO   input source_1980    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y1980/features/county_features.csv
+09:17:39 INFO   input source_2010    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_plc/Y2010/features/county_features.csv
+09:17:39 INFO   input ghs_pop        /projects/jaju1407/data/raw/external/ghs_pop/GHS_POP_E2010_GLOBE_R2023A_54009_100_V1_0.tif
+09:17:39 INFO   input smod           /projects/jaju1407/data/raw/external/ghs_smod/GHS_SMOD_E2010_GLOBE_R2023A_54009_1000_V2_0.tif
+09:17:39 INFO   input split          configs/conus_split.csv
+09:17:39 INFO CAVEAT what Siqiao's PLURAL grid index3 is (PLURAL-1 / -2, scaled across years or per year) is unknown; one t for every year assumes PLURAL-1 scaled across years
+09:17:39 INFO RULE county class 2010 (fixed before any model result): DEGURBA level 1 on GHS-POP 2010 over the v5.7 mask cells (scheme A block classes of GHS-SMOD 2010): >= 50 % of the county's GHS people on urban-centre cells -> city, else >= 50 % on rural cells -> rural, else town_suburb; no GHS people -> no_ghs (left out of s)
+09:17:39 INFO RULE type: s = share of ('city', 'town_suburb') among the used counties of v5.7's 2010 era; t = smallest Dasy_CONUS_RF_v3_all_nby_plc plural with share(<= t) >= s (inverted cdf); urban = plural <= t, else rural; the same t for [1940, 1980, 2010]
+09:17:59 INFO   grid 11615 x 18459, 23 strips of 512 rows, 8 workers, 3109 used counties
+09:24:03 INFO   GHS-POP 2010 people on mask cells 308715201, outside 44959308; mask cells without a used county 0; SMOD codes {10: 55090471, 11: 148750339, 12: 6879138, 13: 485240, 21: 1818274, 22: 216643, 23: 247456, 30: 913724}
+09:24:03 INFO   DEGURBA 2010 classes over the 3109 used counties: {'rural': 2357, 'town_suburb': 655, 'city': 97}
+09:24:11 INFO THRESHOLD s = 0.241878 (752 of 3109 counties city / town_suburb; 0 no_ghs left out) -> t = 0.729454259794867 (plural 2010; share(<= t) = 0.241878)
+09:24:11 INFO   TYPES 1940: {'rural': 2714, 'urban': 373} (t = 0.729454)
+09:24:11 INFO   TYPES 1980: {'rural': 2571, 'urban': 535} (t = 0.729454)
+09:24:11 INFO   TYPES 2010: {'rural': 2357, 'urban': 752} (t = 0.729454)
+09:24:12 INFO AGREEMENT 2010 PLURAL type (rows) x DEGURBA class (columns), counties:
+degurba_class  city + town_suburb   rural
+plural_type                              
+urban                       448.0   304.0
+rural                       304.0  2053.0
+  agreement 0.8044 (3109 counties)
+09:24:12 INFO TRAIN COUNTIES per year and type (guard >= 250):
+type  urban   rural
+year               
+1940  299.0  2172.0
+1980  431.0  2053.0
+2010  613.0  1874.0
+09:24:12 INFO wrote results/validation/conus/county_type (county_type.csv, threshold.csv), 393 s
+09:24:12 INFO GUARD OK: every type has >= 250 TRAIN counties in [1940, 1980, 2010]
+09:24:12 INFO DONE
+== done 2026-12-07T09:24:13-07:00

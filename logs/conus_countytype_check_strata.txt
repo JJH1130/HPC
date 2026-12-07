@@ -1,0 +1,58 @@
+== job local () on login-ci4 at 2026-12-07T09:12:21-07:00
+== cores=1 gpus=none restart=0
+== git 8928e0c
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 1  mode strata  args: --check
+09:12:25 INFO arg mode = strata
+09:12:25 INFO arg config = configs/external_grids.yaml
+09:12:25 INFO arg data_root = /projects/jaju1407/data/raw/external
+09:12:25 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+09:12:25 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+09:12:25 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+09:12:25 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+09:12:25 INFO arg out_dir = results/validation/conus/county_type
+09:12:25 INFO arg workers = 1
+09:12:25 INFO arg block_rows = None
+09:12:25 INFO arg check = True
+09:12:25 INFO   input 1940 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_1940.tif  (made by this chain)
+09:12:25 INFO   input 1940 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_1940.tif  (made by this chain)
+09:12:25 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+09:12:25 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+09:12:25 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+09:12:25 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+09:12:25 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+09:12:25 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+09:12:25 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+09:12:25 INFO   input 1980 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_1980.tif  (made by this chain)
+09:12:25 INFO   input 1980 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_1980.tif  (made by this chain)
+09:12:25 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+09:12:25 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+09:12:25 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+09:12:25 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+09:12:25 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+09:12:25 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+09:12:25 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+09:12:25 INFO   input 2010 score ct        /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/predictions/pop_2010.tif  (made by this chain)
+09:12:25 INFO   input 2010 score ctf       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ctf/predictions/pop_2010.tif  (made by this chain)
+09:12:25 INFO   input 2010 score ntl       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntl/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 score ntlv2     /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 score pq5       /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 score pq5ntl    /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 score pq5ntlv2  /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+09:12:25 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+09:12:25 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+09:12:25 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+09:12:25 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+09:12:25 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+09:12:25 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+09:12:25 INFO   input county_type   results/validation/conus/county_type/county_type.csv
+09:12:25 INFO   input threshold     results/validation/conus/county_type/threshold.csv
+09:12:25 INFO   input breaks        results/validation/conus/strata/breaks.csv
+09:12:25 INFO   input s3_chosen     results/validation/conus/strata3/chosen_by_year.csv
+09:12:25 INFO   input s3_test       results/validation/conus/strata3/test_metrics.csv
+09:12:25 INFO   input split         configs/conus_split.csv
+09:12:25 INFO   input exclusions    results/hisdac_uncertainty/excluded_counties_t070.csv
+09:12:25 INFO   input county_class  results/validation/conus/missed_cells_1980/county_missed_1980.csv
+09:12:25 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+09:12:25 INFO CHECK OK: county type strata inputs for [1940, 1980, 2010], candidates {1940: ['ct', 'ctf'], 1980: ['ct', 'ctf'], 2010: ['ct', 'ctf', 'ntl', 'ntlv2']}, strata3 maps ['pq5', 'ntl', 'ntlv2', 'pq5ntl', 'pq5ntlv2'] (2010), block_rows 512
+== done 2026-12-07T09:12:26-07:00
