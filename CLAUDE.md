@@ -175,7 +175,7 @@ its type model), mode feature = cell / county feature `ctype` (1 urban); configs
 `configs/external_grids.yaml`; `sbatch/county_type.sh classify|strata`): `config` (CONFIG OK), `classify` (2010 DEGURBA level 1 county class from
 GHS-POP / GHS-SMOD 2010 as `missed_cells`, s = city + town_suburb share, t = inverted-cdf s quantile of the plc county PLURAL, same t for every
 year, guard -> `county_type.csv`, `threshold.csv`), `strata` (county type x cell group = 6 strata, strata3 selection on TRAIN tracts, TEST
-parts + `ctype_*`, strata3's 2010 sets recomputed = its file else stop) -> `results/validation/conus/county_type/`. `src/validation/shap_figures.py` (local, tracked files only: `--versions V=LABEL ... --years ... --out`; per year one
+parts + `ctype_*`, strata3's 2010 sets recomputed = its file else stop) -> `results/validation/conus/county_type/`. `src/validation/region_residuals.py` (local, tracked files only; diagnosis, Stefan meeting 2026-12-08 point 4): a version's county CV / TEST residuals (log density) by Census region and 1980 DEGURBA county class per year -> `results/validation/conus/region_residuals/`. `src/validation/shap_figures.py` (local, tracked files only: `--versions V=LABEL ... --years ... --out`; per year one
 figure, a row per version: mean |SHAP| bar + beeswarm from the era's `shap_values.csv` / `county_features.csv`, bars checked
 against `shap_importance.csv`) -> `results/validation/conus/shap_figures/` (Stefan 2026-11-17 item 3). Compute allocation: Ascent account `ucb852_asc1` (450,000 SU, approved 2026-10, **valid until 2027-10-05**); every
 `sbatch/*.sh` has `#SBATCH --account=ucb852_asc1` (renew or remove the line before it expires). Publications must include the Alpine

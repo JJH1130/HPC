@@ -1966,6 +1966,24 @@ urban counties 373 / 535 / 752 (1940 / 1980 / 2010); PLURAL type vs DEGURBA agre
 - Reading: modelling county types separately does not help; as a within-stratum score the urban-built ct model adds at
   most a few tenths of a pp. Before 1990 the gain is 0.24 pp (1980) / none (1940).
 
+## County residuals by region (diagnosis, 2026-12-09; Stefan meeting 2026-12-08 point 4)
+
+`src/validation/region_residuals.py` (local, tracked files): v5.7 county residuals r = prediction - census (log
+density) of CV (out of fold) and TEST counties by Census region and by the 1980 DEGURBA county class, 13 years ->
+`results/validation/conus/region_residuals/region_residuals.csv` + `region_bias.png`. No model, no selection.
+
+- Region: small biases next to RMSE 0.42-0.77. CV: West +0.11 to +0.14 in 1900-1940 (t 2.3-4.2) falling to -0.04 in
+  2020; South -0.03 to -0.08 (t up to -4.9 in 1930-1940); Midwest +0.01 to +0.05; Northeast -0.06 to 0.00 (|t| <= 1.5).
+  TEST West +0.18 (1900) -> -0.14 (2020). CV RMSE is highest in the West (0.55-0.77) and, before 1960, the Northeast.
+- County class (1980 GHS): city -0.35 to -0.73, town_suburb -0.08 to -0.25, rural +0.03 to +0.09 in every year. Not a
+  clean model bias: the class is built from GHS population, so it sorts counties by density, and grouping by a
+  density-related label shows the shrinkage of any regression towards the mean (dense groups under, sparse over).
+  Region is not density-derived, so its pattern is the cleaner signal.
+- County bias does not reach the final cells: the allocation rescales every county to its census total; it matters
+  for model quality and for which cells get weight only through the cell predictions.
+- Reading: a regional pattern exists but is small and mostly the West drifting from over- to underprediction; a region
+  feature (no loss of TRAIN counties) is the first option to try if a regional split is pursued.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
