@@ -1,12 +1,22 @@
 # Where we stopped (2026-12-09)
 
 Meeting with Stefan held 2026-12-08 MT; points in `docs/open_items.md` (2026-12-09 row). Plan for the week, in order:
-1. Accuracy trend by county type (urban / peri / rural) 1900-2020: county-model metrics (all TEST counties, every year)
-   next to tract metrics, from tracked results (local). Decide the county type for years without PLURAL first.
+1. County PLURAL computed directly per county and year (PLURAL-1 terms: census population, density, distances to the
+   nearest place of each size class; formula from `PLURAL_indices_documentation.pdf`; places 1930-2018 from the PLURAL
+   2023 points, 1900-1920 need NHGIS place tables) -> county type in 3 classes per year (checked against Siqiao's grid
+   county means in 1940 / 1980 / 2010) -> accuracy trend by type 1900-2020: county-model metrics (all TEST counties)
+   next to tract metrics. Report use only: the index holds county population = the target, so not a model split
+   without a population-free variant.
 2. County CV residuals of v5.7 by Census region and year (local): only a regional pattern justifies a regional split.
 3. HISDAC completeness: NHGIS county housing units 1940-2020 vs HISDAC BUPR per county / year (register in
    data_sources.md, NHGIS extract by the user).
-4. DEGURBA vs PLURAL over the years both exist (GHS-SMOD 1975+; check which PLURAL years Siqiao has).
+4. Past validation design: (a) pseudo-past test (2010, HISDAC records removed at the past missing rate of item 3,
+   accuracy drop by urban / rural), (b) check for past sub-county counts (places 1930+, township / MCD), (c) fixed
+   tract sets (exists), (d) plausibility (unit ratios).
+5. Past-trend assumption variants from the 2010 v5.7 cells, fitted to each past county census: V0 uniform (= 2010
+   distribution, baseline; a uniform factor changes nothing after the census fit), V1 cells built by Y keep, later
+   built 0, unbuilt cells x county built-cell ratio, V2 BUI ratios, V3 V1 / V2 + item 3 completeness; vs v5.7.
+6. DEGURBA vs PLURAL over the years both exist (GHS-SMOD 1975+).
 Ch2 / Ch3 feedback from the meeting: not told yet (ask the user).
 
 (2026-12-08)
