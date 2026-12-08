@@ -1,4 +1,15 @@
-# Where we stopped (2026-12-08)
+# Where we stopped (2026-12-09)
+
+Meeting with Stefan held 2026-12-08 MT; points in `docs/open_items.md` (2026-12-09 row). Plan for the week, in order:
+1. Accuracy trend by county type (urban / peri / rural) 1900-2020: county-model metrics (all TEST counties, every year)
+   next to tract metrics, from tracked results (local). Decide the county type for years without PLURAL first.
+2. County CV residuals of v5.7 by Census region and year (local): only a regional pattern justifies a regional split.
+3. HISDAC completeness: NHGIS county housing units 1940-2020 vs HISDAC BUPR per county / year (register in
+   data_sources.md, NHGIS extract by the user).
+4. DEGURBA vs PLURAL over the years both exist (GHS-SMOD 1975+; check which PLURAL years Siqiao has).
+Ch2 / Ch3 feedback from the meeting: not told yet (ask the user).
+
+(2026-12-08)
 
 Meeting with Stefan on 2026-12-08 with two Claude Docs: "Progress since the Nov 25 meeting" (Ch1) and "Chapters 2 and 3:
 plan for discussion". Proposals from the session, to confirm in the meeting and then record (research_plan.md /
