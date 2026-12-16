@@ -2022,6 +2022,7 @@ Reading:
   areas in the past, and they say the county model holds; the within-county allocation in rural areas before 1950
   cannot be checked with tracts.
 - User decision 2026-12-17 (meeting doc): the county class for reporting = the 2010 DEGURBA class held fixed (one sourced rule); county CV MdAPE of rural counties 24.3 / 24.4 / 24.7 / 25.5 / 26.2 % (1900 / 1910 / 1940 / 1980 / 2010; city 40.2 / 40.0 / 33.5 / 29.6 / 32.3), the same reading as the PLURAL classes, which stay as a check only.
+- Direction (predicted / observed tract population, median; share over-predicted), own density class: urban 0.73 (35 %) / 0.82 (36 %) / 0.87 (35 %) / 0.88 (37 %) in 1910 / 1940 / 1980 / 2010; peri 2.18 (76 %) / 1.97 (88 %) / 1.05 / 1.05; rural 3.49 (89 %) / 2.43 (92 %) / 1.23 (76 %) / 1.11 (66 %). In the past the model spreads people too evenly inside cities (dense tracts under, low-density city-edge tracts 2-3 x over). Hypothesis, not tested: demolished core buildings are missing from HISDAC, so past core / edge BUI contrast is too weak; to check with the HISDAC completeness item.
 
 `src/validation/county_plural.py` (local; the place CSV `place_level_remoteness_all_scaled_across_years.csv` of the
 PLURAL 2023 release is an input, not tracked). County PLURAL = simple mean of the place PLURAL-1 metro-centric index
