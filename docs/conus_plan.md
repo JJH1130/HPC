@@ -2021,6 +2021,7 @@ Reading:
 - The county model for rural counties is flat (~25 %) from 1900 to 2020; county numbers are the only evidence for rural
   areas in the past, and they say the county model holds; the within-county allocation in rural areas before 1950
   cannot be checked with tracts.
+- User decision 2026-12-17 (meeting doc): the county class for reporting = the 2010 DEGURBA class held fixed (one sourced rule); county CV MdAPE of rural counties 24.3 / 24.4 / 24.7 / 25.5 / 26.2 % (1900 / 1910 / 1940 / 1980 / 2010; city 40.2 / 40.0 / 33.5 / 29.6 / 32.3), the same reading as the PLURAL classes, which stay as a check only.
 
 `src/validation/county_plural.py` (local; the place CSV `place_level_remoteness_all_scaled_across_years.csv` of the
 PLURAL 2023 release is an input, not tracked). County PLURAL = simple mean of the place PLURAL-1 metro-centric index
