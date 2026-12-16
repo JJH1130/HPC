@@ -1984,6 +1984,40 @@ density) of CV (out of fold) and TEST counties by Census region and by the 1980 
 - Reading: a regional pattern exists but is small and mostly the West drifting from over- to underprediction; a region
   feature (no loss of TRAIN counties) is the first option to try if a regional split is pursued.
 
+## Accuracy by county class over time (2026-12-17; Stefan meeting 2026-12-08, point 3)
+
+`src/validation/county_plural.py` (local; the place CSV `place_level_remoteness_all_scaled_across_years.csv` of the
+PLURAL 2023 release is an input, not tracked). County PLURAL = simple mean of the place PLURAL-1 metro-centric index
+(scaled across years) over the county's places with population > 0, as Uhl et al. (2023, section 3.3: "average place
+value per county"); metro-centric = the most robust scheme in their sensitivity analysis. PLURAL years 1930-2010, 2018;
+1900-1920 use 1930, 2020 uses 2018; counties without a place = rural. Breaks fixed once in 2010 on the DEGURBA level 1
+county shares of `county_type.csv` (city 3.0 %, town_suburb 21.0 % of 3,099 counties): t_urban = 0.4627, t_peri =
+0.6661, the same in every year. Checks: 2010 agreement with the DEGURBA class 0.823; Spearman with the county mean of
+Siqiao's grid (`_plc`) 0.869 / 0.908 / 0.927 (1940 / 1980 / 2010; population-weighted place means gave 0.82-0.85,
+equal weights 0.80-0.87). Urban / peri / rural counties: 32 / 228 / 2,555 (1900) -> 93 / 653 / 2,363 (2010).
+-> `results/validation/conus/county_plural/` (county_plural / breaks / agreement_2010 / grid_check /
+accuracy_by_class CSV + `accuracy_by_class.png`). Report use only (place population is in the index).
+
+v5.7 MdAPE (%) by class:
+
+| | rural county TEST | rural county CV | peri county CV | urban county CV | rural tracts | peri tracts | urban tracts | all tracts |
+|---|---|---|---|---|---|---|---|---|
+| 1910 | 26.6 | 25.9 | 30.9 | 43.4 | 57.8 (631) | 50.4 | 52.6 | 53.6 |
+| 1940 | 25.2 | 25.2 | 29.4 | 37.6 | 43.4 (948) | 42.2 | 36.1 | 40.4 |
+| 1980 | 26.6 | 25.8 | 24.9 | 30.9 | 25.4 (9,801) | 27.0 | 28.2 | 27.0 |
+| 2010 | 28.3 | 27.1 | 22.4 | 27.7 | 20.5 (18,336) | 24.1 | 29.4 | 24.9 |
+
+(tract counts in brackets; TEST urban counties are only 5-12 per year, so the urban county lines use CV.)
+
+- County model: rural counties flat at 25-28 % in every year 1900-2020 (TEST and CV); peri-urban improves towards the
+  present (CV 29-31 -> 22-23 %); urban counties are worst before 1950 (CV 38-63 %), as the GHS-class residuals showed
+  (density shrinkage). So the county model does not get worse in the past for rural counties.
+- Tracts: every class falls going back (rural 20.5 -> 43.4 -> 57.8 %, urban 29.4 -> 36.1 -> 52.6 %). The loss in the
+  past is in the allocation inside counties, in every class, not only in rural or sample-biased tracts; past rural
+  tracts are few (948 in 1940) and sit in the rural-class counties that had tracts.
+- Reading: the past problem is where people sit inside a county (HISDAC in the past), not the county totals; the
+  county model is not the part to change for the past. Fits the HISDAC completeness and past-trend items next.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

@@ -1,13 +1,13 @@
 # Where we stopped (2026-12-09)
 
 Meeting with Stefan held 2026-12-08 MT; points in `docs/open_items.md` (2026-12-09 row). Plan for the week, in order:
-1. County PLURAL computed directly per county and year (PLURAL-1 terms: census population, density, distances to the
+1. DONE 2026-12-17 (`conus_plan.md` "Accuracy by county class over time"; place means, not the formula). County PLURAL computed directly per county and year (PLURAL-1 terms: census population, density, distances to the
    nearest place of each size class; formula from `PLURAL_indices_documentation.pdf`; places 1930-2018 from the PLURAL
    2023 points, 1900-1920 need NHGIS place tables) -> county type in 3 classes per year (checked against Siqiao's grid
    county means in 1940 / 1980 / 2010) -> accuracy trend by type 1900-2020: county-model metrics (all TEST counties)
    next to tract metrics. Report use only: the index holds county population = the target, so not a model split
    without a population-free variant.
-2. County CV residuals of v5.7 by Census region and year (local): only a regional pattern justifies a regional split.
+2. DONE 2026-12-09 (`conus_plan.md` "County residuals by region"). County CV residuals of v5.7 by Census region and year (local): only a regional pattern justifies a regional split.
 3. HISDAC completeness: NHGIS county housing units 1940-2020 vs HISDAC BUPR per county / year (register in
    data_sources.md, NHGIS extract by the user).
 4. Past validation design: (a) pseudo-past test (2010, HISDAC records removed at the past missing rate of item 3,
