@@ -1,8 +1,11 @@
 # Where we stopped (2026-12-17)
 
 Tract classes / accuracy by class done (`conus_plan.md` "Accuracy by county class over time", redo + correction; meeting doc
-"Progress since the Dec 8 meeting"). Next: run `sbatch/hisdac_completeness.sh` (code + test written 2026-12-17), read
-`results/validation/conus/hisdac_completeness/`, report by density class.
+"Progress since the Dec 8 meeting"). Submitted 2026-12-16 MT as job 37858254 (pending behind the CURC maintenance pm-12.14, ends 2026-12-16 17:00 MT).
+When the user pushes: read logs/hisdac_completeness.37858254.out + results/validation/conus/hisdac_completeness/, report by
+density class (sanity checks first: 2010 rel = 1, known old cores vs suburbs).
+User decision 2026-12-17: from now on new code goes through a handoff to the PowerShell Claude (docs/handoff/<name>.md),
+so the design and the implementation are checked by two sessions; this session writes the design / handoff and reads results.
 
 (2026-12-09)
 
