@@ -1988,6 +1988,40 @@ density) of CV (out of fold) and TEST counties by Census region and by the 1980 
 
 **Not valid as it stands (found 2026-12-17, same day):** (1) counties without a place point were set rural, but in 1940 that includes New York / Kings / Bronx counties and DC (multi-county places such as New York city have one point, in one county); (2) the simple mean of place values is pulled to rural by many small places (Hennepin 1940 = 0.681 with Minneapolis 0.29 and 22 small places), so 18 of the 74 tracted counties of 1940 came out rural. (3) Tracts got their county's class, not their own. The numbers and the reading below are kept only as a record; to be redone.
 
+**Redo (2026-12-17, after the user's questions; the files in `county_plural/` are the redo):**
+
+- Tracts get their OWN class from observed density = pop_obs / (n_cells x 0.0625 km2), with the two tract density
+  thresholds of the 2010 / 2020 Census urban area delineation (Census Bureau 2022 blog "Redefining urban areas following
+  the 2020 Census"; 2010 UA criteria, 76 FR 53030): urban >= 1,000 people per sq mi (386.1 per km2), peri_urban >= 500
+  (193.1 per km2), rural below. Density only (no contiguity, no minimum population). DEGURBA's 1,500 / 300 thresholds are
+  for 1 km grid cells with cluster-size rules, so they were not used on tracts; a cell majority vote was rejected (area
+  based, mostly rural).
+- Counties: place-population-weighted mean of place PLURAL-1 metro-centric; no place point -> class none (not rural).
+  Breaks from the 2010 DEGURBA county shares: t_urban 0.3028, t_peri 0.6045; 2010 agreement 0.877; Spearman with the
+  grid county mean 0.821 / 0.840 / 0.845.
+- Sanity checks: 2010 Cook, Hennepin, King (WA), Harris, Shelby (TN), Los Angeles, Denver, Suffolk (MA), Wayne, Queens,
+  DC = urban; New York / Kings / Bronx = none in every year (New York city's point lies in Queens), DC none in 1940.
+  1940: Cook, LA, Suffolk, Wayne, Queens urban, but Hennepin, Harris, Shelby, Denver peri_urban (PLURAL 0.32-0.34 vs
+  t_urban 0.30: the 2010 breaks on the across-years scale put mid-size 1940 metros below urban).
+
+Tracts per own class (urban / peri / rural; share urban): 1910 1,883 / 33 / 63 (95 %), 1940 6,743 / 217 / 505 (90 %),
+1980 31,804 / 3,339 / 10,780 (69 %), 2010 45,340 / 5,617 / 21,314 (63 %). In 1940 the 505 rural-density tracts lie in
+urban (364) and peri (140) counties, none in rural counties (rural counties had 7 tracts in 1940).
+
+v5.7 tract MdAPE (%) by own class: urban 51.9 (1910) / 37.5 (1940) / 26.7 (1980) / 26.7 (2010); rural 249 / 143 / 28.8 /
+20.8; peri 118 / 97 / 25.0 / 23.1 (past rural / peri = low-density tracts inside cities, few, small denominators).
+County CV MdAPE by county class: rural 25.4 (1900) / 24.8 (1940) / 25.7 (1980) / 27.1 (2010) on ~1,900-2,100 counties;
+peri 29.4 / 29.4 / 24.9 / 23.9; urban 58.0 / 29.3 / 31.0 / 27.0 (27-82 counties).
+
+Reading:
+- Stefan's point holds: past tracts are city tracts (90-95 % urban-density before 1950); there are no rural-county
+  tracts before 1950, so tract metrics say nothing about rural areas in the past.
+- Inside cities the model also gets worse going back (urban tracts 26.7 -> 37.5 -> 51.9 %), so the past tract loss is
+  not only sample composition (1940 all tracts 40.4 vs urban tracts 37.5).
+- The county model for rural counties is flat (~25 %) from 1900 to 2020; county numbers are the only evidence for rural
+  areas in the past, and they say the county model holds; the within-county allocation in rural areas before 1950
+  cannot be checked with tracts.
+
 `src/validation/county_plural.py` (local; the place CSV `place_level_remoteness_all_scaled_across_years.csv` of the
 PLURAL 2023 release is an input, not tracked). County PLURAL = simple mean of the place PLURAL-1 metro-centric index
 (scaled across years) over the county's places with population > 0, as Uhl et al. (2023, section 3.3: "average place
