@@ -1986,6 +1986,8 @@ density) of CV (out of fold) and TEST counties by Census region and by the 1980 
 
 ## Accuracy by county class over time (2026-12-17; Stefan meeting 2026-12-08, point 3)
 
+**Not valid as it stands (found 2026-12-17, same day):** (1) counties without a place point were set rural, but in 1940 that includes New York / Kings / Bronx counties and DC (multi-county places such as New York city have one point, in one county); (2) the simple mean of place values is pulled to rural by many small places (Hennepin 1940 = 0.681 with Minneapolis 0.29 and 22 small places), so 18 of the 74 tracted counties of 1940 came out rural. (3) Tracts got their county's class, not their own. The numbers and the reading below are kept only as a record; to be redone.
+
 `src/validation/county_plural.py` (local; the place CSV `place_level_remoteness_all_scaled_across_years.csv` of the
 PLURAL 2023 release is an input, not tracked). County PLURAL = simple mean of the place PLURAL-1 metro-centric index
 (scaled across years) over the county's places with population > 0, as Uhl et al. (2023, section 3.3: "average place
