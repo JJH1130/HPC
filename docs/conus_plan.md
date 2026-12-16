@@ -2057,6 +2057,15 @@ v5.7 MdAPE (%) by class:
 - Reading: the past problem is where people sit inside a county (HISDAC in the past), not the county totals; the
   county model is not the part to change for the past. Fits the HISDAC completeness and past-trend items next.
 
+## HISDAC completeness by tract (2026-12-17; code, not run)
+
+Hypothesis from the tract-class result above: past people are spread too evenly inside cities because HISDAC misses demolished core buildings. `src/validation/hisdac_completeness.py` (`sbatch/hisdac_completeness.sh`; test `tests/test_hisdac_completeness.py`; NHGIS extract nhgis0003, `docs/data_sources.md`):
+
+- Per evaluated v5.7 tract of Y (1940-2010, flag ok): rel = (BUPR_Y records / census housing units of Y) / (records per housing unit of 2010 on the same cells). The 2010 reference puts each 2010 tract's housing units on its cells in proportion to BUPR_2010; Y = 2010 must give rel = 1 (else stop).
+- Chosen over the raw records / units ratio (user, 2026-12-17): dividing by the same place's 2010 ratio removes the local record / unit structure (apartments = one record); densification since Y lowers the reference and raises rel, so the bias works against the hypothesis. A census-only survival split (ACS year built) is kept as a later aid.
+- Reported by the tract's own density class (Census tract thresholds, as above) + Spearman of rel vs v5.7's predicted / observed. 1910-1930: no census housing counts outside NYC, not covered.
+- Housing units: 1940 BU1001, 1950 B0S001 (dwelling units), 1960 CA5001 else B62001, 1970-2020 A41 (nominal).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

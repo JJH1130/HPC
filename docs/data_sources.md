@@ -17,6 +17,7 @@ Last updated: 2026-12-03 (Strata 3: VIIRS-like NTL **Version2** 2000 / 2010 too,
 | NHGIS county population | Time series A00, nominal, extract nhgis0001 | `/projects/jaju1407/data/raw/nhgis/` | Ch1 target; CONUS 2020 county input on the 2010 polygons (2026-10-30, `conus_counties.py`) | In use |
 | NHGIS county boundaries | 1810–2020, extract nhgis0001 | `/projects/jaju1407/data/raw/nhgis/nhgis0001_shape/` | Ch1 zones | In use |
 | NHGIS tract population + boundaries | Extract nhgis0002: 1910–1960 source tables, 1970–2020 time series AV0 (nominal); boundaries 1910–2020 | `/projects/jaju1407/data/raw/nhgis/` (`nhgis0002_csv/`, `nhgis0002_shape/`) | Ch1 fine-scale validation of dasymetric outputs | Downloaded 2026-10-12; `src/census/prepare_tracts.py` written, not yet run |
+| NHGIS tract housing units | Extract nhgis0003: 1940 NT26 (ds76, BU1001), 1950 NT28 (ds82, B0S001), 1960 NTSUP3 / NBT41 / NBT40 / NBT44 (ds92: CA5001, B62001, B61001, B65001-002), 1970-2020 time series A41 Total Housing Units (nominal) | `/projects/jaju1407/data/raw/nhgis/housing_nhgis/nhgis0003_csv/` | Ch1 HISDAC completeness by tract (`src/validation/hisdac_completeness.py`; 2026-12-17) | Downloaded 2026-12-17 |
 | Census Bureau historical totals (Forstall 1996) | 1996 publication | (reference only) | Manual fills, QA | In use |
 | Harmonized global NTL | Li et al. (2020), extended release | `/projects/jaju1407/data/raw/ntl/` | Ch1 feature (E3); CONUS `ntl` (`Dasy_CONUS_RF_v3_ntl`; v5.7 + ntl / + ntl + plural, 2010, strata test) | In use |
 | NPP-VIIRS-like global NTL | Chen et al. (2021), Harvard Dataverse doi:10.7910/DVN/YGIVCD, **Version1**, 2000 and 2010 | `/projects/jaju1407/data/raw/ntl/viirs_like/v1/` | CONUS feature test `ntlv` (`Dasy_CONUS_RF_v3_ntlv`, cutout layer `NTLV`; v5.7 + ntlv / + ntlv + plural, 2010, strata test) | Registered 2026-10-28; download by `sbatch/ntlv_download.sh`, not run yet |
@@ -146,6 +147,19 @@ Common to all extracts:
   Andrew Beveridge's team (Queens College, CUNY).
 - Use: fine-scale validation of the dasymetric outputs (Ch1).
 - Preprocessing rules: `docs/tract_preprocessing.md`.
+
+**Extract nhgis0003 (tract housing units; Ch1 HISDAC completeness)**
+
+- Requested and downloaded 2026-12-17 by the user, to `/projects/jaju1407/data/raw/nhgis/housing_nhgis/nhgis0003_csv/`.
+- 1940: ds76 (Tracts & NY Health Areas: Major Cities & Surrounds), NT26 Total Dwelling Units, `BU1001`.
+- 1950: ds82 (Tracts: Major Cities & Surrounds), NT28 Total Dwelling Units, `B0S001`.
+- 1960: ds92, NTSUP3 Total Housing Units `CA5001` (first); NBT41 All Housing Units [printed report] `B62001` (fallback);
+  NBT40 Total House Units [printed report] `B61001` (compared only; meaning of "house units" unverified); NBT44 Housing
+  Units by Vacancy `B65001` / `B65002` (vacant only, not a total; not used).
+- 1970-2020: time series A41 Total Housing Units, nominal (`ts_nominal_tract.csv`: `GJOIN<year>`, `A41AA<year>`;
+  sources 1970 NT65 100% housing count, 1980 STF1 NT4A, 1990 STF1 NH1, 2000 SF1a NH001A, 2010 SF1a H1, 2020 DHC H1).
+- Dwelling unit (1940 / 1950) and housing unit (1960+) definitions differ slightly; used as the census count of each year.
+- Same NHGIS citation as nhgis0001 / nhgis0002.
 
 ### Census Bureau historical totals
 

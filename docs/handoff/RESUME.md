@@ -1,4 +1,10 @@
-# Where we stopped (2026-12-09)
+# Where we stopped (2026-12-17)
+
+Tract classes / accuracy by class done (`conus_plan.md` "Accuracy by county class over time", redo + correction; meeting doc
+"Progress since the Dec 8 meeting"). Next: run `sbatch/hisdac_completeness.sh` (code + test written 2026-12-17), read
+`results/validation/conus/hisdac_completeness/`, report by density class.
+
+(2026-12-09)
 
 Meeting with Stefan held 2026-12-08 MT; points in `docs/open_items.md` (2026-12-09 row). Plan for the week, in order:
 1. DONE 2026-12-17 (`conus_plan.md` "Accuracy by county class over time"; place means, not the formula). County PLURAL computed directly per county and year (PLURAL-1 terms: census population, density, distances to the
