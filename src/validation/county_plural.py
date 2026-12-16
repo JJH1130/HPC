@@ -21,7 +21,7 @@ county_type.py). urban PLURAL <= t_urban < peri_urban <= t_peri < rural. Same br
 Accuracy per year x class (counties of that year's class):
   county test / cv   MdAPE of exp(y_hat or oof) x area_km2 vs census (as metrics_over_time.py), the version's
                      test_predictions.csv / oof_predictions.csv + county_features.csv
-  tract              MdAPE of the version's tract_errors_<year>.csv (observed > 0) by the tract's OWN class from its
+  tract              MdAPE of the version's tract_errors_<year>.csv (flag ok, observed > 0) by the tract's OWN class from its
                      observed density = pop_obs / (n_cells x 0.0625 km2): urban >= 1,000 people per sq mi (386.1 per
                      km2), peri_urban >= 500 per sq mi (193.1 per km2), rural below; the two tract density thresholds of
                      the 2010 / 2020 Census urban area delineation (initial core / adjacent territory), density only
@@ -181,7 +181,8 @@ def main() -> None:
                             "mdape": mdape(p["pop"].to_numpy()[m], pred[m]) if m.any() else np.nan})
         tf = os.path.join(vdir, f"tract_errors_{y}.csv")
         if os.path.exists(tf):
-            t = pd.read_csv(tf, usecols=["GISJOIN", "county_gisjoin", "n_cells", "pop_obs", "pop_model"])
+            t = pd.read_csv(tf, usecols=["GISJOIN", "county_gisjoin", "flag", "n_cells", "pop_obs", "pop_model"])
+            t = t[t["flag"] == "ok"].drop(columns="flag")  # evaluated tracts only, as tract_validate / metrics_over_time
             t["dens"] = t["pop_obs"] / (t["n_cells"] * CELL_KM2)
             t["class"] = np.where(t["dens"] >= TRACT_URBAN, "urban",
                                   np.where(t["dens"] >= TRACT_PERI, "peri_urban", "rural"))
