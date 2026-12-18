@@ -1,7 +1,7 @@
 # Where we stopped (2026-12-17)
 
 Tract classes / accuracy by class done (`conus_plan.md` "Accuracy by county class over time", redo + correction; meeting doc
-"Progress since the Dec 8 meeting"). Submitted 2026-12-16 MT as job 37858254 (pending behind the CURC maintenance pm-12.14, ends 2026-12-16 17:00 MT).
+"Progress since the Dec 8 meeting"). Job 37858254 ran 2026-12-16 (sacct shows PENDING after the maintenance, the log says done); result in conus_plan.md and the meeting doc.
 When the user pushes: read logs/hisdac_completeness.37858254.out + results/validation/conus/hisdac_completeness/, report by
 density class (sanity checks first: 2010 rel = 1, known old cores vs suburbs).
 User decision 2026-12-17: from now on new code goes through a handoff to the PowerShell Claude (docs/handoff/<name>.md),

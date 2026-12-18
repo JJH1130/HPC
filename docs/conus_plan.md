@@ -2057,7 +2057,7 @@ v5.7 MdAPE (%) by class:
 - Reading: the past problem is where people sit inside a county (HISDAC in the past), not the county totals; the
   county model is not the part to change for the past. Fits the HISDAC completeness and past-trend items next.
 
-## HISDAC completeness by tract (2026-12-17; code, not run)
+## HISDAC completeness by tract (2026-12-17)
 
 Hypothesis from the tract-class result above: past people are spread too evenly inside cities because HISDAC misses demolished core buildings. `src/validation/hisdac_completeness.py` (`sbatch/hisdac_completeness.sh`; test `tests/test_hisdac_completeness.py`; NHGIS extract nhgis0003, `docs/data_sources.md`):
 
@@ -2065,6 +2065,8 @@ Hypothesis from the tract-class result above: past people are spread too evenly 
 - Chosen over the raw records / units ratio (user, 2026-12-17): dividing by the same place's 2010 ratio removes the local record / unit structure (apartments = one record); densification since Y lowers the reference and raises rel, so the bias works against the hypothesis. A census-only survival split (ACS year built) is kept as a later aid.
 - Reported by the tract's own density class (Census tract thresholds, as above) + Spearman of rel vs v5.7's predicted / observed. 1910-1930: no census housing counts outside NYC, not covered.
 - Housing units: 1940 BU1001, 1950 B0S001 (dwelling units), 1960 CA5001 else B62001, 1970-2020 A41 (nominal).
+
+**Result (job 37858254, 2026-12-16):** 2010 rel = 1 for all 69,365 usable tracts (check passed); 1940 / 1950 / 1960 kept 7,194 / 11,506 / 21,514 tracts (`tract_counts.csv`). Median rel all tracts 0.81 / 0.93 / 0.90 / 0.97 / 0.95 / 0.97 / 0.99 (1940-2000). 1940 by density quartile (lowest -> densest) rel 1.01 / 0.86 / 0.75 / 0.63 with v5.7 predicted / observed 1.60 / 0.96 / 0.75 / 0.58; 1950 1.11 / 0.95 / 0.86 / 0.78 (pred 1.50 / 0.96 / 0.79 / 0.62); 1960 0.96 / 0.96 / 0.89 / 0.75 (pred 1.46 / 0.93 / 0.80 / 0.69). By own class 1940: urban 0.80, peri 1.09, rural 0.97 (rel < 0.5: 27 / 8 / 22 %). Spearman rel vs predicted / observed: 0.58 / 0.52 / 0.39 / 0.24 / 0.11 (1940-1980). Sanity (1940 county medians): Wayne (Detroit) 0.53, New York 0.70, Cook 0.80, Suffolk MA 0.94, Middlesex MA 1.13; DuPage 1960 0.43 on 18 tracts (unexplained). 1960: CA5001 (NTSUP3) and B62001 (NBT41) differ on most tracts (equal 704 of 22,387, median |diff| 74), CA5001 used. Reading: the past within-city flattening is explained to a large part by housing missing from HISDAC in dense old cores (demolition vs undated records not separated yet).
 
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
