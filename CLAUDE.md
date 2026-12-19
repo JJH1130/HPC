@@ -323,6 +323,11 @@ Claude는 로그/결과를 직접 pull해서 읽기 전까지는 잡이 실행�
 클러스터 온보딩(로그인, GitHub SSH, `/projects` clone 등) 절차는 `docs/runbooks/Cluster_Setup.md`
 참고.
 
+## PowerShell Claude handoff (사용자 결정 2026-12-17, 2026-12-20)
+
+새 코드는 이 세션이 설계해 `docs/handoff/<name>.md`로 쓰고, 로컬 PowerShell Claude가 구현한다(두 세션이 교차 검증).
+handoff를 쓸 때마다 사용자가 PowerShell Claude 창에 그대로 붙여넣을 지시문(코드 블록)을 답변에 함께 준다.
+
 ## 분석 설명 방식 (사용자 요청 2026-12-17)
 
 분석을 돌리기 전에 과정을 사용자에게 구체적으로 설명한다: 분석 단위(셀 / tract / county), 각 단위에 값·유형이
