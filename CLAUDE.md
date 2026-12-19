@@ -309,7 +309,8 @@ When more code is added, update this file with:
 워크플로:
 1. Claude가 로컬 저장소에서 코드, sbatch 스크립트, 러너북을 작성한다.
 2. 사용자가 로컬에서 커밋/푸시 → 클러스터에서 `git pull` → Claude가 준 명령어를 Alpine 터미널에 그대로
-   붙여넣어 실행한다.
+   붙여넣어 실행한다. 명령은 러너북을 가리키지 말고 매번 모든 block(다운로드 / submit / 진행 확인 / block 3
+   마무리: sacct·seff·grep·git add·commit·pull --rebase·push)을 답변에 전부 붙여서 준다 (사용자 요청 2026-12-20).
 3. 잡이 `logs/`에 로그를 쓴다 (작은 결과 파일은 결과 폴더로).
 4. 사용자가 클러스터에서 `logs/`(+작은 결과물)를 커밋·푸시하면, Claude가 로컬에서 `git pull`해서 읽고
    분석한다.
