@@ -1,0 +1,11 @@
+JobID                       JobName      State    Elapsed     MaxRSS  ReqCPUS   TotalCPU 
+------------ ---------------------- ---------- ---------- ---------- -------- ---------- 
+38013667         tract_classes_2020  COMPLETED   00:04:10                   8  23:40.043 
+38013667.ba+                  batch  COMPLETED   00:04:10  15053356K        8  23:40.042 
+38013667.ex+                 extern  COMPLETED   00:04:10       256K        8  00:00.001 
+38013668         tract_classes_2020  COMPLETED   00:00:22                   1  00:06.059 
+38013668.ba+                  batch  COMPLETED   00:00:22    610312K        1  00:06.058 
+38013668.ex+                 extern  COMPLETED   00:00:22       288K        1  00:00.001 
+38013669        hisdac_completeness  COMPLETED   00:04:27                  16  03:25.117 
+38013669.ba+                  batch  COMPLETED   00:04:27  22394784K       16  03:25.116 
+38013669.ex+                 extern  COMPLETED   00:04:27       256K       16  00:00.001 

@@ -1,0 +1,26 @@
+== 2026-12-19T16:16:34-07:00 host login-ci5 | products: ghs_2020 -> /projects/jaju1407/data/raw/external
+isilon1-data.rc.int.colorado.edu:/ifs/curc/projects  250G  180G   71G  72% /projects
+/projects/jaju1407               (B[m      180G (B[m          71G           250G
+===== ghs_2020 (16:16:34)
+   downloading https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-pop/r2023a/54009/100m/2020/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif
+   5588564329 bytes in 240.979929 s
+== GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif: size ok (5588564329 bytes)
+   downloading https://jrc-ghsl.s3.eu-central-1.amazonaws.com/ghs-smod/r2023a/54009/1000m/2020/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif
+   16727742 bytes in 1.960657 s
+== GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif: size ok (16727742 bytes)
+   sha256 28b42908818242fdc0bd690f8a6febce454b3c02765389ff7a4ddd0c21aa9d3b  GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif
+   sha256 c42dc493c11d04ce4a5b85930eb982c4169975ccee8a15392cbea8ea4d0087d8  GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif
+   GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif: ESRI:54009, 360820 x 180000, res (100.0, 100.0), dtype float64, nodata -200.0, tags {'AREA_OR_POINT': 'Area'}
+   GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif: ESRI:54009, 36082 x 18000, res (1000.0, 1000.0), dtype int16, nodata -200.0, tags {'AREA_OR_POINT': 'Area'}
+===== summary (2026-12-19T16:21:14-07:00)
+   ghs_2020: ok
+   19M	/projects/jaju1407/data/raw/external/docs
+   2.7G	/projects/jaju1407/data/raw/external/fang_jawitz
+   4.1G	/projects/jaju1407/data/raw/external/ghs_built
+   205M	/projects/jaju1407/data/raw/external/ghs_built_nres
+   27G	/projects/jaju1407/data/raw/external/ghs_pop
+   60M	/projects/jaju1407/data/raw/external/ghs_smod
+   32K	/projects/jaju1407/data/raw/external/gpw4
+   32K	/projects/jaju1407/data/raw/external/grump1
+   9.4G	/projects/jaju1407/data/raw/external/worldpop
+== next: the inventory (headers only, login node): bash sbatch/external_compare.sh inventory

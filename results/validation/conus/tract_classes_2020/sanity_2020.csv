@@ -1,0 +1,13 @@
+check,county,name,classes_of,tracts,expect,min_share,value,counts,as_expected
+county_class,G3600610,"New York County, NY",class,295.000000,urban,0.900000,1.000000,{'urban': 295},True
+county_class,G3600610,"New York County, NY",class_new,295.000000,urban,0.900000,0.972881,"{'urban': 287, 'rural': 6, 'intermediate': 2}",True
+county_class,G1700430,"DuPage County, IL",class,215.000000,urban/intermediate,0.900000,1.000000,"{'urban': 171, 'intermediate': 44}",True
+county_class,G1700430,"DuPage County, IL",class_new,215.000000,urban/intermediate,0.900000,1.000000,"{'urban': 126, 'intermediate': 89}",True
+county_class,G3100310,"Cherry County, NE (Great Plains)",class,2.000000,rural,0.900000,1.000000,{'rural': 2},True
+county_class,G3100310,"Cherry County, NE (Great Plains)",class_new,2.000000,rural,0.900000,1.000000,{'rural': 2},True
+pop_share_2020,,,class,31446.000000,urban,,0.404472,,
+pop_share_2020,,,class,27911.000000,intermediate,,0.379127,,
+pop_share_2020,,,class,18811.000000,rural,,0.216381,,
+pop_share_2020,,,class,32.000000,no_ghs,,0.000020,,
+break_vs_census,,,,,t_urban,,3382.524472,census 1000 per sq mi,
+break_vs_census,,,,,t_rural,,411.179472,census 500 per sq mi,

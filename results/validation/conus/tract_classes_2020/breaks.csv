@@ -1,0 +1,3 @@
+name,year,tracts,no_ghs_left_out,share_a2,per_km2,per_sqmi,census_per_sqmi,census_per_km2,share_reached
+t_urban,2020,78168,32,0.402287,1306.000000,3382.524472,1000,386.102159,0.402326
+t_rural,2020,78168,32,0.240648,158.757282,411.179472,500,193.051079,0.240636
