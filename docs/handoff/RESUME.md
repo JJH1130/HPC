@@ -1,4 +1,17 @@
-# Where we stopped (2026-12-17)
+# Where we stopped (2026-12-20)
+
+Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-19 meeting row). Next, in order:
+1. Redo HISDAC completeness and the tract class table with 2020 as the reference year (and the tract class rule from 2020,
+   once its exact form is settled with the user).
+2. SHAP check of nby across models; list candidate features for HISDAC incompleteness.
+3. Class-wise models: step 1 class homogeneity (county / tract / cell), step 2 per-class algorithms / features
+   (selection on county CV; tracts validate only).
+4. Before the Tim meeting (next Thursday): our own imputation idea; then read his HISDAC v3 draft.
+5. Chapter restructure (Ch2 = exposure + projection, Ch3 = other countries): record in research_plan.md after the user confirms.
+Cell group names: the user prefers not to call undated-only cells "unbuilt"; candidate names dated / undated only / no record
+(open_items 2026-12-19 naming row to update once decided).
+
+(2026-12-17)
 
 Tract classes / accuracy by class done (`conus_plan.md` "Accuracy by county class over time", redo + correction; meeting doc
 "Progress since the Dec 8 meeting"). Job 37858254 ran 2026-12-16 (sacct shows PENDING after the maintenance, the log says done); result in conus_plan.md and the meeting doc.
