@@ -1,8 +1,9 @@
 # Where we stopped (2026-12-20)
 
 Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-19 meeting row). Next, in order:
-1. Redo HISDAC completeness and the tract class table with 2020 as the reference year (and the tract class rule from 2020,
-   once its exact form is settled with the user).
+1. Redo HISDAC completeness and the tract class table with 2020 as the reference year: handoff written 2026-12-20,
+   `docs/handoff/tract_classes_2020_request.md` (2020 tracts classed by DEGURBA stage 2 on GHS 2020, two density breaks by
+   quantile matching, applied to 1910-2020; completeness `--ref-year 2020`). User agreed. Waiting for the PowerShell Claude.
 2. SHAP check of nby across models; list candidate features for HISDAC incompleteness.
 3. Class-wise models: step 1 class homogeneity (county / tract / cell), step 2 per-class algorithms / features
    (selection on county CV; tracts validate only).
