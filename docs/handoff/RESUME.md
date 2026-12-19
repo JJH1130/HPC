@@ -8,7 +8,9 @@ Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-1
    `bash sbatch/submit_conus.sh tractclass2020`), `docs/conus_plan.md` "Tract classes from 2020 DEGURBA + completeness ref
    2020". When the user pushes: read `results/validation/conus/tract_classes_2020/` (sanity first) and
    `hisdac_completeness_ref2020/`.
-2. SHAP check of nby across models; list candidate features for HISDAC incompleteness.
+2. SHAP check of nby: done 2026-12-20 (rank 1-2 in every v5.7 year, consistent direction). Incompleteness features (A:
+   nby_share / undated_only / bui_missing / old_share) + census-informed upper bound (B, oracle): handoff
+   `docs/handoff/incompleteness_features_request.md` written 2026-12-20. Part C (poor / good county split) after A.
 3. Class-wise models: step 1 class homogeneity (county / tract / cell), step 2 per-class algorithms / features
    (selection on county CV; tracts validate only).
 4. Before the Tim meeting (next Thursday): our own imputation idea; then read his HISDAC v3 draft.
