@@ -3,7 +3,11 @@
 Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-19 meeting row). Next, in order:
 1. Redo HISDAC completeness and the tract class table with 2020 as the reference year: handoff written 2026-12-20,
    `docs/handoff/tract_classes_2020_request.md` (2020 tracts classed by DEGURBA stage 2 on GHS 2020, two density breaks by
-   quantile matching, applied to 1910-2020; completeness `--ref-year 2020`). User agreed. Waiting for the PowerShell Claude.
+   quantile matching, applied to 1910-2020; completeness `--ref-year 2020`). User agreed. Coded 2026-12-20 by the
+   PowerShell Claude (not run): runbook section 36 (block 0 = `PRODUCTS=ghs_2020` download on the login node, then
+   `bash sbatch/submit_conus.sh tractclass2020`), `docs/conus_plan.md` "Tract classes from 2020 DEGURBA + completeness ref
+   2020". When the user pushes: read `results/validation/conus/tract_classes_2020/` (sanity first) and
+   `hisdac_completeness_ref2020/`.
 2. SHAP check of nby across models; list candidate features for HISDAC incompleteness.
 3. Class-wise models: step 1 class homogeneity (county / tract / cell), step 2 per-class algorithms / features
    (selection on county CV; tracts validate only).

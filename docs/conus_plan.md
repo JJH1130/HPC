@@ -2068,6 +2068,50 @@ Hypothesis from the tract-class result above: past people are spread too evenly 
 
 **Result (job 37858254, 2026-12-16):** 2010 rel = 1 for all 69,365 usable tracts (check passed); 1940 / 1950 / 1960 kept 7,194 / 11,506 / 21,514 tracts (`tract_counts.csv`). Median rel all tracts 0.81 / 0.93 / 0.90 / 0.97 / 0.95 / 0.97 / 0.99 (1940-2000). 1940 by density quartile (lowest -> densest) rel 1.01 / 0.86 / 0.75 / 0.63 with v5.7 predicted / observed 1.60 / 0.96 / 0.75 / 0.58; 1950 1.11 / 0.95 / 0.86 / 0.78 (pred 1.50 / 0.96 / 0.79 / 0.62); 1960 0.96 / 0.96 / 0.89 / 0.75 (pred 1.46 / 0.93 / 0.80 / 0.69). By own class 1940: urban 0.80, peri 1.09, rural 0.97 (rel < 0.5: 27 / 8 / 22 %). Spearman rel vs predicted / observed: 0.58 / 0.52 / 0.39 / 0.24 / 0.11 (1940-1980). Sanity (1940 county medians): Wayne (Detroit) 0.53, New York 0.70, Cook 0.80, Suffolk MA 0.94, Middlesex MA 1.13; DuPage 1960 0.43 on 18 tracts (unexplained). 1960: CA5001 (NTSUP3) and B62001 (NBT41) differ on most tracts (equal 704 of 22,387, median |diff| 74), CA5001 used. Reading: the past within-city flattening is explained to a large part by housing missing from HISDAC in dense old cores (demolition vs undated records not separated yet).
 
+## Tract classes from 2020 DEGURBA + completeness ref 2020 (2026-12-20; design, not run)
+
+Request `docs/handoff/tract_classes_2020_request.md` (Stefan meeting 2026-12-18, points 4 and 6; `docs/open_items.md`
+2026-12-19 rows); runbook section 36, `bash sbatch/submit_conus.sh tractclass2020` after `PRODUCTS=ghs_2020 bash
+sbatch/external_download.sh` (login node). Code `src/validation/tract_classes_2020.py`, `sbatch/tract_classes_2020.sh`,
+`hisdac_completeness.py --ref-year / --breaks`; test `tests/test_tract_classes_2020.py`.
+
+Why: the tract classes of "Accuracy by county class over time" use the Census tract thresholds (1,000 / 500 people per
+sq mi), which put 96 % of the 1910 evaluated tracts in urban. Fixed density thresholds stay (same rule in every year),
+but they are set on 2020 from an independent class (DEGURBA on GHS 2020), as the strata PLURAL breaks were set on the
+2010 GHS-SMOD shares; breaks from "2020 urban tracts" of the old thresholds would be circular. The middle class is
+`intermediate` in the new outputs (decision 2026-12-19); old outputs / columns (`peri_urban`) unchanged.
+
+Part A (tract classes):
+- A1-A2 (`ghs` job): GHS-POP R2023A 2020 moved to our 250 m cells with population kept (`missed_cells.product_rows`),
+  GHS-SMOD R2023A 2020 code per cell centre (`degurba_boxes.smod_on_cells`, scheme A per cell, no block majority), whole
+  window in strips. Per 2020 tract (cells by centre, every cell, no v5.7 mask; cell count = `n_cells` of v5.7's
+  `tract_errors_2020.csv`, else stop): GHS people in total / on urban-centre cells (30) / on rural cells (11-13). Class =
+  DEGURBA level 1 adapted to tracts (our adaptation of stage 2): >= 50 % on urban-centre cells -> urban, else >= 50 % on
+  rural cells -> rural, else intermediate; no GHS people -> no_ghs (left out, counted).
+- A3 (`breaks`, tracked files only): density = pop_obs / (n_cells x 0.0625 km2) of the evaluated 2020 tracts with a
+  class; u / r = urban / rural tract shares; t_urban = inverted-cdf density quantile at 1 - u, t_rural at r (urban >=
+  t_urban, intermediate >= t_rural, else rural). Breaks per km2 and per sq mi next to the Census 1,000 / 500; 3 x 3
+  agreement with the A2 classes (new and old thresholds).
+- A4: the two breaks on v5.7's evaluated tracts of every year 1910-2020: counts per class (new / old side by side),
+  MdAPE, median predicted / observed, share over-predicted per class, for all tracts and the fixed county sets of
+  `metrics_over_time.py` (from 1910 / 1920 / 1940 / 1960), to separate the threshold effect from the sample effect.
+- Sanity (log + `sanity_2020.csv`, read before any conclusion): New York County -> urban, DuPage -> urban /
+  intermediate, Cherry County NE -> rural (>= 90 % of the county's 2020 tracts), 2020 population share per A2 class,
+  breaks vs the Census thresholds.
+- Outputs `results/validation/conus/tract_classes_2020/`: `tract_degurba_2020.csv`, `breaks.csv`, `agreement_2020.csv`,
+  `tract_classes.csv.gz`, `class_counts.csv`, `accuracy_by_class.csv`, `accuracy_by_class.png`, `sanity_2020.csv`.
+
+Part B (HISDAC completeness, reference 2020): `hisdac_completeness.py --ref-year 2020 --years 1940 ... 2020 --breaks
+tract_classes_2020/breaks.csv` -> `results/validation/conus/hisdac_completeness_ref2020/` (rel = 1 for every 2020 tract,
+else stop; summary by the old class and by `class_new`, same figure for each). Default `--ref-year 2010` without
+`--breaks` = the 2026-12-17 outputs byte for byte (tested against `git show HEAD`); the 2010-reference results stay.
+
+Implementation choices: the `breaks` step runs inside the chain right after `ghs` (tracked files + the ghs CSV only;
+also runs locally), so the completeness job gets `--breaks` in the same submit. GHS 2020 paths only in the
+`tract_classes_2020:` block of `configs/external_grids.yaml` (not in `products` / `rural_boxes.smod` years, which drive
+the external comparison, city maps and DEGURBA boxes; `tract_classes_2020.py config` stops if 2020 is added there).
+County classes, v5.7 and strata outputs unchanged; no retraining.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

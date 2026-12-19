@@ -3072,6 +3072,99 @@ Good: every job `COMPLETED`; `GUARD OK`, `KEPT YEARS OK: 11 items`, `MATCH <year
 `model_comparison.csv`, `search_path.csv`, `chosen_by_year.csv`, `test_metrics.csv`, `county_type_mdape.png`); `git push`
 ends with `main -> main`; `== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude.
 
+## 36. Tract classes from 2020 DEGURBA + HISDAC completeness with reference 2020 (2026-12-20)
+
+Request `docs/handoff/tract_classes_2020_request.md` (Stefan meeting 2026-12-18, points 4 and 6); design
+`docs/conus_plan.md` "Tract classes from 2020 DEGURBA + completeness ref 2020". New data: GHS-POP and GHS-SMOD R2023A
+epoch 2020 (`docs/data_sources.md`), downloaded on the login node first (block 0). One submit: input + config check,
+`ghs` job (GHS people per 2020 tract on urban-centre / rural cells -> tract class), `breaks` job (two density breaks
+from the 2020 classes, applied to every tract year 1910-2020; tracked files only, so it also runs locally), then HISDAC
+completeness with `--ref-year 2020 --breaks` for 1940-2020 into `hisdac_completeness_ref2020/` (the 2010-reference
+results stay). No model, v5.7 or strata output changes.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| block 0 | login node | `PRODUCTS=ghs_2020 bash sbatch/external_download.sh`: GHS-POP 2020 (5.6 GB) + GHS-SMOD 2020 (17 MB), size + sha256 | 5-20 min |
+| pre-check | login node | files, NHGIS column A41AA2020, `tract_classes_2020.sh config` (`CONFIG OK`) | seconds |
+| ghs | 8 cores, 1:30 h | whole CONUS window in strips -> `tract_classes_2020/tract_degurba_2020.csv` | ~10-30 min |
+| breaks | 1 core, 20 min | breaks / agreement / classes / counts / accuracy / sanity + figure | < 2 min |
+| completeness ref 2020 | 16 cores, 2:30 h | 9 years, rel = 1 for every 2020 tract (else stop) -> `hisdac_completeness_ref2020/` | ~1.5-2 h (the 2010 run of 8 years) |
+
+3 jobs; ~2-2.5 h after the first one starts (estimate). Override: `TRACTCLASS_TIME`, `TRACTCLASS_TASKS`, `COMP_TIME`.
+
+Block 0, download (login node, once; IO only, not a job):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+PRODUCTS=ghs_2020 bash sbatch/external_download.sh 2>&1 | tee logs/external_download_ghs2020.txt
+ls -la /projects/jaju1407/data/raw/external/ghs_pop/ /projects/jaju1407/data/raw/external/ghs_smod/
+echo "== end of block 0 (success = two 'size ok' lines, two sha256 lines, 'ghs_2020: ok' in the summary)"
+```
+
+Good: `== GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif: size ok (5588564329 bytes)` and the same for
+`GHS_SMOD_E2020_..._V2_0.tif` (16727742), two `sha256 ...` lines, the header lines (`ESRI:54009`, 100 m / 1000 m),
+`ghs_2020: ok`; `== end of block 0`. A `WARNING: ... size changed` line = the file was replaced at the source: send
+the output to Claude before submitting. `FAILED`: run the block again (it resumes).
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+mkdir -p logs
+bash sbatch/submit_conus.sh tractclass2020
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, PRECHECK: 0 missing, one 'tract_classes_2020 ghs N | breaks N | hisdac_completeness ref2020 N' line, 3 jobs)"
+```
+
+Good: `CONFIG OK: tract_classes_2020 year 2020, ...`, `PRECHECK: 0 missing of the inputs (...)`, one line
+`tract_classes_2020 ghs N | breaks N | hisdac_completeness ref2020 N` (also in `logs/conus_tractclass2020_jobs.txt`), 3
+jobs in `squeue`; `== end of block 1`. A `NOTE: ... exists` line is fine. `MISSING ...` / `CONFIG ...` + `ERROR:
+nothing submitted`: send the output to Claude (a missing `A41AA2020` column = the NHGIS extract lacks 2020).
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_tractclass2020_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%22,State,Elapsed,ReqCPUS
+grep -hE "MATCH|CLASSES|BREAKS|SANITY" $(ls -t logs/tract_classes_2020.*.out 2>/dev/null | head -2) 2>/dev/null
+echo "== end of block 2 (success = states PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+Good: `PENDING` (reason `Dependency`) / `RUNNING` / `COMPLETED`; once ghs ran `MATCH cells per evaluated tract = n_cells
+...` and `CLASSES evaluated tracts (...)`; once breaks ran `BREAKS t_urban ...` and `SANITY` lines; `== end of block
+2`. A `FAILED` job: `scancel` the pending ones and send the log.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_tractclass2020_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%22,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_tractclass2020_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_tractclass2020_seff.txt
+cat logs/conus_tractclass2020_sacct.txt
+grep -hE "RULE|MATCH|CLASSES|BREAKS|AGREEMENT|SANITY|DONE|ERROR" $(ls -t logs/tract_classes_2020.*.out | head -2)
+grep -hE "kept|ERROR|class_new" $(ls -t logs/hisdac_completeness.*.out | head -1)
+ls results/validation/conus/tract_classes_2020/ results/validation/conus/hisdac_completeness_ref2020/
+git add logs/ results/
+git commit -m "run: tract classes from 2020 DEGURBA + HISDAC completeness ref 2020 (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = 3 jobs COMPLETED, DONE x 2, 8 files in tract_classes_2020/, 6 in hisdac_completeness_ref2020/, push main -> main)"
+```
+
+Good: three `COMPLETED`; `DONE` (ghs, breaks); `SANITY` lines (read by Claude; `NOT AS EXPECTED` is a result to
+report, not a failure); eight files in `tract_classes_2020/` (`tract_degurba_2020.csv`, `breaks.csv`,
+`agreement_2020.csv`, `tract_classes.csv.gz`, `class_counts.csv`, `accuracy_by_class.csv`, `accuracy_by_class.png`,
+`sanity_2020.csv`) and six in `hisdac_completeness_ref2020/` (`completeness_tracts.csv.gz`, `tract_counts.csv`,
+`summary.csv`, `summary_class_new.csv`, `completeness.png`, `completeness_class_new.png`); `git push` ends with `main ->
+main`; `== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude. The `breaks` step can be rerun
+locally (`python src/validation/tract_classes_2020.py breaks`) once `tract_degurba_2020.csv` is in git.
+
 ## If it fails
 
 | Symptom | Fix |

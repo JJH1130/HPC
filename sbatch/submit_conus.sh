@@ -135,6 +135,10 @@
 #                                       # strata3 maps) -> classify (county type, t, guard) -> ct (two models per year)
 #                                       # and ctf (+ ctype) features / train / predict / validate 1940 / 1980 / 2010 ->
 #                                       # kept check -> six-strata job + compare_models (+ county type parts); one submit
+#   bash sbatch/submit_conus.sh tractclass2020  # Tract classes from 2020 DEGURBA + completeness ref 2020 (section 36;
+#                                       # after PRODUCTS=ghs_2020 external_download.sh): config + input check -> ghs
+#                                       # (GHS-POP / GHS-SMOD 2020 per 2020 tract) -> breaks (1 core) -> HISDAC
+#                                       # completeness with --ref-year 2020 --breaks (1940-2020); one submit
 #   bash sbatch/submit_conus.sh missed1980  # 1980 missed cells (after the GHS-BUILT-S download, section 28 block 0):
 #                                       # input check -> one job (GHS-POP / GHS-BUILT on BUI = 0 cells per county and
 #                                       # DEGURBA class, v5.7 / pq5 / v5.4 there, PLURAL capture curves)
@@ -220,10 +224,13 @@
 # 40 min, train 2:30 (ct: two searches per era on the same rows in all), predict 1:30, validate 45 min, as strata3's
 # ntlv2); six-strata job = strata3's with up to seven score maps in 2010: 12 cores, 1:30 h (COUNTYTYPE_TIME /
 # COUNTYTYPE_TASKS; estimates).
+# tractclass2020: ghs = one GHS-POP strip pass as county_type classify (8 cores, 1:30 h, TRACTCLASS_TIME /
+# TRACTCLASS_TASKS) + the 2020 tract id grid; breaks = tracked CSV only (1 core, 20 min); completeness = the job of
+# 2026-12-16 (16 cores, 2 h for 8 years) with 9 years: 2:30 h (COMP_TIME; estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1662,6 +1669,45 @@ elif [[ $mode == countytype ]]; then
          --years 1940 1980 2010 --exclusions results/hisdac_uncertainty/excluded_counties_t070.csv \
          --county-types $RV/county_type/county_type.csv --out $RV/county_type/model_comparison.csv)
     echo "classify $jt | ${J}kept $jk | strata $js | compare_models $jc" | tee logs/conus_countytype_jobs.txt
+elif [[ $mode == tractclass2020 ]]; then
+    E=$DATA_ROOT/raw/external
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    TR=$DATA_ROOT/processed/tract
+    RV=results/validation/conus
+    V57=Dasy_CONUS_RF_v3_all_nby
+    NH=$DATA_ROOT/raw/nhgis/housing_nhgis/nhgis0003_csv
+    YEARS="1940 1950 1960 1970 1980 1990 2000 2010 2020"
+    miss=()  # everything is checked before anything is submitted
+    for f in $E/ghs_pop/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif              $E/ghs_smod/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif $CUT/zones/zones_2020.tif              $NH/nhgis0003_ts_nominal_tract.csv; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in $YEARS; do
+        for f in $CUT/layers/BUPR/${y}_BUPR.tif $TR/tracts_$y.gpkg $RV/$V57/tract_errors_$y.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+    done
+    # the A41 time series must hold the 2020 housing units (reference year 2020)
+    if [[ -f $NH/nhgis0003_ts_nominal_tract.csv ]] && ! head -1 $NH/nhgis0003_ts_nominal_tract.csv | grep -q "A41AA2020"; then
+        miss+=("column A41AA2020 in $NH/nhgis0003_ts_nominal_tract.csv")
+    fi
+    if bash sbatch/tract_classes_2020.sh config > logs/conus_tractclass2020_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_tractclass2020_config.txt
+    else
+        miss+=("config check (logs/conus_tractclass2020_config.txt)")
+        grep -E "CONFIG|ERROR|MISSING" logs/conus_tractclass2020_config.txt || tail -5 logs/conus_tractclass2020_config.txt
+    fi
+    if [[ -e $RV/hisdac_completeness_ref2020 ]]; then echo "NOTE: $RV/hisdac_completeness_ref2020 exists (written again)"; fi
+    if [[ -e $RV/tract_classes_2020 ]]; then echo "NOTE: $RV/tract_classes_2020 exists (written again)"; fi
+    echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (GHS-POP / GHS-SMOD 2020, zones 2020, BUPR / tracts / v5.7 tract_errors 1940-2020, NHGIS A41 2020, config)"
+    if (( ${#miss[@]} )); then
+        printf 'MISSING %s
+' "${miss[@]}"
+        echo "ERROR: nothing submitted (GHS 2020: PRODUCTS=ghs_2020 bash sbatch/external_download.sh, section 36 block 0)"; exit 1
+    fi
+    jg=$(sub "" --ntasks=${TRACTCLASS_TASKS:-8} --time=${TRACTCLASS_TIME:-01:30:00} sbatch/tract_classes_2020.sh ghs)
+    jb=$(sub "$jg" --ntasks=1 --time=00:20:00 sbatch/tract_classes_2020.sh breaks)
+    jc=$(sub "$jb" --time=${COMP_TIME:-02:30:00}          --export=ALL,COMP_OUT=$RV/hisdac_completeness_ref2020 sbatch/hisdac_completeness.sh          --ref-year 2020 --years $YEARS --breaks $RV/tract_classes_2020/breaks.csv)
+    echo "tract_classes_2020 ghs $jg | breaks $jb | hisdac_completeness ref2020 $jc" | tee logs/conus_tractclass2020_jobs.txt
 elif [[ $mode == uncertainty ]]; then
     CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()

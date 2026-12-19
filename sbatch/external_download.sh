@@ -10,6 +10,8 @@
 #                                                       # docs/runbooks/Running_CONUS.md section 28 block 0)
 #   PRODUCTS=ghs_built_2015 bash sbatch/external_download.sh  # GHS-BUILT-S R2023A total + NRES 2015 (cap transfer,
 #                                                       # docs/runbooks/Running_CONUS.md section 30 block 0)
+#   PRODUCTS=ghs_2020 bash sbatch/external_download.sh  # GHS-POP + GHS-SMOD R2023A 2020 (tract classes from 2020
+#                                                       # DEGURBA, docs/runbooks/Running_CONUS.md section 36 block 0)
 #
 # Public (no login): GHS-POP R2023A 100 m Mollweide, 1980 / 1990 / 2000 / 2010 (JRC's own AWS bucket, 4.2-5.1 GB
 # each, size checked against the bucket listing recorded 2026-10-28); WorldPop USA 100 m unconstrained, 2000 / 2010
@@ -21,6 +23,9 @@
 # against the bucket listing of 2026-11-25, sha256 recorded in ghs_built/SHA256SUMS). Not in the default list.
 # GHS-BUILT-S R2023A V1-0 total (1.97 GB) and NRES (non-residential, 0.31 GB) 100 m, epoch 2015 (ghs_built_2015; same
 # bucket, sizes of 2026-11-26, sha256 in ghs_built/SHA256SUMS_2015 and ghs_built_nres/SHA256SUMS). Not in the default list.
+# GHS-POP R2023A 100 m (5.59 GB) + GHS-SMOD R2023A V2-0 1 km (16.7 MB), epoch 2020 (ghs_2020; same bucket, sizes of
+# 2026-12-20, sha256 in ghs_pop/SHA256SUMS_2020 and ghs_smod/SHA256SUMS_2020; the 1980 / 2010 files and their
+# SHA256SUMS are not touched). Not in the default list.
 # NASA Earthdata login (~/.netrc entry for urs.earthdata.nasa.gov; docs/runbooks/Running_CONUS.md section 8):
 # GPW v4.11 population count 30 arc-sec 2000 / 2010 (not UN-adjusted), GRUMP v1 population count 30 arc-sec
 # 1990 / 2000 (global .bil), and the GPWv4 / GPWv3 documents (US input units). Without the .netrc entry these are
@@ -153,6 +158,25 @@ ghs_built_2015() {
     (cd "$OUT/ghs_built" && sha256sum "$f" | tee SHA256SUMS_2015 | sed 's/^/   sha256 /')
     (cd "$OUT/ghs_built_nres" && sha256sum "$n" | tee SHA256SUMS | sed 's/^/   sha256 /')
     "$ENVS/hisdac/bin/python" - "$OUT/ghs_built/$f" "$OUT/ghs_built_nres/$n" <<'PY' || echo "WARNING: header check of the GHS-BUILT-S 2015 files failed"
+import sys, rasterio
+for p in sys.argv[1:]:
+    with rasterio.open(p) as s:
+        print(f"   {p.split('/')[-1]}: {s.crs}, {s.width} x {s.height}, res {s.res}, dtype {s.dtypes[0]}, nodata {s.nodata}, tags {s.tags()}")
+PY
+}
+
+ghs_2020() {
+    # Tract classes from 2020 DEGURBA (docs/conus_plan.md "Tract classes from 2020 DEGURBA + completeness ref 2020").
+    # Sizes from https://jrc-ghsl.s3.eu-central-1.amazonaws.com/?list-type=2&prefix=ghs-pop/r2023a/54009/100m/2020/ and
+    # ...&prefix=ghs-smod/r2023a/54009/1000m/2020/ (2026-12-20; LastModified 2026-10-06; multipart ETags, no md5 listed:
+    # sha256 recorded instead, in files of their own so the earlier SHA256SUMS stay as they are)
+    local base=https://jrc-ghsl.s3.eu-central-1.amazonaws.com
+    local p=GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif m=GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif
+    by_size ghs_2020 "$base/ghs-pop/r2023a/54009/100m/2020/$p" "$OUT/ghs_pop/$p" 5588564329 || return 1
+    by_size ghs_2020 "$base/ghs-smod/r2023a/54009/1000m/2020/$m" "$OUT/ghs_smod/$m" 16727742 || return 1
+    (cd "$OUT/ghs_pop" && sha256sum "$p" | tee SHA256SUMS_2020 | sed 's/^/   sha256 /')
+    (cd "$OUT/ghs_smod" && sha256sum "$m" | tee SHA256SUMS_2020 | sed 's/^/   sha256 /')
+    "$ENVS/hisdac/bin/python" - "$OUT/ghs_pop/$p" "$OUT/ghs_smod/$m" <<'PY' || echo "WARNING: header check of the 2020 GHS files failed"
 import sys, rasterio
 for p in sys.argv[1:]:
     with rasterio.open(p) as s:

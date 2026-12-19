@@ -1,4 +1,4 @@
-"""HISDAC completeness by tract: (records / housing units in year Y) / (records / housing units in 2010, same place).
+"""HISDAC completeness by tract: (records / housing units in year Y) / (records / housing units in the reference year, same place).
 
 Why (docs/conus_plan.md "HISDAC completeness by tract"): in the past v5.7 spreads people too evenly inside cities (dense
 tracts get too few people, low-density city-edge tracts two to three times too many). Hypothesis: HISDAC is built from
@@ -15,6 +15,12 @@ Per tract T of year Y (cells = 250 m cells whose centre lies in T, as tract_vali
              T's BUPR_2010 = ref_cover)
   rel        r_Y / r_ref; 1 = HISDAC holds Y's housing as fully as 2010's on the same place
 For Y = 2010 the reference is the tract itself, so rel = 1 for every tract (checked; the run stops otherwise).
+Reference year: --ref-year (default 2010 = the outputs of 2026-12-17 byte for byte; "2010" above = the reference year).
+2020 (Stefan meeting 2026-12-18, point 4: 2010 records are also incomplete, 2020 is the most complete): run with
+--ref-year 2020 --years 1940 ... 2020 --out results/validation/conus/hisdac_completeness_ref2020.
+--breaks <breaks.csv> (tract_classes_2020.py): adds class_new (urban / intermediate / rural by the two 2020 DEGURBA
+density breaks) next to `class`, summary_class_new.csv and completeness_class_new.png (same layout); without it the
+outputs are unchanged.
 Records and housing units are different units (one apartment building = one record); dividing by the 2010 ratio of the
 same place removes the local record / unit structure. Where old houses became apartments since Y, r_ref is lower and
 rel higher, so densification hides losses (the bias goes against the hypothesis).
@@ -51,6 +57,7 @@ TRACT_URBAN = 1000 / SQMI_KM2
 TRACT_PERI = 500 / SQMI_KM2
 CELL_KM2 = 0.0625
 CLASSES = ("urban", "peri_urban", "rural")
+NEW_CLASSES = ("urban", "intermediate", "rural")    # --breaks (tract_classes_2020.py)
 SOURCE = {1940: ("nhgis0003_ds76_1940_tract.csv", ["BU1001"]),
           1950: ("nhgis0003_ds82_1950_tract.csv", ["B0S001"]),
           1960: ("nhgis0003_ds92_1960_tract.csv", ["CA5001", "B62001"])}
@@ -125,6 +132,47 @@ def density_class(dens: np.ndarray) -> np.ndarray:
     return np.where(dens >= TRACT_URBAN, "urban", np.where(dens >= TRACT_PERI, "peri_urban", "rural"))
 
 
+def new_class(dens: np.ndarray, t_urban: float, t_rural: float) -> np.ndarray:
+    """Classes of tract_classes_2020.classes_new (2020 DEGURBA density breaks, people per km2)."""
+    return np.where(dens >= t_urban, "urban", np.where(dens >= t_rural, "intermediate", "rural"))
+
+
+def summary(allt: pd.DataFrame, col: str) -> pd.DataFrame:
+    """year x class (column col) + all: n, quartiles of rel, share rel < 0.5, Spearman of rel vs predicted / observed."""
+    from scipy.stats import spearmanr
+    summ = []
+    for (y, k), g in list(allt.groupby(["year", col])) + [((y, "all"), g) for y, g in allt.groupby("year")]:
+        q = g["rel"].quantile([0.25, 0.5, 0.75]).to_numpy()
+        pr = g["pred_ratio"].replace([np.inf, -np.inf], np.nan)
+        m = pr.notna()
+        rho = float(spearmanr(g.loc[m, "rel"], pr[m])[0]) if m.sum() > 2 else np.nan
+        summ.append({"year": y, "class": k, "n": len(g), "rel_q25": q[0], "rel_median": q[1], "rel_q75": q[2],
+                     "share_rel_below_0_5": float((g["rel"] < 0.5).mean()), "spearman_rel_pred_ratio": rho,
+                     "median_ref_cover": float(g["ref_cover"].median())})
+    return pd.DataFrame(summ).sort_values(["year", "class"])
+
+
+def draw(summ: pd.DataFrame, classes, ref: int, what: str, path: Path) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    colors = {"urban": "#c0392b", "peri_urban": "#e69f00", "intermediate": "#e69f00", "rural": "#2e7d32",
+              "all": "#444444"}
+    fig, ax = plt.subplots(figsize=(7, 4))
+    for k in tuple(classes) + ("all",):
+        s = summ[summ["class"] == k]
+        ax.plot(s["year"], s["rel_median"], marker="o", color=colors[k], ls="--" if k == "all" else "-", label=k)
+        if k != "all":
+            ax.fill_between(s["year"], s["rel_q25"], s["rel_q75"], color=colors[k], alpha=0.12)
+    ax.axhline(1, color="grey", lw=0.8)
+    ax.set_xlabel(f"census year (tracts of that year, {what})")
+    ax.set_ylabel("relative completeness (median, IQR)")
+    ax.set_title(f"HISDAC records per housing unit, relative to {ref} on the same cells")
+    ax.legend(frameon=False)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+
+
 def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--cutout", type=Path, required=True, help="cutout folder (layers/BUPR/<Y>_BUPR.tif)")
@@ -133,17 +181,25 @@ def main(argv=None) -> None:
     p.add_argument("--tract-errors", type=Path, required=True, help="results/validation/conus/<version>")
     p.add_argument("--years", type=int, nargs="+", default=YEARS)
     p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--ref-year", type=int, default=REF_YEAR, help="reference year (default 2010)")
+    p.add_argument("--breaks", type=Path, default=None,
+                   help="tract_classes_2020 breaks.csv: adds class_new (urban / intermediate / rural)")
     a = p.parse_args(argv)
+    ref = a.ref_year
+    new_b = None
+    if a.breaks is not None:
+        b = pd.read_csv(a.breaks).set_index("name")
+        new_b = (float(b.loc["t_urban", "per_km2"]), float(b.loc["t_rural", "per_km2"]))
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     a.out.mkdir(parents=True, exist_ok=True)
 
-    # reference year: r_k per 2010 tract
-    bupr_r, grid = read_layer(a.cutout / "layers" / "BUPR" / f"{REF_YEAR}_BUPR.tif", None)
-    t_r = tv.read_tracts(a.tract_dir / f"tracts_{REF_YEAR}.gpkg", grid, "")
+    # reference year: r_k per reference-year tract
+    bupr_r, grid = read_layer(a.cutout / "layers" / "BUPR" / f"{ref}_BUPR.tif", None)
+    t_r = tv.read_tracts(a.tract_dir / f"tracts_{ref}.gpkg", grid, "")
     tid_r = tv.tract_ids(t_r, grid)
     n_r = len(t_r) + 1
     b_r = tract_sums(tid_r, bupr_r, n_r)
-    hu_r = housing_units(a.nhgis_dir, REF_YEAR).reindex(t_r["GISJOIN"]).to_numpy()
+    hu_r = housing_units(a.nhgis_dir, ref).reindex(t_r["GISJOIN"]).to_numpy()
     r_k = np.full(n_r, np.nan)
     ok = np.isfinite(hu_r) & (hu_r > 0) & (b_r > 0)
     r_k[1:][ok] = b_r[ok] / hu_r[ok]
@@ -153,9 +209,9 @@ def main(argv=None) -> None:
     rows, notes = [], []
     for y in a.years:
         log.info("===== %d =====", y)
-        bupr_y = bupr_r if y == REF_YEAR else read_layer(a.cutout / "layers" / "BUPR" / f"{y}_BUPR.tif", grid)[0]
-        t = t_r if y == REF_YEAR else tv.read_tracts(a.tract_dir / f"tracts_{y}.gpkg", grid, "")
-        tid = tid_r if y == REF_YEAR else tv.tract_ids(t, grid)
+        bupr_y = bupr_r if y == ref else read_layer(a.cutout / "layers" / "BUPR" / f"{y}_BUPR.tif", grid)[0]
+        t = t_r if y == ref else tv.read_tracts(a.tract_dir / f"tracts_{y}.gpkg", grid, "")
+        tid = tid_r if y == ref else tv.tract_ids(t, grid)
         n = len(t) + 1
         d = pd.DataFrame({"GISJOIN": t["GISJOIN"].to_numpy(), "b": tract_sums(tid, bupr_y, n)})
         d["r_ref"], d["ref_cover"] = reference(tid, n, tid_r, bupr_r, r_k)
@@ -175,52 +231,33 @@ def main(argv=None) -> None:
         d["rel"] = d["r_y"] / d["r_ref"]
         d["dens"] = d["pop_obs"] / (d["n_cells"] * CELL_KM2)
         d["class"] = density_class(d["dens"].to_numpy())
+        if new_b is not None:
+            d["class_new"] = new_class(d["dens"].to_numpy(), *new_b)
         with np.errstate(divide="ignore", invalid="ignore"):
             d["pred_ratio"] = np.where(d["pop_obs"] > 0, d["pop_model"] / d["pop_obs"], np.nan)
         d["year"] = y
         log.info("%d: %d evaluated tracts, housing matched %d, kept %d; median rel %.3f", y, n0,
                  notes[-1]["matched_housing"], len(d), float(d["rel"].median()))
-        if y == REF_YEAR and not np.allclose(d["rel"], 1.0, rtol=1e-9):
-            sys.exit(f"ERROR: {REF_YEAR}: rel != 1 on {int((~np.isclose(d['rel'], 1.0)).sum())} tracts")
+        if y == ref and not np.allclose(d["rel"], 1.0, rtol=1e-9):
+            sys.exit(f"ERROR: {ref}: rel != 1 on {int((~np.isclose(d['rel'], 1.0)).sum())} tracts")
         rows.append(d)
 
     allt = pd.concat(rows, ignore_index=True)
-    cols = ["year", "GISJOIN", "county_gisjoin", "class", "dens", "hu", "b", "r_y", "r_ref", "ref_cover", "rel",
+    cols = ["year", "GISJOIN", "county_gisjoin", "class", *(["class_new"] if new_b is not None else []), "dens", "hu", "b", "r_y", "r_ref", "ref_cover", "rel",
             "pop_obs", "pop_model", "pred_ratio"]
     allt[cols].to_csv(a.out / "completeness_tracts.csv.gz", index=False, float_format="%.6g")
     pd.DataFrame(notes).to_csv(a.out / "tract_counts.csv", index=False)
 
-    from scipy.stats import spearmanr
-    summ = []
-    for (y, k), g in list(allt.groupby(["year", "class"])) + [((y, "all"), g) for y, g in allt.groupby("year")]:
-        q = g["rel"].quantile([0.25, 0.5, 0.75]).to_numpy()
-        pr = g["pred_ratio"].replace([np.inf, -np.inf], np.nan)
-        m = pr.notna()
-        rho = float(spearmanr(g.loc[m, "rel"], pr[m])[0]) if m.sum() > 2 else np.nan
-        summ.append({"year": y, "class": k, "n": len(g), "rel_q25": q[0], "rel_median": q[1], "rel_q75": q[2],
-                     "share_rel_below_0_5": float((g["rel"] < 0.5).mean()), "spearman_rel_pred_ratio": rho,
-                     "median_ref_cover": float(g["ref_cover"].median())})
-    summ = pd.DataFrame(summ).sort_values(["year", "class"])
+    summ = summary(allt, "class")
     summ.to_csv(a.out / "summary.csv", index=False, float_format="%.4f")
     log.info("summary:\n%s", summ.to_string(index=False))
-
-    import matplotlib
-    matplotlib.use("Agg")
-    import matplotlib.pyplot as plt
-    colors = {"urban": "#c0392b", "peri_urban": "#e69f00", "rural": "#2e7d32", "all": "#444444"}
-    fig, ax = plt.subplots(figsize=(7, 4))
-    for k in CLASSES + ("all",):
-        s = summ[summ["class"] == k]
-        ax.plot(s["year"], s["rel_median"], marker="o", color=colors[k], ls="--" if k == "all" else "-", label=k)
-        if k != "all":
-            ax.fill_between(s["year"], s["rel_q25"], s["rel_q75"], color=colors[k], alpha=0.12)
-    ax.axhline(1, color="grey", lw=0.8)
-    ax.set_xlabel("census year (tracts of that year, own density class)")
-    ax.set_ylabel("relative completeness (median, IQR)")
-    ax.set_title("HISDAC records per housing unit, relative to 2010 on the same cells")
-    ax.legend(frameon=False)
-    fig.tight_layout()
-    fig.savefig(a.out / "completeness.png", dpi=150)
+    draw(summ, CLASSES, ref, "own density class", a.out / "completeness.png")
+    if new_b is not None:
+        log.info("class_new: 2020 DEGURBA density breaks t_urban %.3f, t_rural %.3f per km2 (%s)", *new_b, a.breaks)
+        sn = summary(allt, "class_new")
+        sn.to_csv(a.out / "summary_class_new.csv", index=False, float_format="%.4f")
+        log.info("summary by class_new:\n%s", sn.to_string(index=False))
+        draw(sn, NEW_CLASSES, ref, "density class from 2020 DEGURBA breaks", a.out / "completeness_class_new.png")
     log.info("wrote %s", a.out)
 
 

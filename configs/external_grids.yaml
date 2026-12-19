@@ -334,6 +334,38 @@ county_type:
   strata3_dir: results/validation/conus/strata3     # its chosen_by_year.csv (sets single / search), test_metrics.csv
   max_passes: 5
 
+# Tract classes from 2020 DEGURBA (src/validation/tract_classes_2020.py; request
+# docs/handoff/tract_classes_2020_request.md, Stefan meeting 2026-12-18 points 4 + 6; docs/conus_plan.md "Tract classes
+# from 2020 DEGURBA + completeness ref 2020"). GHS-POP / GHS-SMOD 2020 have their own explicit paths here, NOT in
+# `products` / `rural_boxes.smod` (their `years:` drive external_compare evaluate, the city maps and the DEGURBA boxes;
+# `tract_classes_2020.py config` stops if 2020 is added there). SMOD codes / scheme A classes = rural_boxes.smod's; the
+# product move = missed_cells.tile_cols + city_maps.subpixel_m.
+#   tract_rule: DEGURBA level 1 adapted to 2020 tracts (cells by centre): >= urban_centre_share of the tract's GHS people
+#     on urban-centre cells (30) -> urban; else >= rural_share on rural cells (11-13) -> rural; else intermediate.
+#   census_sqmi: the old tract thresholds (county_plural.py), people per sq mi, next to the new breaks.
+#   fixed_starts: the fixed county sets of metrics_over_time.py (STARTS). sanity: 2020 tracts of known counties, share
+#     of the county's evaluated tracts in `expect` >= min_share (logged + sanity_2020.csv; not a stop).
+tract_classes_2020:
+  year: 2020
+  model_config: configs/conus_rf_v3_all_nby.yaml   # v5.7: block_rows, cutout name (our grid = zones_2020.tif)
+  version: Dasy_CONUS_RF_v3_all_nby                # evaluated tracts: results/validation/conus/<version>/tract_errors_<Y>.csv
+  ghs_pop:
+    label: GHS-POP R2023A 2020 (100 m)
+    path: ghs_pop/GHS_POP_E2020_GLOBE_R2023A_54009_100_V1_0.tif
+    years: [2020]
+  smod:
+    label: GHS-SMOD R2023A 2020 (1 km, DEGURBA stage I)
+    path: ghs_smod/GHS_SMOD_E2020_GLOBE_R2023A_54009_1000_V2_0.tif
+    years: [2020]
+  tract_rule: {urban_centre_share: 0.5, rural_share: 0.5}
+  census_sqmi: {urban: 1000, intermediate: 500}
+  fixed_starts: [1910, 1920, 1940, 1960]
+  sanity:
+    G3600610: {name: "New York County, NY", expect: [urban], min_share: 0.9}
+    G1700430: {name: "DuPage County, IL", expect: [urban, intermediate], min_share: 0.9}
+    G3100310: {name: "Cherry County, NE (Great Plains)", expect: [rural], min_share: 0.9}
+  out_dir: results/validation/conus/tract_classes_2020
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block
