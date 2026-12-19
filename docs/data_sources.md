@@ -5,7 +5,7 @@ citation) before a dataset is used in any pipeline step. Keep download details
 precise enough that anyone can obtain the same files again. Acknowledgement text
 for compute resources (Alpine) is in `docs/acknowledgements.md`.
 
-Last updated: 2026-12-20 (GHS-POP / GHS-SMOD R2023A epoch **2020** for the 2020 tract classes; `PRODUCTS=ghs_2020`); 2026-12-03 (Strata 3: VIIRS-like NTL **Version2** 2000 / 2010 too, cutout layer `NTLV2` = Version2 in every year); 2026-12-02 (Strata 2: VIIRS-like NTL **Version2** 2020 as the NTLV 2020 layer; Version1 has no plain 2020 file); 2026-11-26 (strata: GHS-SMOD 2010 cell shares set the two PLURAL breaks; NTL / NTLV / PLURAL as features of the v5.7 + NTL / NTLV (+ PLURAL) versions, 2010); 2026-11-26 (Census Bureau HH-6 average household size for the unit ratios); 2026-11-26 (GHS-BUILT-S R2023A total + NRES 2015 for the cap transfer; GHSL generation from JRC144209); 2026-11-25 (GHS-BUILT-S R2023A 1980 for the 1980 missed-cell diagnosis); 2026-11-21 (GHS-SMOD R2023A for the DEGURBA boxes); 2026-11-04 (HISDAC FBUY read for the undated-record age diagnosis); 2026-11-04 (HISDAC NobuiltYear as a CONUS cutout layer / feature, NobuiltYear feature test); 2026-10-30 (PLURAL grid: feature test on v5.6, 1940 / 1980 / 2010); 2026-10-30 (BUPR_contemp not in the Dataverse BUPR.tar: record uncertainty from NobuiltYear until it is found); 2026-10-30 (HISDAC-US `BUPR_contemp.tif` for the record-uncertainty diagnosis; NHGIS 2020 counties as the CONUS 2020 input); 2026-10-28 (external gridded population products: GHS-POP, WorldPop, GPW v4.11, GRUMP v1, Fang & Jawitz 2018); 2026-10-28 (VIIRS-like NTL, Chen et al. 2021); 2026-10-24 (Siqiao's PLURAL grid + tract data); 2026-10-23 (PLURAL in v4.1 code; Stefan's CSV as the CONUS population input)
+Last updated: 2026-12-20 (NHGIS county housing units 1940 / 1980 / 2010 / 2020 for the census-informed upper bound (oracle) of the incompleteness test: listed, **not downloaded**); 2026-12-20 (GHS-POP / GHS-SMOD R2023A epoch **2020** for the 2020 tract classes; `PRODUCTS=ghs_2020`); 2026-12-03 (Strata 3: VIIRS-like NTL **Version2** 2000 / 2010 too, cutout layer `NTLV2` = Version2 in every year); 2026-12-02 (Strata 2: VIIRS-like NTL **Version2** 2020 as the NTLV 2020 layer; Version1 has no plain 2020 file); 2026-11-26 (strata: GHS-SMOD 2010 cell shares set the two PLURAL breaks; NTL / NTLV / PLURAL as features of the v5.7 + NTL / NTLV (+ PLURAL) versions, 2010); 2026-11-26 (Census Bureau HH-6 average household size for the unit ratios); 2026-11-26 (GHS-BUILT-S R2023A total + NRES 2015 for the cap transfer; GHSL generation from JRC144209); 2026-11-25 (GHS-BUILT-S R2023A 1980 for the 1980 missed-cell diagnosis); 2026-11-21 (GHS-SMOD R2023A for the DEGURBA boxes); 2026-11-04 (HISDAC FBUY read for the undated-record age diagnosis); 2026-11-04 (HISDAC NobuiltYear as a CONUS cutout layer / feature, NobuiltYear feature test); 2026-10-30 (PLURAL grid: feature test on v5.6, 1940 / 1980 / 2010); 2026-10-30 (BUPR_contemp not in the Dataverse BUPR.tar: record uncertainty from NobuiltYear until it is found); 2026-10-30 (HISDAC-US `BUPR_contemp.tif` for the record-uncertainty diagnosis; NHGIS 2020 counties as the CONUS 2020 input); 2026-10-28 (external gridded population products: GHS-POP, WorldPop, GPW v4.11, GRUMP v1, Fang & Jawitz 2018); 2026-10-28 (VIIRS-like NTL, Chen et al. 2021); 2026-10-24 (Siqiao's PLURAL grid + tract data); 2026-10-23 (PLURAL in v4.1 code; Stefan's CSV as the CONUS population input)
 
 ## Summary
 
@@ -18,6 +18,7 @@ Last updated: 2026-12-20 (GHS-POP / GHS-SMOD R2023A epoch **2020** for the 2020 
 | NHGIS county boundaries | 1810–2020, extract nhgis0001 | `/projects/jaju1407/data/raw/nhgis/nhgis0001_shape/` | Ch1 zones | In use |
 | NHGIS tract population + boundaries | Extract nhgis0002: 1910–1960 source tables, 1970–2020 time series AV0 (nominal); boundaries 1910–2020 | `/projects/jaju1407/data/raw/nhgis/` (`nhgis0002_csv/`, `nhgis0002_shape/`) | Ch1 fine-scale validation of dasymetric outputs | Downloaded 2026-10-12; `src/census/prepare_tracts.py` written, not yet run |
 | NHGIS tract housing units | Extract nhgis0003: 1940 NT26 (ds76, BU1001), 1950 NT28 (ds82, B0S001), 1960 NTSUP3 / NBT41 / NBT40 / NBT44 (ds92: CA5001, B62001, B61001, B65001-002), 1970-2020 time series A41 Total Housing Units (nominal) | `/projects/jaju1407/data/raw/nhgis/housing_nhgis/nhgis0003_csv/` | Ch1 HISDAC completeness by tract (`src/validation/hisdac_completeness.py`; 2026-12-17) | Downloaded 2026-12-17 |
+| NHGIS county housing units | Needed: 1940 county source table (Total dwelling units, 1940 Census of Housing county data; exact dataset / table code to confirm in the Data Finder), time series A41 Total Housing Units at county level, nominal (`A41AA1980` / `A41AA2010` / `A41AA2020`; 1970-2020) | `/projects/jaju1407/data/raw/nhgis/housing_county/` (planned) | Ch1 incompleteness test Part B only: `hu_comp` = (county BUPR_Y / housing units_Y) / (BUPR_2020 / housing units_2020), a census-informed upper bound (oracle), never a model feature | **Not downloaded** (2026-12-20); Part B stops here until the user requests the extract |
 | Census Bureau historical totals (Forstall 1996) | 1996 publication | (reference only) | Manual fills, QA | In use |
 | Harmonized global NTL | Li et al. (2020), extended release | `/projects/jaju1407/data/raw/ntl/` | Ch1 feature (E3); CONUS `ntl` (`Dasy_CONUS_RF_v3_ntl`; v5.7 + ntl / + ntl + plural, 2010, strata test) | In use |
 | NPP-VIIRS-like global NTL | Chen et al. (2021), Harvard Dataverse doi:10.7910/DVN/YGIVCD, **Version1**, 2000 and 2010 | `/projects/jaju1407/data/raw/ntl/viirs_like/v1/` | CONUS feature test `ntlv` (`Dasy_CONUS_RF_v3_ntlv`, cutout layer `NTLV`; v5.7 + ntlv / + ntlv + plural, 2010, strata test) | Registered 2026-10-28; download by `sbatch/ntlv_download.sh`, not run yet |
@@ -160,6 +161,33 @@ Common to all extracts:
   sources 1970 NT65 100% housing count, 1980 STF1 NT4A, 1990 STF1 NH1, 2000 SF1a NH001A, 2010 SF1a H1, 2020 DHC H1).
 - Dwelling unit (1940 / 1950) and housing unit (1960+) definitions differ slightly; used as the census count of each year.
 - Same NHGIS citation as nhgis0001 / nhgis0002.
+
+**County housing units (planned; Ch1 incompleteness test Part B, census-informed upper bound) - not downloaded**
+
+- Purpose: `hu_comp` per county and year = (county BUPR_Y / county housing units_Y) / (county BUPR_2020 / county housing
+  units_2020) for the oracle version `Dasy_CONUS_RF_v3_all_nby_oracle` (v5.7 eras 1940 / 1980 / 2010 + hu_comp;
+  `docs/conus_plan.md` "HISDAC incompleteness features (+ oracle)"). Uses census data, so it is an upper bound only, never
+  a model feature. Tract housing (nhgis0003) is not used for it (it would leak the tract validation data).
+- Years needed: 1940, 1980, 2010 (eras) and 2020 (reference). 1960 is not needed (no oracle era).
+- Tables to request (geographic level **County**, nominal = the boundaries of each year):
+  - 1970-2020: time series **A41 Total Housing Units**, county, nominal (`A41AA1980`, `A41AA2010`, `A41AA2020`; the same
+    series as the tract file of nhgis0003, now at county level; sources 1980 STF1 NT4A, 2010 SF1a H1, 2020 DHC H1).
+  - 1940: the county **Total dwelling units** table of the 1940 Census of Housing (an NHGIS 1940 county dataset, e.g.
+    "1940_cHAch" / the county table of the 1940 housing census). The dataset and table code are **to be confirmed in the
+    NHGIS Data Finder** (Year 1940, Geographic level County, Topic "Housing Units"); as for the tract file, dwelling
+    units (1940) and housing units (1970+) differ slightly in definition and are used as each year's census count.
+  - Boundaries: the NHGIS county shapefiles 1940 / 1980 / 2010 / 2020 of nhgis0001 (already on Alpine).
+- Mapping to our 2010 county polygons (the rules of `src/census/conus_counties.py`, no new rule):
+  - a county is matched by GISJOIN; it is kept only if its NHGIS polygon area / our 2010 polygon area is within
+    `AREA_TOL` 0.95-1.05 (as `filled_nhgis`); outside that range it is left out of Part B's fit and TEST and counted
+    (as `filled_nhgis_alloc`, no areal reweighting);
+  - 2020: the 2010 -> 2020 changes of `NHGIS_REMAP` (Shannon SD G4601130 -> Oglala Lakota G4601020) and `NHGIS_MERGED`
+    (Bedford city VA G5105150 into Bedford County G5100190: summed) as for the 2020 population;
+  - 1940 / 1980 counties that later merged or split (e.g. Virginia independent cities, Alaska boroughs - Alaska is not
+    in CONUS) fail the area test or the GISJOIN match and are left out and counted; no allocation across boundaries.
+  - BUPR_Y per county is summed over the same 2010 polygon cells as every county feature.
+- Download: an NHGIS extract by the user (IPUMS account), CSV to `/projects/jaju1407/data/raw/nhgis/housing_county/`;
+  register the extract number here when requested. Same NHGIS citation as nhgis0001.
 
 ### Census Bureau historical totals
 
@@ -537,6 +565,7 @@ summary once it is downloaded). Write the verified unit here and in `configs/ext
 
 ## Pending (not yet obtained)
 
+- NHGIS county housing units 1940 / 1980 / 2010 / 2020 (incompleteness test Part B, oracle): tables and mapping listed under NHGIS above; the user requests the extract.
 - Areally standardized (2010-boundary) county data, 1900 on: Stefan's CSV is nominal (see above); ask Stefan whether a standardized version exists.
 
 ### PLURAL (place-level urban–rural indices)

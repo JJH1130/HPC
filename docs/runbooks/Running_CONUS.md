@@ -3165,6 +3165,126 @@ report, not a failure); eight files in `tract_classes_2020/` (`tract_degurba_202
 main`; `== end of block 3`. Failed jobs: commit anyway (same block) and tell Claude. The `breaks` step can be rerun
 locally (`python src/validation/tract_classes_2020.py breaks`) once `tract_degurba_2020.csv` is in git.
 
+## 37. HISDAC incompleteness features (2026-12-20)
+
+Request `docs/handoff/incompleteness_features_request.md` (Stefan meeting 2026-12-18, point 5); design
+`docs/conus_plan.md` "HISDAC incompleteness features (+ oracle)". Part A only (Part B, the oracle, waits for NHGIS
+county housing data). Two submits: first one **count** job (bui_missing / undated_only cells per year; the fixed rule
+decides whether bui_missing is run), its result pushed; then **incomplete** = four or five versions (v5.7 eras 1910 /
+1940 / 1980 / 2010 + nby_share / undated_only / (bui_missing) / old_share / all kept) x features / train / predict /
+validate, then one compare job. No new data; v5.7 and every earlier output unchanged (new version folders only).
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| 1 pre-check | login node | configs (`CONFIG OK`), cutout layers (BUPR 1940 / 2020, NOBUILT, BUI / BUPR / zones / water of the 4 years), v5.7 files | seconds |
+| 1 count | 4 cores, 1 h | 4 years of strips -> `incompleteness/bui_missing_counts.csv`, `BUI_MISSING keep|drop` | ~10-30 min |
+| 2 pre-check | login node | as 1 + `decide` (the count CSV in git) -> `BUI_MISSING`, `INC_CONFIG` | seconds |
+| 2 per version | features 6 / 0:50, train 16 / 3:00, predict 32 / 2:00, validate 8 / 1:00 | 4 eras each (4 or 5 versions side by side) | ~4-5 h per chain |
+| 2 compare | 1 core, 20 min | `incompleteness_{comparison,shap,cv_rule}.csv` | < 2 min |
+
+17 or 21 jobs; ~5 h after the first ones start, if the versions run side by side (estimate, from countytype's three
+eras). Overrides: `INC_COUNT_TIME`, `FEATURES_TIME`, `TRAIN_TIME`, `PREDICT_TIME`, `VALIDATE_TIME`, `SUMMARY_TIME`.
+
+Block 0: no download (all inputs exist).
+
+Block 1, pre-check + count job (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+bash sbatch/submit_conus.sh incompletecount
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, PRECHECK: 0 missing, one 'incompleteness count N' line, 1 job)"
+```
+
+Good: `CONFIG OK: conus_rf_v3_all_nby_ns.yaml = v5.7 eras ...`, `PRECHECK: 0 missing of the inputs (...)`, `incompleteness
+count N` (also in `logs/conus_incompletecount_jobs.txt`); `== end of block 1`. `MISSING ...` / `CONFIG DIFFERS ...` +
+`ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_incompletecount_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%22,State,Elapsed,ReqCPUS
+grep -hE "COUNT|BUI_MISSING" $(ls -t logs/incompleteness.*.out 2>/dev/null | head -1) 2>/dev/null
+echo "== end of block 2 (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+Block 3, close the loop of the count job (after it left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_incompletecount_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%22,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_incompletecount_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_incompletecount_seff.txt
+cat logs/conus_incompletecount_sacct.txt
+grep -hE "RULE|COUNT|BUI_MISSING|DONE|ERROR" $(ls -t logs/incompleteness.*.out | head -1)
+cat results/validation/conus/incompleteness/bui_missing_counts.csv
+git add logs/ results/
+git commit -m "run: HISDAC incompleteness count step (logs + bui_missing_counts.csv)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = COMPLETED, four COUNT lines, BUI_MISSING keep or drop, DONE, push main -> main)"
+```
+
+Good: `COMPLETED`; four `COUNT <year>: ...` lines, `BUI_MISSING keep` or `BUI_MISSING drop` (both are results, not
+failures; drop = bui_missing is not run, Claude reports it), `DONE`; `git push` ends with `main -> main`.
+
+Block 4, pre-check + submit the versions (login node, after block 3 is pushed):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+bash sbatch/submit_conus.sh incomplete
+squeue -u $USER
+echo "== end of block 4 (success = CONFIG OK, BUI_MISSING + INC_CONFIG lines, PRECHECK: 0 missing, one 'bui_missing ... | compare N' line, 17 or 21 jobs)"
+```
+
+Good: `CONFIG OK ...`, `BUI_MISSING keep|drop`, `INC_CONFIG configs/conus_rf_v3_all_nby_inc[_nobm].yaml`, `PRECHECK: 0
+missing ...`, one line `bui_missing keep (...) | ns features N train N predict N validate N | ... | compare N` (also in
+`logs/conus_incomplete_jobs.txt`); 21 jobs (keep) or 17 (drop). A `NOTE: ... exists already` line is fine on a rerun.
+
+Block 5, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_incomplete_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%24,State,Elapsed,ReqCPUS
+echo "== end of block 5 (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+A `FAILED` job: `scancel` the pending ones of that chain and send the log to Claude.
+
+Block 6, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_incomplete_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%24,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_incomplete_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_incomplete_seff.txt
+grep -E "^[0-9]+ " logs/conus_incomplete_sacct.txt | awk '{print $3}' | sort | uniq -c
+grep -hE "MATCH|RULE|DONE|ERROR" $(ls -t logs/incompleteness.*.out | head -1)
+ls results/validation/conus/incompleteness/
+git add logs/ results/
+git commit -m "run: HISDAC incompleteness features ns / uo / bm / os / inc (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 6 (success = all COMPLETED, MATCH v5.7 rows, RULE table, DONE, push main -> main)"
+```
+
+Good: every job `COMPLETED`; `MATCH v5.7 rows = ... (88 values ...)`, the `RULE kept_on_county_cv ...` table, `DONE`;
+four files in `results/validation/conus/incompleteness/`; `git push` ends with `main -> main`. Failed jobs: commit
+anyway (same block) and tell Claude. `compare` also runs locally once the results are in git
+(`python src/validation/incompleteness_compare.py compare`).
+
 ## If it fails
 
 | Symptom | Fix |

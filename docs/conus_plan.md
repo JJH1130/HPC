@@ -2163,6 +2163,62 @@ Known counties, 1940: Wayne 0.45, New York 0.70, Cook 0.79, Suffolk MA 1.00, Mid
 under-filled; intermediate / rural over-prediction is the county-total side effect, with the model's own flattening
 from 1960 on.
 
+## HISDAC incompleteness features (+ oracle) (request 2026-12-20, `docs/handoff/incompleteness_features_request.md`; runbook section 37; code, not run)
+
+Stefan meeting 2026-12-18 point 5: nby alone is probably not enough to tell the model how incomplete HISDAC is in a
+county and year. Part A adds HISDAC-only features to v5.7, one at a time and together; Part B (oracle) would show how
+much county error goes away if the model knew the completeness from the census (upper bound, not a model).
+
+Units and values:
+- **Cell** values (`src/dasymetric/common.py`, `INC_*`; a zero denominator -> 0, counted by the count step):
+  - `nby_share` = NOBUILT / (BUPR_2020 + NOBUILT): share of today's records without a built year (static);
+  - `undated_only` = 1 if BUI_Y = 0 and NOBUILT > 0: records on the cell, none dated by Y (year Y);
+  - `bui_missing` = 1 if BUPR_Y > 0 and BUI_Y = 0: dated records without floor area (year Y);
+  - `old_share` = BUPR_1940 / BUPR_2020: share of today's dated records built by 1940 (static; a county with an old
+    core has a high share, so 1940 records are likely more complete there).
+- **County** value = mean over the county's unmasked study cells, as every feature (so `undated_only` / `bui_missing`
+  become shares of cells; `nby_share` / `old_share` cell means, not county ratios). No census input in any of them.
+- **Reference year of `nby_share` / `old_share`: 2020** (fixed 2026-12-20). Reasons: (1) BUPR exists in the cutout every
+  10 years 1900-2020; 2015 (the ZTRAX snapshot year used by `ratio_A_nby`) is not a cutout layer and would need a new
+  cutout layer only for this; (2) 2020 is the most complete HISDAC year (Stefan 2026-12-18) and the reference of the
+  completeness redo (`hisdac_completeness --ref-year 2020`), so both measures use the same reference. Records dated
+  2016-2020 are few, so the 2020 share differs little from a 2015 one.
+- `bui_missing` first: a count job (`incompleteness_compare.py count`) over the same study cells (used counties, after
+  the water mask) per year; **fixed rule** (2026-12-20, before any result): dropped if bui_missing cells / cells with
+  BUPR_Y > 0 < 0.1 % in **every** year. HISDAC BUI is built from the same records as BUPR, so the count may be ~0; then
+  `bm` is not run and `inc` = `conus_rf_v3_all_nby_inc_nobm.yaml` (same version name).
+
+Versions (v5.7 eras Y1910 / Y1940 / Y1980 / Y2010 + the change; every other setting = v5.7's; `config` = CONFIG OK):
+`Dasy_CONUS_RF_v3_all_nby_ns` / `_uo` / `_bm` / `_os` (one feature each) and `_inc` (every kept feature). 1910 has no
+Land_Use features (v5.7's 1910 era). Shared files: none written (new version folders only), so no kept-years snapshot.
+
+Comparison (`incompleteness_compare.py compare`, tracked files only):
+- County (decides): CV RMSE of log density from each era's `metrics.json` on v5.7's folds (`folds.csv` must equal
+  v5.7's, else stop); all TEST counties MdAPE / MAPE / R2 (`v54_nby_compare.county_rows`, also kept / excluded t070).
+- Tracts (validation only, never selection): tracts evaluated (flag ok) in every version; sets all / kept / excluded
+  t070 / no gap / gap, the same on TEST-county tracts, and the 2020-DEGURBA tract classes (`tract_classes_2020/
+  breaks.csv`: urban / intermediate / rural by the tract's observed density) with MdAPE and median predicted / observed.
+- SHAP rank / mean |SHAP| / share of the total of nby and each new feature (+ permutation rank).
+- v5.7 rows must equal `nobuilt/v54_nby_comparison.csv` (county test_all / kept / excluded n, MdAPE, R2, CV RMSE, nby
+  SHAP; tract all / kept / excluded / gap / no_gap n, MdAPE: 88 values, checked locally 2026-12-20), else stop.
+- **Selection rule (fixed in code 2026-12-20, before any result)**: a candidate is `kept_on_county_cv` if its mean
+  relative county CV RMSE change against v5.7 over the four years is <= -1 % and no year is worse than +1 %. Tract
+  results are reported beside it; the user decides.
+- Every row has `oracle` (False for Part A).
+
+Part B (oracle, not built): feature `hu_comp` per county and year = (county BUPR_Y / county housing units_Y) / (county
+BUPR_2020 / county housing units_2020), a county-constant cell value; version `Dasy_CONUS_RF_v3_all_nby_oracle` (v5.7
+eras 1940 / 1980 / 2010 + hu_comp), rows with `oracle = True`, the selection rule not applied. A county-constant
+feature moves the county prediction but hardly the split inside a county, so it says little about tract errors.
+**Stopped at the data step (2026-12-20):** NHGIS county housing units (1940 source table, A41 county 1980 / 2010 /
+2020) are not downloaded; tables and the mapping to the 2010 polygons (GISJOIN + area ratio 0.95-1.05, 2020 remap /
+merge of `conus_counties.py`, others left out and counted) are in `docs/data_sources.md` (NHGIS). No `hu_comp` code.
+
+Run: `bash sbatch/submit_conus.sh incompletecount` (count job), push, then `bash sbatch/submit_conus.sh incomplete`
+(decide -> four or five versions x features / train / predict / validate -> compare). Outputs
+`results/validation/conus/incompleteness/` (`bui_missing_counts.csv`, `incompleteness_comparison.csv`,
+`incompleteness_shap.csv`, `incompleteness_cv_rule.csv`).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

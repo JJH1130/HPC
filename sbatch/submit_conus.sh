@@ -139,6 +139,11 @@
 #                                       # after PRODUCTS=ghs_2020 external_download.sh): config + input check -> ghs
 #                                       # (GHS-POP / GHS-SMOD 2020 per 2020 tract) -> breaks (1 core) -> HISDAC
 #                                       # completeness with --ref-year 2020 --breaks (1940-2020); one submit
+#   bash sbatch/submit_conus.sh incompletecount  # HISDAC incompleteness features, step 1 (section 37): config check
+#                                       # -> one count job (bui_missing / undated_only cells per year; the bui_missing rule)
+#   bash sbatch/submit_conus.sh incomplete  # step 2 (after the count result is in git): config check + decide
+#                                       # (inc config with / without bui_missing) -> ns / uo / (bm) / os / inc features /
+#                                       # train / predict / validate 1910 / 1940 / 1980 / 2010 -> compare; one submit
 #   bash sbatch/submit_conus.sh missed1980  # 1980 missed cells (after the GHS-BUILT-S download, section 28 block 0):
 #                                       # input check -> one job (GHS-POP / GHS-BUILT on BUI = 0 cells per county and
 #                                       # DEGURBA class, v5.7 / pq5 / v5.4 there, PLURAL capture curves)
@@ -227,10 +232,13 @@
 # tractclass2020: ghs = one GHS-POP strip pass as county_type classify (8 cores, 1:30 h, TRACTCLASS_TIME /
 # TRACTCLASS_TASKS) + the 2020 tract id grid; breaks = tracked CSV only (1 core, 20 min); completeness = the job of
 # 2026-12-16 (16 cores, 2 h for 8 years) with 9 years: 2:30 h (COMP_TIME; estimates).
+# incompletecount: four strip passes of the features job without dist_built: 4 cores, 1 h (INC_COUNT_TIME).
+# incomplete: per version four eras (countytype's three eras: features 40 min, train 2:30, predict 1:30, validate 45
+# min) -> features 0:50, train 3:00, predict 2:00, validate 1:00; compare 1 core 20 min (estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1708,6 +1716,73 @@ elif [[ $mode == tractclass2020 ]]; then
     jb=$(sub "$jg" --ntasks=1 --time=00:20:00 sbatch/tract_classes_2020.sh breaks)
     jc=$(sub "$jb" --time=${COMP_TIME:-02:30:00}          --export=ALL,COMP_OUT=$RV/hisdac_completeness_ref2020 sbatch/hisdac_completeness.sh          --ref-year 2020 --years $YEARS --breaks $RV/tract_classes_2020/breaks.csv)
     echo "tract_classes_2020 ghs $jg | breaks $jb | hisdac_completeness ref2020 $jc" | tee logs/conus_tractclass2020_jobs.txt
+elif [[ $mode == incompletecount || $mode == incomplete ]]; then
+    V57=Dasy_CONUS_RF_v3_all_nby V56=Dasy_CONUS_RF_v3_u070
+    D=$HISDAC_SCRATCH/dasymetric/conus
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    RV=results/validation/conus
+    YEARS="1910 1940 1980 2010"
+    miss=()  # everything is checked before anything is submitted
+    if ( activate_env hisdac && python -u src/validation/incompleteness_compare.py config ) > logs/conus_${mode}_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_${mode}_config.txt | cut -c1-200
+    else
+        miss+=("config check (logs/conus_${mode}_config.txt)")
+        grep -E "CONFIG DIFFERS|ERROR" logs/conus_${mode}_config.txt || tail -5 logs/conus_${mode}_config.txt
+    fi
+    for f in $CUT/layers/NOBUILT/NOBUILT.tif $CUT/layers/BUPR/2020_BUPR.tif $CUT/layers/BUPR/1940_BUPR.tif; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in $YEARS; do
+        for f in $CUT/zones/zones_$y.tif $CUT/zones/zones_$y.csv $CUT/layers/water_frac/${y}_water_frac.tif \
+                 $CUT/layers/BUI/${y}_BUI.tif $CUT/layers/BUPR/${y}_BUPR.tif $DATA_ROOT/processed/tract/tracts_$y.gpkg \
+                 results/dasymetric/conus/$V57/Y$y/folds.csv results/dasymetric/conus/$V57/Y$y/metrics.json \
+                 $RV/$V57/tract_errors_$y.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+    done
+    for f in $RV/tract_classes_2020/breaks.csv $RV/nobuilt/v54_nby_comparison.csv \
+                 results/hisdac_uncertainty/excluded_counties_t070.csv configs/conus_split.csv; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    if [[ $mode == incompletecount ]]; then
+        echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (configs, cutout zones / BUI / BUPR / water_frac of $YEARS, BUPR 1940 / 2020, NOBUILT, v5.7 files)"
+        if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+        jn=$(sub "" --ntasks=4 --time=${INC_COUNT_TIME:-01:00:00} sbatch/incompleteness.sh count)
+        echo "incompleteness count $jn" | tee logs/conus_incompletecount_jobs.txt
+    else
+        # the count result (in git) decides bui_missing with the fixed rule
+        if ( activate_env hisdac && python -u src/validation/incompleteness_compare.py decide ) > logs/conus_incomplete_decide.txt 2>&1; then
+            cat logs/conus_incomplete_decide.txt
+        else
+            miss+=("count result (logs/conus_incomplete_decide.txt; run incompletecount first and push its result)")
+            cat logs/conus_incomplete_decide.txt
+        fi
+        BM=$(awk '/^BUI_MISSING/ {print $2}' logs/conus_incomplete_decide.txt)
+        INC=$(awk '/^INC_CONFIG/ {print $2}' logs/conus_incomplete_decide.txt)
+        for v in ns uo bm os inc; do
+            if [[ -e $D/${V57}_$v ]]; then echo "NOTE: $D/${V57}_$v exists already (a rerun overwrites it)"; fi
+        done
+        echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (configs, count decision, cutout layers of $YEARS, v5.7 files, breaks, v54_nby table)"
+        if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+        VAL="--name conus --state-prefix= --split configs/conus_split.csv --map-years --gap-share 0.05"
+        TAGS="ns uo os inc"
+        [[ $BM == keep ]] && TAGS="ns uo bm os inc"
+        Q="" J=""
+        for v in $TAGS; do
+            C=configs/conus_rf_v3_all_nby_$v.yaml
+            [[ $v == inc ]] && C=$INC
+            f=$(sub "" --ntasks=6 --time=${FEATURES_TIME:-00:50:00} --export=ALL,CONFIG=$C sbatch/dasymetric_features.sh)
+            t=$(sub "$f" --ntasks=16 --time=${TRAIN_TIME:-03:00:00} --export=ALL,CONFIG=$C sbatch/dasymetric_train.sh)
+            p=$(sub "$t" --ntasks=32 --time=${PREDICT_TIME:-02:00:00} --export=ALL,CONFIG=$C sbatch/dasymetric_predict.sh)
+            q=$(sub "$p" --ntasks=8 --time=${VALIDATE_TIME:-01:00:00} --export=ALL,COVERAGE= sbatch/validate_tract.sh \
+                --version ${V57}_$v --years $YEARS $VAL --gap-version $V56)
+            Q="$Q $q"
+            J="${J}$v features $f train $t predict $p validate $q | "
+        done
+        Q=${Q# }
+        jc=$(sub "$Q" --ntasks=1 --time=${SUMMARY_TIME:-00:20:00} sbatch/incompleteness.sh compare)
+        echo "bui_missing $BM ($INC) | ${J}compare $jc" | tee logs/conus_incomplete_jobs.txt
+    fi
 elif [[ $mode == uncertainty ]]; then
     CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()

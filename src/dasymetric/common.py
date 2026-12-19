@@ -52,6 +52,7 @@ DERIVED_FEATURES = {"bldg_size", "mu_ratio", "age", "dist_built", "year", "res_s
                     "plural",  # PLURAL grid test (docs/conus_plan.md "PLURAL grid test"): see plural_spec()
                     "built_local",  # built-cell aggregation test: see built_local_setup()
                     "nby", "nby_age",  # NobuiltYear feature test: see nby_age_setup()
+                    "nby_share", "undated_only", "bui_missing", "old_share",  # incompleteness features: INC_* below
                     "ctype"}  # county type models (control): 1 = urban county, 0 = rural; see county_type_setup()
 # County type models (docs/conus_plan.md "County type models (Stefan point 5, second half)"): the `county_type:` block
 # {source, column, threshold_file, types_file, mode, min_train}. A county of an era's year is urban when its `column`
@@ -64,6 +65,16 @@ COUNTY_TYPES = ("urban", "rural")   # code 1 / 0 (ctype); -1 = no source row
 # NobuiltYear feature test (docs/conus_plan.md "NobuiltYear feature test"): cutout layer NOBUILT = HISDAC
 # FBUY/NobuiltYear.tif (static, ~2016: records without a built year per cell), layers/NOBUILT/NOBUILT.tif.
 NOBUILT_LAYER = "NOBUILT"
+# HISDAC incompleteness features (docs/conus_plan.md "HISDAC incompleteness features (+ oracle)"; request
+# docs/handoff/incompleteness_features_request.md). Cell values, a zero denominator -> 0:
+#   nby_share     NOBUILT / (BUPR_INC_REF + NOBUILT)  static: share of today's records without a built year
+#   undated_only  1 if BUI_Y = 0 and NOBUILT > 0      year Y: records, but none dated by Y
+#   bui_missing   1 if BUPR_Y > 0 and BUI_Y = 0       year Y: dated records without floor area
+#   old_share     BUPR_INC_OLD / BUPR_INC_REF         static: share of today's dated records built by 1940
+# INC_REF = 2020 (the BUPR year of the cutout nearest the ZTRAX collection; 2015 is not a cutout layer; the same
+# reference as hisdac_completeness --ref-year 2020).
+INC_REF = 2020
+INC_OLD = 1940
 NBY_REF_YEAR = 2015  # nby_age: f_c(year) = sum BUPR_year / sum BUPR_2015 over the cell's 2010 county
 FACTOR_TOL = 1e-12   # nby_age factors recomputed by predict.py = the ones county_features.py wrote
 PLURAL_LAYERS = ("PLURAL", "PLURALC")  # cutout layers: 900 m PLURAL grid, bilinear / cubic (clipped to 0-1)
@@ -746,6 +757,17 @@ def cell_features(cutout: Path, year: int, grid: dict, mask: np.ndarray, names, 
             if nbya is None:
                 sys.exit("ERROR: feature nby_age without nby_age_setup() (the config's nby_age: block)")
             out[f] = layer(NOBUILT_LAYER, None) * nbya["f"][sub(nbya["zones"])]
+        elif f == "nby_share":  # records without a built year / (dated records by INC_REF + those), static
+            nb, pr = layer(NOBUILT_LAYER, None), layer("BUPR", INC_REF)
+            den = pr + nb
+            out[f] = np.divide(nb, den, out=np.zeros_like(den), where=den > 0)
+        elif f == "undated_only":  # no dated record by the year (BUI_Y = 0) but records without a built year
+            out[f] = ((layer("BUI") == 0) & (layer(NOBUILT_LAYER, None) > 0)).astype("float64")
+        elif f == "bui_missing":  # dated records by the year without floor area
+            out[f] = ((layer("BUPR") > 0) & (layer("BUI") == 0)).astype("float64")
+        elif f == "old_share":  # dated records by INC_OLD / dated records by INC_REF, static
+            old, ref = layer("BUPR", INC_OLD), layer("BUPR", INC_REF)
+            out[f] = np.divide(old, ref, out=np.zeros_like(ref), where=ref > 0)
         elif f == "ctype":  # county type models (control): the cell's county type, the same for every cell
             if ctype is None:
                 sys.exit("ERROR: feature ctype without county_type_setup() (the config's county_type: block)")
