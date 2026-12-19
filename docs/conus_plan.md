@@ -2068,7 +2068,7 @@ Hypothesis from the tract-class result above: past people are spread too evenly 
 
 **Result (job 37858254, 2026-12-16):** 2010 rel = 1 for all 69,365 usable tracts (check passed); 1940 / 1950 / 1960 kept 7,194 / 11,506 / 21,514 tracts (`tract_counts.csv`). Median rel all tracts 0.81 / 0.93 / 0.90 / 0.97 / 0.95 / 0.97 / 0.99 (1940-2000). 1940 by density quartile (lowest -> densest) rel 1.01 / 0.86 / 0.75 / 0.63 with v5.7 predicted / observed 1.60 / 0.96 / 0.75 / 0.58; 1950 1.11 / 0.95 / 0.86 / 0.78 (pred 1.50 / 0.96 / 0.79 / 0.62); 1960 0.96 / 0.96 / 0.89 / 0.75 (pred 1.46 / 0.93 / 0.80 / 0.69). By own class 1940: urban 0.80, peri 1.09, rural 0.97 (rel < 0.5: 27 / 8 / 22 %). Spearman rel vs predicted / observed: 0.58 / 0.52 / 0.39 / 0.24 / 0.11 (1940-1980). Sanity (1940 county medians): Wayne (Detroit) 0.53, New York 0.70, Cook 0.80, Suffolk MA 0.94, Middlesex MA 1.13; DuPage 1960 0.43 on 18 tracts (unexplained). 1960: CA5001 (NTSUP3) and B62001 (NBT41) differ on most tracts (equal 704 of 22,387, median |diff| 74), CA5001 used. Reading: the past within-city flattening is explained to a large part by housing missing from HISDAC in dense old cores (demolition vs undated records not separated yet).
 
-## Tract classes from 2020 DEGURBA + completeness ref 2020 (2026-12-20; design, not run)
+## Tract classes from 2020 DEGURBA + completeness ref 2020 (2026-12-20; run, result below)
 
 Request `docs/handoff/tract_classes_2020_request.md` (Stefan meeting 2026-12-18, points 4 and 6; `docs/open_items.md`
 2026-12-19 rows); runbook section 36, `bash sbatch/submit_conus.sh tractclass2020` after `PRODUCTS=ghs_2020 bash
@@ -2111,6 +2111,57 @@ also runs locally), so the completeness job gets `--breaks` in the same submit. 
 `tract_classes_2020:` block of `configs/external_grids.yaml` (not in `products` / `rural_boxes.smod` years, which drive
 the external comparison, city maps and DEGURBA boxes; `tract_classes_2020.py config` stops if 2020 is added there).
 County classes, v5.7 and strata outputs unchanged; no retraining.
+
+### Tract classes 2020 + completeness ref 2020: result (jobs 38013667-69 COMPLETED 2026-12-19 MT; read 2026-12-20)
+
+Checks: `MATCH` cells per evaluated tract = v5.7 `n_cells` (78,200 tracts); 2020 rel = 1 for every 2020 tract.
+2020 DEGURBA tract classes (evaluated, 32 no_ghs left out): urban 40.2 %, intermediate 35.7 %, rural 24.1 % of tracts
+(40 / 38 / 22 % of the 2020 population). Breaks by quantile matching: **urban >= 1,306 per km2 (3,383 per sq mi)**,
+**intermediate >= 159 per km2 (411 per sq mi)** (Census 1,000 / 500 per sq mi). Agreement with the DEGURBA tract classes
+in 2020: new breaks 0.81, old Census thresholds 0.67. The urban break is close to the DEGURBA urban-centre cell density
+(1,500 per km2).
+
+Sanity: New York County 287 / 295 tracts urban (non-urban = Central Park, Liberty / Ellis Island and other near-empty
+tracts); DuPage 126 urban / 89 intermediate; Cherry County NE 2 / 2 rural.
+
+| Urban share of evaluated tracts (%) | 1910 | 1920 | 1940 | 1960 | 1980 | 2010 | 2020 |
+|---|---|---|---|---|---|---|---|
+| old (Census 1,000 / 500) | 96.2 | 97.8 | 90.7 | 82.8 | 70.8 | 62.7 | 66.3 |
+| new (2020 DEGURBA breaks) | 90.1 | 93.2 | 80.1 | 66.3 | 45.6 | 37.6 | 40.2 |
+| new, counties tracted every year from 1910 | 90.0 | 95.0 | 85.5 | 90.9 | 88.9 | 88.6 | 88.6 |
+
+The high early urban share is a sample effect, not a threshold effect: in the counties tracted since 1910 the urban
+share stays near 90 % in every year up to 2020.
+
+| New classes | MdAPE urban / intermediate / rural (%) | pred / obs median urban / intermediate / rural |
+|---|---|---|
+| 1910 | 49.2 / 137.5 / 276.8 (1,710 / 146 / 41 tracts) | 0.71 / 2.37 / 3.77 |
+| 1940 | 35.9 / 64.7 / 158.1 (5,884 / 1,042 / 424) | 0.76 / 1.55 / 2.58 |
+| 1960 | 31.1 / 33.0 / 75.0 | 0.78 / 1.13 / 1.72 |
+| 1980 | 27.9 / 24.6 / 28.8 | 0.83 / 0.96 / 1.23 |
+| 2010 | 29.7 / 22.6 / 20.6 | 0.80 / 1.00 / 1.11 |
+| 2020 | 30.2 / 23.3 / 20.6 | 0.80 / 1.01 / 1.10 |
+
+Same direction as with the old classes: urban under-predicted, intermediate and rural over-predicted in the past. In
+the fixed old-county sets the few "rural" tracts of later years are near-empty city tracts (parks, airports), so their
+percentage errors run into the thousands; not a rural signal.
+
+Completeness with reference 2020 (median rel, new classes; kept tracts 7,196 in 1940 ... 75,387 in 2020):
+
+| Year | all | urban | intermediate | rural | 2010 reference, all (earlier run) |
+|---|---|---|---|---|---|
+| 1940 | 0.81 | 0.76 | 1.06 | 0.96 | 0.81 |
+| 1950 | 0.94 | 0.89 | 1.16 | 1.04 | 0.93 |
+| 1960 | 0.91 | 0.87 | 1.05 | 0.87 | 0.90 |
+| 1980 | 0.96 | 0.96 | 0.97 | 0.89 | 0.95 |
+| 2010 | 1.00 | 1.00 | 1.01 | 0.97 | 1 |
+
+2010 relative to 2020 is 1.00 at the median (rural 0.97): per housing unit, HISDAC 2010 is about as complete as 2020 on
+the same cells, so the reference year changes little. (A relative index cannot see a loss common to both years.)
+Known counties, 1940: Wayne 0.45, New York 0.70, Cook 0.79, Suffolk MA 1.00, Middlesex MA 1.21. Spearman rel vs pred / obs:
+0.56 (1940), 0.51 (1950), 0.40 (1960), 0.13 (1980). Conclusion unchanged: past urban tracts are under-covered and
+under-filled; intermediate / rural over-prediction is the county-total side effect, with the model's own flattening
+from 1960 on.
 
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
