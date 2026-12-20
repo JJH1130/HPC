@@ -11,6 +11,9 @@ Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-1
 2. SHAP check of nby: done 2026-12-20 (rank 1-2 in every v5.7 year, consistent direction). Incompleteness features (A:
    nby_share / undated_only / bui_missing / old_share) + census-informed upper bound (B, oracle): handoff
    `docs/handoff/incompleteness_features_request.md` written 2026-12-20. Part C (poor / good county split) after A.
+   Count job ran 2026-12-19 MT (bui_missing 7.6-11.4 % of record cells -> keep); stage 2 (`incomplete`, 21 jobs) submitted
+   2026-12-20 KST, user pushes block 6 when done -> read results/validation/conus/incompleteness/. Part B waits for the
+   user's decision on the NHGIS county housing extract.
    Part A coded 2026-12-20 by the PowerShell Claude (not run): runbook section 37 (`incompletecount` -> push -> `incomplete`),
    `conus_plan.md` "HISDAC incompleteness features (+ oracle)" (nby_share reference 2020; bui_missing count rule; county CV
    selection rule fixed in code). Part B stopped at the data list (NHGIS county housing not downloaded; `data_sources.md`).
