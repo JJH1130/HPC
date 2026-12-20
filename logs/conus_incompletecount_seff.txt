@@ -1,0 +1,14 @@
+Job ID: 38016059
+Cluster: alpine
+User/Group: jaju1407/jaju1407pgrp
+State: COMPLETED (exit code 0)
+Nodes: 1
+Cores per node: 4
+
+-------- CPU Metrics --------
+CPU Utilized: 00:01:34
+CPU Efficiency: 17.80% of 00:08:48 core-walltime
+Job Wall-clock time: 00:02:12
+Memory Utilized: 2.78 GiB
+Memory Efficiency: 18.51% of 15.00 GiB (3.75 GiB/core)
+

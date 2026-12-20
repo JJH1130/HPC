@@ -1,0 +1,30 @@
+== job 38016059 (incompleteness) on c3cpu-c15-u3-2 at 2026-12-19T17:23:41-07:00
+== cores=4 gpus=none restart=0
+== git 9dd06ef
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  mode count  args: 
+17:23:48 INFO arg mode = count
+17:23:48 INFO arg years = [1910, 1940, 1980, 2010]
+17:23:48 INFO arg out_dir = results/validation/conus/incompleteness
+17:23:48 INFO arg v57_config = configs/conus_rf_v3_all_nby.yaml
+17:23:48 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+17:23:48 INFO arg block_rows = None
+17:23:48 INFO arg name = conus
+17:23:48 INFO arg results_root = results
+17:23:48 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+17:23:48 INFO arg split = configs/conus_split.csv
+17:23:48 INFO arg breaks = results/validation/conus/tract_classes_2020/breaks.csv
+17:23:48 INFO arg check_with = results/validation/conus/nobuilt/v54_nby_comparison.csv
+17:23:48 INFO arg mape_min = 10
+17:23:49 INFO RULE bui_missing dropped if bui_missing cells / cells with BUPR_Y > 0 < 0.0010 in every year of [1910, 1940, 1980, 2010] (fixed 2026-12-20 before any result)
+17:24:21 INFO COUNT 1910: 114369696 study cells, 1569006 with BUPR > 0; bui_missing 178330 (0.11366 of BUPR > 0, 1961 counties, max county share 0.1455); undated_only 20486764 (0.1791); zero denominators nby_share 88878038, old_share 102456276 (-> 0)
+17:24:51 INFO COUNT 1940: 123605397 study cells, 3089297 with BUPR > 0; bui_missing 325176 (0.10526 of BUPR > 0, 2215 counties, max county share 0.1435); undated_only 20103957 (0.1626); zero denominators nby_share 97371541, old_share 111426751 (-> 0)
+17:25:19 INFO COUNT 1980: 123445147 study cells, 7749888 with BUPR > 0; bui_missing 653468 (0.08432 of BUPR > 0, 2379 counties, max county share 0.1817); undated_only 17039704 (0.1380); zero denominators nby_share 97196340, old_share 111251420 (-> 0)
+17:25:50 INFO COUNT 2010: 123804966 study cells, 11797516 with BUPR > 0; bui_missing 896206 (0.07597 of BUPR > 0, 2459 counties, max county share 0.2472); undated_only 14632987 (0.1182); zero denominators nby_share 97543087, old_share 111607838 (-> 0)
+17:25:50 INFO BUI_MISSING keep (rule: share of BUPR > 0 cells < 0.0010 in every year; shares {1910: 0.113658, 1940: 0.105259, 1980: 0.08432, 2010: 0.075966})
+17:25:50 INFO wrote results/validation/conus/incompleteness/bui_missing_counts.csv
+17:25:50 INFO DONE
+total 88
+drwxr-sr-x  2 jaju1407 jaju1407grp   40 Dec 19 17:25 .
+drwxr-sr-x 72 jaju1407 jaju1407grp 2810 Dec 19 17:25 ..
+-rw-r--r--  1 jaju1407 jaju1407grp 1145 Dec 19 17:25 bui_missing_counts.csv
+== done 2026-12-19T17:25:50-07:00
