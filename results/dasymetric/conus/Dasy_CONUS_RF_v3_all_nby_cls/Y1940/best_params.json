@@ -1,0 +1,62 @@
+{
+  "city": {
+    "candidate": "ols_back",
+    "kind": "ols_back",
+    "features": [
+      "bui",
+      "mu_ratio",
+      "res_share",
+      "elev",
+      "nby"
+    ],
+    "params": {}
+  },
+  "intermediate": {
+    "candidate": "rf_plc",
+    "kind": "rf",
+    "features": [
+      "bui",
+      "bldg_size",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "rent_share",
+      "elev",
+      "slope",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "max_depth": 20,
+      "max_features": 0.5,
+      "min_samples_leaf": 1,
+      "n_estimators": 761
+    }
+  },
+  "rural": {
+    "candidate": "lgbm_plc",
+    "kind": "lgbm",
+    "features": [
+      "bui",
+      "bldg_size",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "rent_share",
+      "elev",
+      "slope",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "colsample_bytree": 0.8210158230771438,
+      "learning_rate": 0.012866742758077603,
+      "min_child_samples": 12,
+      "n_estimators": 1643,
+      "num_leaves": 44,
+      "reg_alpha": 0.47419068544776444,
+      "reg_lambda": 0.2102550742409481,
+      "subsample": 0.6861413832808716
+    }
+  }
+}

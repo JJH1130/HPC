@@ -1,0 +1,21 @@
+step,removed,features,cv_rmse,accepted
+0,,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.5981944936621281,True
+1,bui,bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.5986138541388895,False
+1,bldg_size,bui mu_ratio dist_built res_share rent_share elev slope nby plural,0.600721900311245,False
+1,mu_ratio,bui bldg_size dist_built res_share rent_share elev slope nby plural,0.6092157076243885,False
+1,dist_built,bui bldg_size mu_ratio res_share rent_share elev slope nby plural,0.6109102914498699,False
+1,res_share,bui bldg_size mu_ratio dist_built rent_share elev slope nby plural,0.6036421022699903,False
+1,rent_share,bui bldg_size mu_ratio dist_built res_share elev slope nby plural,0.5992358441527947,False
+1,elev,bui bldg_size mu_ratio dist_built res_share rent_share slope nby plural,0.6133254557200727,False
+1,slope,bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural,0.5975664956321923,True
+1,nby,bui bldg_size mu_ratio dist_built res_share rent_share elev slope plural,0.6881578425738704,False
+1,plural,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby,0.6167476402934347,False
+2,bui,bldg_size mu_ratio dist_built res_share rent_share elev nby plural,0.5980290879920293,False
+2,bldg_size,bui mu_ratio dist_built res_share rent_share elev nby plural,0.6001155882874943,False
+2,mu_ratio,bui bldg_size dist_built res_share rent_share elev nby plural,0.6085054358561245,False
+2,dist_built,bui bldg_size mu_ratio res_share rent_share elev nby plural,0.6104181330143754,False
+2,res_share,bui bldg_size mu_ratio dist_built rent_share elev nby plural,0.6029658496547825,False
+2,rent_share,bui bldg_size mu_ratio dist_built res_share elev nby plural,0.5987238910110563,False
+2,elev,bui bldg_size mu_ratio dist_built res_share rent_share nby plural,0.6204565855391333,False
+2,nby,bui bldg_size mu_ratio dist_built res_share rent_share elev plural,0.6898192711898765,False
+2,plural,bui bldg_size mu_ratio dist_built res_share rent_share elev nby,0.6165176412157415,False

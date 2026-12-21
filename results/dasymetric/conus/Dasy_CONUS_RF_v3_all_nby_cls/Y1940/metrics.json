@@ -1,0 +1,195 @@
+{
+  "model": "class_models",
+  "version": "Dasy_CONUS_RF_v3_all_nby_cls",
+  "era": "Y1940",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby",
+    "plural"
+  ],
+  "class_models": {
+    "classes_file": "/projects/jaju1407/HPC/results/validation/conus/county_type/county_type.csv",
+    "column": "degurba_2010",
+    "min_train": "60",
+    "merge_into": "intermediate"
+  },
+  "rule": "per class and year: lowest class CV RMSE (fold mean, v5.7's folds in the class); candidates with CV RMSE <= lowest x 1.01 tie and the simplest tie wins: ols_back < ols_full < rf < lgbm, then without plural < with plural (in the final features), then the lower CV RMSE, then the name (fixed 2026-12-22 before any result; tracts never used)",
+  "merge": {
+    "city": "city",
+    "intermediate": "intermediate",
+    "rural": "rural"
+  },
+  "train_counts": {
+    "city": 84,
+    "intermediate": 506,
+    "rural": 1881
+  },
+  "n_rows": 2471,
+  "n_counties": 2471,
+  "n_years": 1,
+  "cv": "combined out-of-fold predictions of the chosen class models (split table folds = v5.7's)",
+  "scoring": "neg_root_mean_squared_error",
+  "n_candidates": 60,
+  "best_params": {
+    "city": {
+      "candidate": "ols_back",
+      "kind": "ols_back",
+      "features": [
+        "bui",
+        "mu_ratio",
+        "res_share",
+        "elev",
+        "nby"
+      ],
+      "params": {}
+    },
+    "intermediate": {
+      "candidate": "rf_plc",
+      "kind": "rf",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "slope",
+        "nby",
+        "plural"
+      ],
+      "params": {
+        "max_depth": 20,
+        "max_features": 0.5,
+        "min_samples_leaf": 1,
+        "n_estimators": 761
+      }
+    },
+    "rural": {
+      "candidate": "lgbm_plc",
+      "kind": "lgbm",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "slope",
+        "nby",
+        "plural"
+      ],
+      "params": {
+        "colsample_bytree": 0.8210158230771438,
+        "learning_rate": 0.012866742758077603,
+        "min_child_samples": 12,
+        "n_estimators": 1643,
+        "num_leaves": 44,
+        "reg_alpha": 0.47419068544776444,
+        "reg_lambda": 0.2102550742409481,
+        "subsample": 0.6861413832808716
+      }
+    }
+  },
+  "cv_rmse_mean": 0.4599339313584577,
+  "cv_rmse_sd": 0.015817496180548455,
+  "cv_rmse_folds": [
+    0.44665111865044765,
+    0.4485354938224917,
+    0.4642291611836861,
+    0.4890790459615737,
+    0.45117483717408935
+  ],
+  "cv_r2_mean": 0.8883378691118903,
+  "cv_r2_sd": 0.003655721836024404,
+  "cv_r2_folds": [
+    0.892522057983349,
+    0.8828743475699534,
+    0.8885954091355498,
+    0.8919208697296188,
+    0.8857766611409806
+  ],
+  "oof_pooled_rmse": 0.4601887302969437,
+  "oof_pooled_r2": 0.8886537190110819,
+  "y_sd": 1.3791075018800703,
+  "target": "log(pop / (0.0625 x unmasked cells))",
+  "classes": {
+    "city": {
+      "candidate": "ols_back",
+      "features": [
+        "bui",
+        "mu_ratio",
+        "res_share",
+        "elev",
+        "nby"
+      ],
+      "n_rows": 84,
+      "n_counties": 84,
+      "cv_rmse_mean": 0.6044560137878372,
+      "cv_r2_mean": 0.9108144234012112,
+      "oof_pooled_rmse": 0.7192661408580538,
+      "n_test_rows": 10,
+      "test_rmse": 0.49382967897342195,
+      "test_r2": 0.9414568180379025
+    },
+    "intermediate": {
+      "candidate": "rf_plc",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "slope",
+        "nby",
+        "plural"
+      ],
+      "n_rows": 506,
+      "n_counties": 506,
+      "cv_rmse_mean": 0.558134420134789,
+      "cv_r2_mean": 0.8378180303338215,
+      "oof_pooled_rmse": 0.5635237800844133,
+      "n_test_rows": 135,
+      "test_rmse": 0.5281512131968084,
+      "test_r2": 0.8828294937372452
+    },
+    "rural": {
+      "candidate": "lgbm_plc",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "slope",
+        "nby",
+        "plural"
+      ],
+      "n_rows": 1881,
+      "n_counties": 1881,
+      "cv_rmse_mean": 0.41152065538525084,
+      "cv_r2_mean": 0.8646172559199357,
+      "oof_pooled_rmse": 0.4119112847098444,
+      "n_test_rows": 470,
+      "test_rmse": 0.4221984248363632,
+      "test_r2": 0.8722118966693387
+    }
+  },
+  "n_test_rows": 615,
+  "n_test_counties": 615,
+  "test_rmse": 0.4488001841000087,
+  "test_r2": 0.8968468185475132,
+  "train_seconds": 1279.3
+}

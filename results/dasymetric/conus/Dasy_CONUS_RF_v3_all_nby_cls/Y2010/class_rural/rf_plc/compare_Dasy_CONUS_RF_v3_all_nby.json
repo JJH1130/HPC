@@ -1,0 +1,41 @@
+{
+  "version": "Dasy_CONUS_RF_v3_all_nby",
+  "model": "rf",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby"
+  ],
+  "n_rows_scored": 1887,
+  "folds": "same as this model (checked)",
+  "predictions": "Dasy_CONUS_RF_v3_all_nby/Y2010/model/oof_predictions.csv",
+  "target": "Dasy_CONUS_RF_v3_all_nby's own y",
+  "cv_rmse_mean": 0.4873599271376482,
+  "cv_rmse_sd": 0.022728388673144882,
+  "cv_rmse_folds": [
+    0.4548140745558001,
+    0.4664306798407225,
+    0.5050352913238872,
+    0.5133962348917804,
+    0.49712335507605043
+  ],
+  "cv_r2_mean": 0.8697372164263131,
+  "cv_r2_sd": 0.005395344197156735,
+  "cv_r2_folds": [
+    0.8758957684026542,
+    0.8715562232073808,
+    0.8658089255188284,
+    0.8613611105302228,
+    0.8740640544724796
+  ],
+  "pooled_rmse": 0.4878274444818961,
+  "pooled_r2": 0.869792737019421,
+  "reported_cv_rmse_mean": 0.5059303832507036,
+  "reported_cv_r2_mean": 0.912448236376566
+}

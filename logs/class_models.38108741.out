@@ -1,0 +1,121 @@
+== job 38108741 (class_models) on c3cpu-e2-u6 at 2026-12-21T13:09:37-07:00
+== cores=1 gpus=none restart=0
+== git 1e0e44a
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  mode compare  args: 
+13:09:42 INFO arg mode = compare
+13:09:42 INFO arg years = [1940, 1980, 2010]
+13:09:42 INFO arg out_dir = results/validation/conus/class_models
+13:09:42 INFO arg name = conus
+13:09:42 INFO arg results_root = results
+13:09:42 INFO arg v57_config = configs/conus_rf_v3_all_nby.yaml
+13:09:42 INFO arg cls_config = configs/conus_rf_v3_all_nby_cls.yaml
+13:09:42 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+13:09:42 INFO arg split = configs/conus_split.csv
+13:09:42 INFO arg breaks = results/validation/conus/tract_classes_2020/breaks.csv
+13:09:42 INFO arg check_v57 = results/validation/conus/incompleteness/incompleteness_comparison.csv
+13:09:42 INFO arg check_ct = results/validation/conus/county_type/model_comparison.csv
+13:09:42 INFO arg mape_min = 10
+13:09:44 INFO versions {'v57': 'Dasy_CONUS_RF_v3_all_nby', 'ct': 'Dasy_CONUS_RF_v3_all_nby_ct', 'ctf': 'Dasy_CONUS_RF_v3_all_nby_ctf', 'cls': 'Dasy_CONUS_RF_v3_all_nby_cls'}; years [1940, 1980, 2010]; tract classes from results/validation/conus/tract_classes_2020/breaks.csv (t_urban 1306.000, t_rural 158.757 per km2)
+13:09:44 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1940/feature_importance.csv not found; perm ranks empty
+13:09:44 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1940/shap_importance.csv not found; shap ranks empty
+13:09:44 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1940/feature_importance.csv not found; perm ranks empty
+13:09:44 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1940/shap_importance.csv not found; shap ranks empty
+13:09:44 INFO   1940: 615 TEST counties in every version (198 in the t070 exclusion set)
+13:09:45 INFO   1940: Dasy_CONUS_RF_v3_all_nby_cls county features = v5.7's (12 columns) and plc's plural (3087 counties)
+13:09:45 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1980/feature_importance.csv not found; perm ranks empty
+13:09:45 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1980/shap_importance.csv not found; shap ranks empty
+13:09:46 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1980/feature_importance.csv not found; perm ranks empty
+13:09:46 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1980/shap_importance.csv not found; shap ranks empty
+13:09:46 INFO   1980: 622 TEST counties in every version (199 in the t070 exclusion set)
+13:09:47 INFO   1980: Dasy_CONUS_RF_v3_all_nby_cls county features = v5.7's (12 columns) and plc's plural (3106 counties)
+13:09:47 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y2010/feature_importance.csv not found; perm ranks empty
+13:09:47 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y2010/shap_importance.csv not found; shap ranks empty
+13:09:48 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y2010/feature_importance.csv not found; perm ranks empty
+13:09:48 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y2010/shap_importance.csv not found; shap ranks empty
+13:09:48 INFO   2010: 622 TEST counties in every version (199 in the t070 exclusion set)
+13:09:50 INFO   2010: Dasy_CONUS_RF_v3_all_nby_cls county features = v5.7's (12 columns) and plc's plural (3109 counties)
+13:09:50 INFO MATCH v5.7 rows = results/validation/conus/incompleteness/incompleteness_comparison.csv (156 values)
+13:09:51 INFO MATCH v5.7 / ct / ctf rows = results/validation/conus/county_type/model_comparison.csv (108 values)
+13:09:51 INFO COUNTY (all TEST counties; CV RMSE on v5.7's folds, pooled over classes for cls):
+variant  year   n   mdape     r2  cv_rmse_train_all  d_mdape
+    v57  1940 615 25.3039 0.8858             0.4858   0.0000
+     ct  1940 615 25.3840 0.8784             0.4871   0.0801
+    ctf  1940 615 26.1470 0.8842             0.4854   0.8430
+    cls  1940 615 23.9202 0.8968             0.4599  -1.3837
+    v57  1980 622 26.3612 0.9082             0.4948   0.0000
+     ct  1980 622 27.0091 0.9086             0.4797   0.6479
+    ctf  1980 622 26.0082 0.9063             0.4872  -0.3530
+    cls  1980 622 23.1674 0.9240             0.4250  -3.1939
+    v57  2010 622 25.0428 0.9169             0.5059   0.0000
+     ct  2010 622 25.5726 0.9176             0.5043   0.5298
+    ctf  2010 622 25.1244 0.9188             0.5034   0.0815
+    cls  2010 622 23.4517 0.9372             0.4391  -1.5912
+13:09:51 INFO COUNTY OOF RMSE of each class's TRAIN counties:
+set           cv_city  cv_intermediate  cv_rural
+year variant                                    
+1940 v57       0.7416           0.5698    0.4452
+     ct        0.6943           0.5820    0.4463
+     ctf       0.7457           0.5667    0.4453
+     cls       0.7193           0.5635    0.4119
+1980 v57       0.8628           0.5116    0.4676
+     ct        0.6843           0.4968    0.4637
+     ctf       0.8225           0.5009    0.4627
+     cls       0.4345           0.4106    0.4288
+2010 v57       0.8621           0.4984    0.4878
+     ct        0.7634           0.4983    0.4923
+     ctf       0.8564           0.4985    0.4848
+     cls       0.4548           0.3939    0.4500
+13:09:51 INFO TEST TRACTS MdAPE (validation only):
+set            test  test_no_gap  test_gap  test_urban  test_intermediate  test_rural  test_county_city  test_county_intermediate  test_county_rural
+year variant                                                                                                                                        
+1940 v57      40.94        40.94       NaN       35.86              56.89      108.65             42.65                     34.52                NaN
+     ct       44.82        44.82       NaN       42.75              42.27      191.91             44.87                     44.26                NaN
+     ctf      40.94        40.94       NaN       36.20              56.29      130.20             42.49                     35.60                NaN
+     cls      50.82        50.82       NaN       47.85              70.69       94.84             47.75                     62.21                NaN
+1980 v57      26.73        26.11     68.42       26.88              25.50       28.46             26.75                     28.42              19.25
+     ct       35.19        34.52     80.10       31.41              35.71       50.46             26.33                     40.49              46.51
+     ctf      31.15        30.58     78.60       28.87              30.67       43.92             26.12                     35.30              31.22
+     cls      41.19        40.61     77.06       39.08              38.44       63.52             31.37                     45.83              60.50
+2010 v57      25.31        24.65     44.23       29.79              23.37       20.26             30.57                     26.35              16.84
+     ct       32.17        31.43     55.75       32.81              29.10       36.13             30.49                     33.60              32.16
+     ctf      25.23        24.48     44.92       29.54              23.06       20.49             30.04                     26.00              17.26
+     cls      41.33        41.05     52.63       45.81              33.72       43.73             42.03                     42.21              37.74
+13:09:51 INFO TEST TRACTS median predicted / observed by 2020-DEGURBA tract class:
+set           test_urban  test_intermediate  test_rural
+year variant                                           
+1940 v57           0.742              1.523       2.087
+     ct            0.635              1.351       2.919
+     ctf           0.722              1.526       2.302
+     cls           0.619              1.625       1.948
+1980 v57           0.860              0.952       1.233
+     ct            0.756              0.813       1.473
+     ctf           0.796              0.880       1.387
+     cls           0.636              0.836       1.606
+2010 v57           0.814              0.998       1.108
+     ct            0.745              0.914       1.243
+     ctf           0.811              0.994       1.113
+     cls           0.549              0.845       1.350
+13:09:51 INFO CHOSEN per class and year:
+ year        class candidate  cv_rmse                                                                     features
+ 1940         city  ols_back 0.604456                                              bui mu_ratio res_share elev nby
+ 1940 intermediate    rf_plc 0.558134 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 1940        rural  lgbm_plc 0.411521 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 1980         city  lgbm_plc 0.408771 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 1980 intermediate    rf_plc 0.409383 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 1980        rural  lgbm_plc 0.428307 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 2010         city    rf_plc 0.425718 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 2010 intermediate  lgbm_plc 0.391347 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+ 2010        rural  lgbm_plc 0.449687 bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural
+13:09:51 INFO wrote results/validation/conus/class_models (class_comparison.csv, class_chosen.csv, class_explain.csv, class_merge.csv)
+13:09:51 INFO DONE
+total 728
+drwxr-sr-x  2 jaju1407 jaju1407grp    253 Dec 21 13:09 .
+drwxr-sr-x 79 jaju1407 jaju1407grp   3112 Dec 21 13:04 ..
+-rw-r--r--  1 jaju1407 jaju1407grp  43484 Dec 21 13:09 class_chosen.csv
+-rw-r--r--  1 jaju1407 jaju1407grp  48311 Dec 21 13:09 class_comparison.csv
+-rw-r--r--  1 jaju1407 jaju1407grp   6175 Dec 21 13:09 class_explain.csv
+-rw-r--r--  1 jaju1407 jaju1407grp    358 Dec 21 13:09 class_merge.csv
+-rw-r--r--  1 jaju1407 jaju1407grp  33527 Dec 21 11:29 step1_coefficients.csv
+-rw-r--r--  1 jaju1407 jaju1407grp 143023 Dec 21 11:29 step1_coefficients.png
+-rw-r--r--  1 jaju1407 jaju1407grp   3554 Dec 21 11:29 step1_tests.csv
+== done 2026-12-21T13:09:51-07:00

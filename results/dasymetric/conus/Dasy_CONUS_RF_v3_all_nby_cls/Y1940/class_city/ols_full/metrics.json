@@ -1,0 +1,58 @@
+{
+  "model": "ols",
+  "candidate": "ols_full",
+  "era": "Y1940",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby"
+  ],
+  "start_features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby"
+  ],
+  "n_rows": 84,
+  "n_counties": 84,
+  "cv": "5 folds, split table by GISJOIN",
+  "cv_rmse_mean": 0.6425600693487514,
+  "cv_rmse_sd": 0.2539657247404768,
+  "cv_rmse_folds": [
+    0.4991063612190337,
+    0.4414143361752,
+    1.1420132497318367,
+    0.5627821663756735,
+    0.567484233242013
+  ],
+  "cv_r2_mean": 0.9021943190398678,
+  "cv_r2_sd": 0.07567232118536077,
+  "cv_r2_folds": [
+    0.945126793949405,
+    0.9561369433348277,
+    0.7528281398975616,
+    0.93820163758971,
+    0.918678080427835
+  ],
+  "train_rmse": 0.6226092878919042,
+  "train_r2": 0.925338863280162,
+  "y_sd": 2.278601065717306,
+  "oof_pooled_rmse": 0.7426106782530725,
+  "oof_pooled_r2": 0.8937850161823311,
+  "n_test_rows": 10,
+  "n_test_counties": 10,
+  "test_rmse": 0.4496139987831089,
+  "test_r2": 0.9514709713953607,
+  "train_seconds": 0.1
+}

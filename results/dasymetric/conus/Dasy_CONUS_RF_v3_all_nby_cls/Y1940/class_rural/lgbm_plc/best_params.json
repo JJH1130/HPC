@@ -1,0 +1,10 @@
+{
+  "colsample_bytree": 0.8210158230771438,
+  "learning_rate": 0.012866742758077603,
+  "min_child_samples": 12,
+  "n_estimators": 1643,
+  "num_leaves": 44,
+  "reg_alpha": 0.47419068544776444,
+  "reg_lambda": 0.2102550742409481,
+  "subsample": 0.6861413832808716
+}

@@ -1,0 +1,21 @@
+step,removed,features,cv_rmse,accepted
+0,,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.5570379500760739,True
+1,bui,bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.5581319748282334,False
+1,bldg_size,bui mu_ratio dist_built res_share rent_share elev slope nby plural,0.5565008540786935,True
+1,mu_ratio,bui bldg_size dist_built res_share rent_share elev slope nby plural,0.5630909862622498,False
+1,dist_built,bui bldg_size mu_ratio res_share rent_share elev slope nby plural,0.5608015883544366,False
+1,res_share,bui bldg_size mu_ratio dist_built rent_share elev slope nby plural,0.5777584232321162,False
+1,rent_share,bui bldg_size mu_ratio dist_built res_share elev slope nby plural,0.5674976381843784,False
+1,elev,bui bldg_size mu_ratio dist_built res_share rent_share slope nby plural,0.556989130328496,False
+1,slope,bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural,0.5568561636283367,False
+1,nby,bui bldg_size mu_ratio dist_built res_share rent_share elev slope plural,0.7191869477673793,False
+1,plural,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby,0.5627979440579665,False
+2,bui,mu_ratio dist_built res_share rent_share elev slope nby plural,0.5827025912482263,False
+2,mu_ratio,bui dist_built res_share rent_share elev slope nby plural,0.5623289745315176,False
+2,dist_built,bui mu_ratio res_share rent_share elev slope nby plural,0.5618442414349885,False
+2,res_share,bui mu_ratio dist_built rent_share elev slope nby plural,0.5773289152379455,False
+2,rent_share,bui mu_ratio dist_built res_share elev slope nby plural,0.566359341478764,False
+2,elev,bui mu_ratio dist_built res_share rent_share slope nby plural,0.5570613340422884,False
+2,slope,bui mu_ratio dist_built res_share rent_share elev nby plural,0.5567440577588052,False
+2,nby,bui mu_ratio dist_built res_share rent_share elev slope plural,0.7193823239005279,False
+2,plural,bui mu_ratio dist_built res_share rent_share elev slope nby,0.5621284940921096,False
