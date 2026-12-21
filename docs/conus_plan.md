@@ -2283,6 +2283,26 @@ TRAIN counties city / intermediate / rural: 84 / 506 / 1,881 (1940), 86 / 513 / 
   class OLS beats the pooled RF on its own counties, 1980 / 2010). So step 2 lets RF / LightGBM compete per class; an
   OLS can win only where it ties a tree within 1 %.
 
+### County-class models step 2: result (5 jobs COMPLETED; read 2026-12-22)
+
+Checks: MATCH v5.7 (156 values) and v5.7 / ct / ctf (108); no class merged (city TRAIN 84 / 86 / 86).
+Chosen per class (fixed rule): 1940 city ols_back (bui, mu_ratio, res_share, elev, nby), intermediate rf_plc, rural
+lgbm_plc; 1980 city lgbm_plc, intermediate rf_plc, rural lgbm_plc; 2010 city rf_plc, intermediate lgbm_plc, rural
+lgbm_plc. PLURAL is in 8 of the 9 chosen models.
+
+| | 1940 | 1980 | 2010 |
+|---|---|---|---|
+| county CV RMSE v5.7 / cls | 0.486 / 0.460 | 0.495 / 0.425 | 0.506 / 0.439 |
+| all-TEST county MdAPE v5.7 / cls (%) | 25.3 / 23.9 | 26.4 / 23.2 | 25.0 / 23.5 |
+| TEST tract MdAPE v5.7 / ct / cls (%) | 40.9 / 44.8 / 50.8 | 26.7 / 35.2 / 41.2 | 25.3 / 32.2 / 41.3 |
+| TEST urban tracts pred / obs v5.7 / cls | 0.74 / 0.62 | 0.86 / 0.64 | 0.81 / 0.55 |
+
+The county model improves a lot (CV -5 to -14 %), tracts get much worse, more than with ct, in every tract class;
+urban tracts are flattened further. The strongest case so far of county CV not measuring allocation quality: the
+county-level fit is applied to cells whose feature values lie outside the county means it learned from, and the
+boosted / linear candidates extrapolate worse there than v5.7's RF. Not adopted. Open (for Stefan): choose candidates
+on TRAIN-county tracts (as strata does; TEST tracts stay held out) instead of county CV.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
