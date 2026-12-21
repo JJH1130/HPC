@@ -3,6 +3,9 @@
 Meeting schedule (user, 2026-12-22 KST): (1) Tim alone on imputation (HISDAC v3) first, (2) regular Stefan meeting,
 (3) Wednesday: Tim + Stefan + user together. Incompleteness stage 2 read 2026-12-22 (conus_plan result): bui_missing / inc pass the county CV rule, tracts worse.
 
+Stefan meeting doc: claude.ai artifact 1qSmvmnduEdqyGeNdoUL4p ("Meeting on Dec 22"). County-class models (step 1 + 2,
+PLURAL as a per-class candidate): handoff `docs/handoff/class_models_request.md` written 2026-12-22.
+
 # Earlier (2026-12-20)
 
 Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-19 meeting row). Next, in order:
