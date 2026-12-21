@@ -2303,6 +2303,41 @@ county-level fit is applied to cells whose feature values lie outside the county
 boosted / linear candidates extrapolate worse there than v5.7's RF. Not adopted. Open (for Stefan): choose candidates
 on TRAIN-county tracts (as strata does; TEST tracts stay held out) instead of county CV.
 
+## County-class models: linear screening -> ML (request 2026-12-22, `docs/handoff/class_models_screen_request.md`; runbook section 39; code, not run)
+
+Fix of the cls design. Stefan's point 3 meant: the class-wise linear regression shows which features matter in each
+class (screening), and the ML model of that class is then fitted on the screened features only. In cls the OLS was one
+candidate next to RF / LightGBM, which always got all of v5.7's features (+ plural). New version
+`Dasy_CONUS_RF_v3_all_nby_clss` (`configs/conus_rf_v3_all_nby_clss.yaml` = the cls config + `class_models.screen_from:
+ols_back_plc` + `screen_check: results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls`); the cls version and its files
+stay as they are.
+
+- Unit: the county (TRAIN counties of the class, v5.7's 5 folds restricted to the class), as cls. Class = the fixed 2010
+  DEGURBA level 1 class of the county (inherited from `county_type.csv`), the same in every year; merge rule unchanged
+  (no class merged in the cls run).
+- Screening per class and year = the `ols_back_plc` path (backward elimination by class CV RMSE from v5.7's features +
+  plural). Recomputed in train; its kept list and CV RMSE must equal the cls run's `class_candidates.csv`, else train
+  stops. The tracked lists (cls run): 1940 city `bui mu_ratio res_share elev nby` (plural dropped), intermediate `bui
+  bldg_size mu_ratio dist_built res_share nby plural`, rural 8 features + plural; 1980 city `bldg_size res_share elev
+  nby`; 2010 city `bui res_share elev nby`, intermediate 9 incl. plural, rural 9 incl. plural.
+- Candidates: `rf_screen`, `lgbm_screen` = RF / LightGBM (same spaces, 60 candidates) on the screened set only; plural
+  only if the screening kept it (so the city models of every year have no plural).
+- Selection (fixed before fitting; `class_fit.SCREEN_RULE`): lower class CV RMSE on TRAIN counties; LightGBM only if RF
+  is more than 1 % worse (within 1 %: RF, v5.7's family). The OLS screen is never the chosen model.
+- Reported, not used to choose: both runs' candidates (incl. cls's chosen) with `cv_rmse_train`, TEST RMSE, and the
+  median APE of TRAIN-county tracts (`class_screen.py tracts`: each candidate allocates the cells of its class's TRAIN
+  counties, mass preserved per county, water mask as predict; tract = evaluated tracts of the cls tract file; the chosen
+  candidates of cls / clss must reproduce their own tract pop_model, else stop). `tract_pick_*` = what a tract-based
+  choice would have picked. TEST tracts stay untouched until the final comparison.
+- Features: the cls county features are reused when the configs differ only in the screening keys and the scratch
+  files have the sha256 of the tracked cls copies (`class_screen.py reuse`, login node); else the features job runs.
+- Final comparison (`class_screen.py compare`): v5.7 / ct / cls / clss on TEST counties and TEST tracts, as
+  `class_comparison.csv`; v5.7 / ct / cls rows must equal the tracked `class_models/class_comparison.csv`, else stop.
+  Outputs `results/validation/conus/class_screen/` (`class_screen_comparison.csv`, `screen_candidates.csv`,
+  `screen_chosen.csv`, `train_tract_candidates.csv`, `README.txt` with the cv_rmse_train / TEST wording).
+- Expectation stated before the run: the screened RF is v5.7's family with fewer features; if tract MdAPE still drops
+  far below v5.7 the county-class split itself (not the algorithm) is the cause.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

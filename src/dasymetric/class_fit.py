@@ -33,6 +33,21 @@ Writes to <era>/model/:
   folds.csv, oof_predictions.csv / test_predictions.csv (each row by its class's chosen model, + cls), metrics.json (CV
   RMSE / R2 per fold and pooled from the combined out-of-fold predictions = the same counties and folds as v5.7),
   best_params.json (per class: candidate + parameters), compare_<compare_with>.json (+ _test) on the combined rows
+
+Linear screening -> ML (`screen_from: ols_back_plc` in the class_models block; request
+docs/handoff/class_models_screen_request.md, docs/conus_plan.md "County-class models: linear screening -> ML"): per class
+and year three fits instead of the seven candidates:
+  ols_back_plc  the screening (as above: backward elimination by class CV RMSE from the base features + plural); its kept
+                features are the class's screened set. With `screen_check: <results folder>` the screened set and its CV
+                RMSE must equal the ols_back_plc row of <folder>/<era>/class_candidates.csv (the cls run), else stop.
+  rf_screen, lgbm_screen   train.fit_rows with models.rf / models.lgbm on the screened features only (plural only if the
+                screening kept it)
+Selection (SCREEN_RULE, fixed 2026-12-22 before fitting, CV on TRAIN counties only): the lower class CV RMSE of
+rf_screen and lgbm_screen; lgbm_screen only if rf_screen's CV RMSE > lgbm_screen's x 1.01 (within 1 %: RF, v5.7's
+family). The OLS screen is never the chosen model. class_candidates.csv then names the CV columns cv_rmse_train /
+cv_rmse_train_sd / cv_r2_train (cross-validated RMSE / R2 of log density on the class's TRAIN counties, v5.7's 5
+folds; TEST counties are only scored, test_rmse / test_r2) + role (screen / model) and screened. Without screen_from
+everything is as before (byte for byte).
 """
 from __future__ import annotations
 
@@ -59,6 +74,22 @@ RULE = ("per class and year: lowest class CV RMSE (fold mean, v5.7's folds in th
         f"lowest x {1 + TIE:g} tie and the simplest tie wins: ols_back < ols_full < rf < lgbm, then without plural < with "
         "plural (in the final features), then the lower CV RMSE, then the name (fixed 2026-12-22 before any result; "
         "tracts never used)")
+# linear screening -> ML (screen_from)
+SCREEN = "ols_back_plc"
+SCREEN_MODELS = ("rf_screen", "lgbm_screen")
+SCREEN_CANDIDATES = (SCREEN, *SCREEN_MODELS)
+SCREEN_PREFER = "rf_screen"
+KIND.update({"rf_screen": "rf", "lgbm_screen": "lgbm"})
+SCREEN_RULE = ("per class and year: screening = ols_back_plc (backward elimination by class CV RMSE from v5.7's "
+               "features + plural), its kept features = the screened set; rf_screen / lgbm_screen = RF / LightGBM on the "
+               "screened set; chosen = the lower class CV RMSE of the two (fold mean, v5.7's folds in the class, TRAIN "
+               f"counties only); lgbm_screen only if rf_screen's CV RMSE > lgbm_screen's x {1 + TIE:g} (within 1 %: RF, "
+               "v5.7's family); the OLS screen is never chosen (fixed 2026-12-22 before fitting; tracts never used)")
+CV_NOTE = ("cv_rmse_train / cv_r2_train = cross-validated RMSE / R2 of log density on the TRAIN counties of the class "
+           "(v5.7's 5 folds, fold mean); TEST = held-out counties, only scored (test_rmse / test_r2), used only for the "
+           "final comparison")
+SCREEN_TOL = 1e-9   # screened CV RMSE = the screen_check file's (relative)
+SCREEN_RENAME = {"cv_rmse": "cv_rmse_train", "cv_rmse_sd": "cv_rmse_train_sd", "cv_r2": "cv_r2_train"}
 
 
 # ---------------------------------------------------------------- OLS
@@ -194,6 +225,40 @@ def choose(cands: pd.DataFrame) -> pd.DataFrame:
     return c
 
 
+def choose_screen(cands: pd.DataFrame) -> pd.DataFrame:
+    """SCREEN_RULE on one class's screening rows (columns candidate, cv_rmse; the OLS screen + rf_screen + lgbm_screen):
+    adds role (screen / model), within_tie (model rows with CV RMSE <= lowest x 1.01) and chosen (exactly one True)."""
+    c = cands.copy()
+    m = c[c["candidate"].isin(SCREEN_MODELS)]
+    if sorted(m["candidate"]) != sorted(SCREEN_MODELS) or m["cv_rmse"].isna().any():
+        sys.exit(f"ERROR: screening needs one CV RMSE for each of {SCREEN_MODELS}, got "
+                 f"{m[['candidate', 'cv_rmse']].to_dict('records')}")
+    cv = dict(zip(m["candidate"], m["cv_rmse"].astype(float)))
+    lowest = min(cv.values())
+    c["role"] = np.where(c["candidate"].isin(SCREEN_MODELS), "model", "screen")
+    c["within_tie"] = (c["role"] == "model") & (c["cv_rmse"] <= lowest * (1 + TIE))
+    pick = SCREEN_PREFER if cv["rf_screen"] <= cv["lgbm_screen"] * (1 + TIE) else "lgbm_screen"
+    c["chosen"] = c["candidate"] == pick
+    return c
+
+
+def check_screen(spec: dict, era: str, cls: str, feats: list, cv_rmse: float, tag: str):
+    """The recomputed screening = the screen_check run's screen_from row of this era and class (features, CV RMSE)."""
+    if not spec.get("screen_check"):
+        return
+    path = Path(spec["screen_check"]) / era / "class_candidates.csv"
+    if not path.exists():
+        sys.exit(f"ERROR: {tag}screen_check file {path} not found")
+    old = pd.read_csv(path, float_precision="round_trip")
+    r = old[(old["class"] == cls) & (old["candidate"] == spec["screen_from"])]
+    if len(r) != 1:
+        sys.exit(f"ERROR: {tag}{len(r)} {spec['screen_from']} rows of class {cls} in {path}")
+    want, wcv = str(r["features"].iloc[0]).split(), float(r["cv_rmse"].iloc[0])
+    if want != list(feats) or not np.isclose(cv_rmse, wcv, rtol=SCREEN_TOL, atol=0):
+        sys.exit(f"ERROR: {tag}screened set {feats} (CV RMSE {cv_rmse!r}) differs from {path}: {want} (CV RMSE {wcv!r})")
+    log.info("%sSCREEN = %s: %s (CV RMSE %.6f)", tag, path, feats, cv_rmse)
+
+
 # ---------------------------------------------------------------- one era
 
 def explain_rows(cdir: Path, kind: str, cls: str, cand: str, year: int) -> list[dict]:
@@ -228,7 +293,13 @@ def train_classes(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame,
              cm["min_train"], cm["merge_into"], counts, f"merged {merged}" if merged else "no class merged")
     pd.DataFrame([{"era": era, "year": year, "class": c, "train_counties": counts[c], "model_class": to[c],
                    "min_train": cm["min_train"]} for c in CLASSES]).to_csv(mdir / "class_merge.csv", index=False)
-    log.info("%sRULE selection: %s", tag, RULE)
+    screen = cm.get("screen_from")
+    rule = SCREEN_RULE if screen else RULE
+    log.info("%sRULE selection: %s", tag, rule)
+    if screen:
+        log.info("%sSCREENING: %s per class -> %s on the screened features; %s", tag, screen, SCREEN_MODELS,
+                 f"screened sets checked against {cm['screen_check']}" if cm.get("screen_check") else "no screen_check")
+        log.info("%sNOTE %s", tag, CV_NOTE)
     base = [f for f in feats if f != CLASS_PLURAL]
     plc = base + [CLASS_PLURAL]
     model_of = {g: to[cls_of[g]] for g in every["GISJOIN"]}
@@ -241,8 +312,10 @@ def train_classes(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame,
         log.info("%s===== class %s: %d TRAIN rows (%d counties), %d TEST rows =====", tag, c, len(dfc),
                  dfc["GISJOIN"].nunique(), 0 if testc is None else len(testc))
         res = {}
-        for name in CANDIDATES:
-            kind, f0 = KIND[name], plc if name.endswith("_plc") else base
+        screened = None
+        for name in (SCREEN_CANDIDATES if screen else CANDIDATES):
+            kind = KIND[name]
+            f0 = screened if name in SCREEN_MODELS else plc if name.endswith("_plc") else base
             cdir = mdir / f"class_{c}" / name
             ctag = f"{tag}{c} {name}: "
             if kind.startswith("ols"):
@@ -252,34 +325,44 @@ def train_classes(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame,
                 res[name] = tr.fit_rows(ccfg, era, args, all_folds, split, dfc, testc, None, cdir, ctag, f0)[1]
                 res[name]["features"] = f0
             m = res[name]["metrics"]
-            cand_rows.append({"era": era, "year": year, "class": c, "candidate": name, "kind": kind,
-                              "with_plural": CLASS_PLURAL in res[name]["features"],
-                              "n_features": len(res[name]["features"]), "features": " ".join(res[name]["features"]),
-                              "n_train_counties": int(dfc["GISJOIN"].nunique()),
-                              "n_test": 0 if testc is None else len(testc), "cv_rmse": m["cv_rmse_mean"],
-                              "cv_rmse_sd": m["cv_rmse_sd"], "cv_r2": m["cv_r2_mean"],
-                              "pooled_rmse": m.get("oof_pooled_rmse"), "test_rmse": m.get("test_rmse"),
-                              "test_r2": m.get("test_r2"), "best_params": json.dumps(res[name]["best_params"])})
-        t = choose(pd.DataFrame([r for r in cand_rows if r["class"] == c]))
+            if screen and name == screen:  # the class's screened set (only these columns reach the ML fits)
+                screened = list(res[name]["features"])
+                check_screen(cm, era, c, screened, m["cv_rmse_mean"], ctag)
+            row = {"era": era, "year": year, "class": c, "candidate": name, "kind": kind,
+                   "with_plural": CLASS_PLURAL in res[name]["features"],
+                   "n_features": len(res[name]["features"]), "features": " ".join(res[name]["features"]),
+                   "n_train_counties": int(dfc["GISJOIN"].nunique()),
+                   "n_test": 0 if testc is None else len(testc), "cv_rmse": m["cv_rmse_mean"],
+                   "cv_rmse_sd": m["cv_rmse_sd"], "cv_r2": m["cv_r2_mean"],
+                   "pooled_rmse": m.get("oof_pooled_rmse"), "test_rmse": m.get("test_rmse"),
+                   "test_r2": m.get("test_r2"), "best_params": json.dumps(res[name]["best_params"])}
+            if screen:
+                row["screened"] = " ".join(screened)
+            cand_rows.append(row)
+        t = (choose_screen if screen else choose)(pd.DataFrame([r for r in cand_rows if r["class"] == c]))
         pick = t.loc[t["chosen"], "candidate"].iloc[0]
         for r in cand_rows:
             if r["class"] == c:
                 k = t.index[t["candidate"] == r["candidate"]][0]
-                r.update({"simplicity": int(t.loc[k, "simplicity"]), "within_tie": bool(t.loc[k, "within_tie"]),
-                          "chosen": bool(t.loc[k, "chosen"])})
+                r.update({"role": t.loc[k, "role"]} if screen else {"simplicity": int(t.loc[k, "simplicity"])})
+                r.update({"within_tie": bool(t.loc[k, "within_tie"]), "chosen": bool(t.loc[k, "chosen"])})
         chosen[c] = (pick, res[pick])
         explain += explain_rows(mdir / f"class_{c}" / pick, KIND[pick], c, pick, year)
+        pool = t[t["role"] == "model"] if screen else t
         log.info("%sCHOSEN %s %d: %s %s (CV RMSE %.4f; lowest %.4f by %s; tie <= %.4f: %s)", tag, c, year, pick,
-                 res[pick]["features"], res[pick]["metrics"]["cv_rmse_mean"], float(t["cv_rmse"].min()),
-                 t.loc[t["cv_rmse"].idxmin(), "candidate"], float(t["cv_rmse"].min()) * (1 + TIE),
+                 res[pick]["features"], res[pick]["metrics"]["cv_rmse_mean"], float(pool["cv_rmse"].min()),
+                 pool.loc[pool["cv_rmse"].idxmin(), "candidate"], float(pool["cv_rmse"].min()) * (1 + TIE),
                  t.loc[t["within_tie"], "candidate"].tolist())
     cands = pd.DataFrame(cand_rows)
-    cands["rule"] = RULE
+    cands["rule"] = rule
+    show = ["class", "candidate", "n_features", "cv_rmse", "cv_r2", "test_rmse", "within_tie", "chosen"]
+    if screen:
+        cands = cands.rename(columns=SCREEN_RENAME)
+        show = [SCREEN_RENAME.get(k, k) for k in show[:2]] + ["role"] + [SCREEN_RENAME.get(k, k) for k in show[2:]]
     cands.to_csv(mdir / "class_candidates.csv", index=False)
     pd.DataFrame(explain).to_csv(mdir / "chosen_explain.csv", index=False)
     with pd.option_context("display.width", 220):
-        log.info("%scandidates:\n%s", tag, cands[["class", "candidate", "n_features", "cv_rmse", "cv_r2", "test_rmse",
-                                                  "within_tie", "chosen"]].round(4).to_string(index=False))
+        log.info("%scandidates:\n%s", tag, cands[show].round(4).to_string(index=False))
 
     # combined files: each row by its class's chosen model
     key = ["GISJOIN", "year"]
@@ -317,7 +400,7 @@ def train_classes(cfg: dict, era: str, args, all_folds, split, df: pd.DataFrame,
                 mdir / f"{cfg['model']}.joblib")
     metrics = {
         "model": "class_models", "version": cfg["version"], "era": era or None, "features": feats,
-        "class_models": {k: str(v) for k, v in cm.items()}, "rule": RULE, "merge": to, "train_counts": counts,
+        "class_models": {k: str(v) for k, v in cm.items()}, "rule": rule, "merge": to, "train_counts": counts,
         "n_rows": len(df), "n_counties": int(df["GISJOIN"].nunique()), "n_years": int(df["year"].nunique()),
         "cv": "combined out-of-fold predictions of the chosen class models (split table folds = v5.7's)",
         "scoring": s["scoring"], "n_candidates": s["n_iter"], "best_params": best,

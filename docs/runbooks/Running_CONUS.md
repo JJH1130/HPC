@@ -3366,6 +3366,90 @@ counties), `RULE selection: ...`, nine `CHOSEN <class> <year>: <candidate> [...]
 commit anyway (same block) and tell Claude. `compare` also runs locally once the results are in git
 (`python src/validation/class_models.py compare`); `step1` is local only (`python src/validation/class_models.py step1`).
 
+## 39. County-class models: linear screening -> ML (2026-12-22)
+
+Request `docs/handoff/class_models_screen_request.md`; design `docs/conus_plan.md` "County-class models: linear
+screening -> ML". New version `Dasy_CONUS_RF_v3_all_nby_clss` (1940 / 1980 / 2010): per county class the OLS backward
+elimination (`ols_back_plc`, must equal the cls run's lists) screens the features, RF / LightGBM are fitted on the
+screened set only, the lower class CV RMSE on TRAIN counties wins (within 1 %: RF). Then tracts validate, one job
+computes the TRAIN-county tract MdAPE of every candidate of cls and clss (reported, not used), and one compare job puts
+clss next to v5.7 / ct / cls. The cls county features are reused when their hashes match (login node, before
+submitting); else a features job runs first. No new data; cls and every earlier output unchanged. One submit.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| pre-check | login node | config (`CONFIG OK`), cutout layers incl. PLURAL, cls models / features / candidates, v5.7 / plc / ct / cls files, tracked check tables | seconds |
+| reuse | login node | cls county features -> clss if the sha256 = the tracked copies (`FEATURES REUSED`), else `FEATURES RECOMPUTE` + a features job (6 cores, 0:40) | seconds |
+| train | 16 cores, 1:30 | per era and class: OLS screen + 1 RF + 1 LightGBM search of 60 on the screened set | ~30 min |
+| predict | 32 cores, 1:30 | cells by class model, mass preserved | ~20 min |
+| validate | 8 cores, 0:45 | tract errors of clss | ~6 min |
+| tracts | 32 cores, 6:00 | every candidate of cls (7) and clss (3) per class on the TRAIN counties' cells -> TRAIN-tract MdAPE | ~1-3 h |
+| compare | 1 core, 0:20 | `class_screen_comparison.csv`, `screen_candidates.csv`, `screen_chosen.csv`, README; v5.7 / ct / cls rows checked | ~1 min |
+
+5 jobs (6 with features), one chain; ~2-4 h after the first one starts (estimates). Overrides: `FEATURES_TIME`,
+`TRAIN_TIME`, `PREDICT_TIME`, `VALIDATE_TIME`, `SCREEN_TIME`, `SCREEN_TASKS`, `SUMMARY_TIME`.
+
+Block 0: no download (all inputs exist).
+
+Block 1, pre-check + reuse + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+bash sbatch/submit_conus.sh classscreen
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK x2, PRECHECK: 0 missing, FEATURES REUSED (or RECOMPUTE), one 'clss features ... | compare N' line)"
+```
+
+Good: two `CONFIG OK` lines (cls, clss), `PRECHECK: 0 missing of the inputs (...)`, `COPIED ...` x3 + `FEATURES REUSED
+from Dasy_CONUS_RF_v3_all_nby_cls: ...` (then `clss features reused train N ...`, 5 jobs) or `FEATURES RECOMPUTE: ...`
+with `REASON ...` lines (then `clss features N train N ...`, 6 jobs; fine, send the reasons along). `MISSING ...` /
+`CONFIG DIFFERS ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_classscreen_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%24,State,Elapsed,ReqCPUS
+grep -hE "SCREEN|CHOSEN" $(ls -t logs/dasymetric_train.*.out 2>/dev/null | head -1) 2>/dev/null | cut -c1-220
+grep -hE "candidates loaded|chosen candidates|strip [0-9]+/" $(ls -t logs/class_screen.*.out 2>/dev/null | head -1) 2>/dev/null | tail -5
+echo "== end of block 2 (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+While train runs, `SCREEN = ...` (the screened set equals cls's) and `CHOSEN <class> <year>: rf_screen|lgbm_screen ...`
+lines appear class by class. A `FAILED` job: `scancel` the pending ones of the chain and send the log to Claude.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_classscreen_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%24,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_classscreen_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_classscreen_seff.txt
+grep -E "^[0-9]+ " logs/conus_classscreen_sacct.txt | awk '{print $3}' | sort | uniq -c
+grep -hE "SCREEN =|CHOSEN" $(ls -t logs/dasymetric_train.*.out | head -1) | cut -c1-220
+grep -hE "chosen candidates|DONE|ERROR" $(ls -t logs/class_screen.*.out | head -2)
+grep -hE "MATCH|DONE|ERROR" $(ls -t logs/class_screen.*.out | head -1)
+ls results/validation/conus/class_screen/
+git add logs/ results/
+git commit -m "run: county-class models with linear screening Dasy_CONUS_RF_v3_all_nby_clss 1940 / 1980 / 2010 (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = all COMPLETED, 9 SCREEN = / 9 CHOSEN lines, 3 'chosen candidates' lines, MATCH, DONE x2, push main -> main)"
+```
+
+Good: every job `COMPLETED`; nine `SCREEN = .../class_candidates.csv: [...]` and nine `CHOSEN <class> <year>:
+rf_screen|lgbm_screen [...]` lines; three `<year>: chosen candidates of cls / clss = their tract_errors pop_model on N
+TRAIN tracts` lines and `DONE` (tracts); `MATCH v5.7 / ct / cls rows = ... (N values)` and `DONE` (compare);
+`class_screen_comparison.csv`, `screen_candidates.csv`, `screen_chosen.csv`, `train_tract_candidates.csv`, `README.txt`;
+`git push` ends with `main -> main`. Failed jobs: commit anyway (same block) and tell Claude. `compare` also runs locally
+once the results are in git (`python src/validation/class_screen.py compare`).
+
 ## If it fails
 
 | Symptom | Fix |
@@ -3463,6 +3547,11 @@ commit anyway (same block) and tell Claude. `compare` also runs locally once the
 | strata3: `MODEL DIFFERS Y2020` in the twin models log | not a failure: the same county features gave another fitted model (training not deterministic); tell Claude |
 | strata3: `ERROR: <year>: strata2's TEST numbers not reproduced` | the strata2 score maps or v5.7 on scratch are not the ones strata2 read: nothing written; send the log |
 | strata3: `OUT_OF_MEMORY` | resubmit alone with more cores: `sbatch --ntasks=24 --time=02:00:00 sbatch/strata3.sh strata3`; send `seff` |
+| classscreen: train `screened set [...] differs from .../class_candidates.csv` | the recomputed OLS screening is not the cls run's (county features or code changed since cls?): nothing after train runs (`scancel` the rest); send the log |
+| classscreen: tracts `the model does not give .../test_predictions.csv` | a cls / clss candidate on scratch is not the trained one (overwritten or purged?): nothing written; send the log |
+| classscreen: tracts `tract sums differ from ...tract_errors_<Y>.csv pop_model` | the cells here are not those of predict (cutout / water mask changed?): nothing written; send the log |
+| classscreen: tracts `CANCELLED ... DUE TO TIME LIMIT` / `OUT_OF_MEMORY` | resubmit tracts + compare alone: `jt=$(sbatch --parsable --ntasks=32 --time=10:00:00 sbatch/class_screen.sh tracts); sbatch --dependency=afterok:$jt sbatch/class_screen.sh compare`; send `seff` |
+| classscreen: compare `... here, ... in .../class_comparison.csv` | a v5.7 / ct / cls number changed: nothing written; send the log |
 
 ## Notes
 

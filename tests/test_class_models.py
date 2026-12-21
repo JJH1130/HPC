@@ -21,6 +21,19 @@ no pytest; needs the local hisdac env (see CLAUDE.md):
                  without a class stops train
   test_compare   class_models.py compare on the tracked results: MATCH both checks; a changed v5.7 number
                  (incompleteness_comparison.csv) or ct number (model_comparison.csv) stops it
+Linear screening -> ML (docs/handoff/class_models_screen_request.md; src/validation/class_screen.py):
+  test_screen_rules     SCREEN_RULE by hand (lower CV; lgbm lower by more than 1 % -> lgbm; within 1 % and at exactly
+                        1 % -> RF; the OLS screen never chosen; a missing model CV stops); screening keys of
+                        check_class_models; the real clss config = CONFIG OK, mutations reported; the reuse check
+  test_screen_pipeline  synthetic world with the real version names: screen_from off = the code of REF_CLS (70df50d)
+                        byte for byte (features / train / predict files); reuse of the cls features (hashes); clss: the
+                        screened set = cls's ols_back_plc list, only screened columns reach rf_screen / lgbm_screen
+                        (n_features_in_, metrics, importance), chosen = the rule by hand, cells by the chosen model, mass
+                        kept; a changed cls screening number stops train; tracts: every candidate's TRAIN-tract MdAPE by
+                        hand (own cells -> tracts by geometry, OLS by numpy least squares), chosen rows = tract_errors, a
+                        changed cls tract number stops
+  test_screen_compare   compare on copies of the tracked results + a clss copy of cls in screening layout: MATCH; clss
+                        rows = cls rows; a changed cls number in class_comparison.csv stops it
 """
 from __future__ import annotations
 
@@ -54,8 +67,11 @@ from models import slog1p  # noqa: E402
 REPO = T.REPO
 sys.path[:0] = [str(REPO / "src" / "validation")]
 import class_models as cm  # noqa: E402
+import class_screen as cs  # noqa: E402
+import tract_validate  # noqa: E402
 
 REF = "1f155fd"   # the commit before the class_models block (old common / train / predict / models; configs)
+REF_CLS = "70df50d"   # the cls run's code (class_fit.py before screen_from)
 stops = CT.stops
 
 
@@ -457,8 +473,374 @@ def test_compare():
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+# ---------------------------------------------------------------- linear screening -> ML
+
+def test_screen_rules():
+    def pick(rf, lg, ols=0.1):
+        c = cf.choose_screen(pd.DataFrame({"candidate": ["ols_back_plc", "rf_screen", "lgbm_screen"],
+                                           "cv_rmse": [ols, rf, lg]}))
+        assert c["chosen"].sum() == 1 and not c.set_index("candidate").loc["ols_back_plc", "chosen"]
+        assert list(c["role"]) == ["screen", "model", "model"]
+        return c.loc[c["chosen"], "candidate"].iloc[0], c.set_index("candidate")
+    assert pick(0.40, 0.45)[0] == "rf_screen"                        # RF lower
+    assert pick(0.50, 0.45)[0] == "lgbm_screen"                      # LightGBM lower by > 1 %
+    got, c = pick(0.4540, 0.45)                                      # within 1 % (0.4545): RF
+    assert got == "rf_screen" and c.loc["rf_screen", "within_tie"] and c.loc["lgbm_screen", "within_tie"]
+    assert pick(0.45 * (1 + cf.TIE), 0.45)[0] == "rf_screen"         # exactly 1 %: RF
+    assert pick(0.45 * (1 + cf.TIE) + 1e-9, 0.45)[0] == "lgbm_screen"
+    assert not pick(0.40, 0.45, ols=0.01)[1].loc["ols_back_plc", "within_tie"]   # the OLS screen never ties / wins
+    stops(cf.choose_screen, pd.DataFrame({"candidate": ["ols_back_plc", "rf_screen"], "cv_rmse": [0.1, 0.2]}),
+          why="one CV RMSE for each")
+    stops(cf.choose_screen, pd.DataFrame({"candidate": ["rf_screen", "lgbm_screen"], "cv_rmse": [np.nan, 0.2]}),
+          why="one CV RMSE for each")
+    cfg = {"eras": {"Y1": {"years": [1], "features": ["bui", "plural"], "params": {}}},
+           "plural": {"layer": "PLURAL", "classes": None}, "models": {"rf": {}, "lgbm": {}}, "split": "s.csv"}
+    spec = {"classes_file": "c.csv", "column": "degurba_2010", "min_train": 60, "merge_into": "intermediate"}
+    p = Path("x.yaml")
+    assert "screen_from" not in dcommon.check_class_models(spec, cfg, p)            # default: no new keys
+    got = dcommon.check_class_models({**spec, "screen_from": "ols_back_plc", "screen_check": "results/x"}, cfg, p)
+    assert got["screen_from"] == "ols_back_plc" and Path(got["screen_check"]).is_absolute()
+    assert "screen_check" not in dcommon.check_class_models({**spec, "screen_from": "ols_back_plc"}, cfg, p)
+    stops(dcommon.check_class_models, {**spec, "screen_from": "ols_back"}, cfg, p, why="screen_from must be")
+    stops(dcommon.check_class_models, {**spec, "screen_check": "r"}, cfg, p, why="screen_from must be")
+    stops(dcommon.check_class_models, {**spec, "screen_from": "ols_back_plc", "screen_check": ""}, cfg, p,
+          why="screen_check must")
+    # the real config
+    assert cs.cmd_config(cs.parse_args(["config"])) == 0
+    new, old = cs.load_yaml(REPO / cs.CLSS_CONFIG), cs.load_yaml(REPO / cm.CLS_CONFIG)
+    assert cs.config_problems(new, old) == [] and cs.features_problems(new, old) == []
+    for mut, why, feat in ((lambda c: c["class_models"].update(screen_from="ols_back"), "class_models", False),
+                           (lambda c: c["class_models"].update(min_train=50), "class_models", True),
+                           (lambda c: c["search"].update(n_iter=30), "search", True),
+                           (lambda c: c.update(block_rows=256), "block_rows", True),
+                           (lambda c: c["eras"]["Y2010"]["features"].remove("nby"), "eras", True)):
+        c = yaml.safe_load(yaml.safe_dump(new))
+        mut(c)
+        bad = cs.config_problems(c, old)
+        assert bad and any(b.startswith(why) for b in bad), (why, bad)
+        assert bool(cs.features_problems(c, old)) == feat, why
+    print("ok screen rules: lower CV, > 1 % LightGBM, within / at 1 % RF, OLS screen never chosen; screening keys; "
+          "clss CONFIG OK, mutations reported, the features check ignores only the screening keys")
+
+
+def old_code_cls(tmp: Path) -> Path:
+    d = tmp / "old_src_cls"
+    d.mkdir()
+    for f in ("county_features.py", "train.py", "predict.py", "common.py", "models.py", "plots.py", "class_fit.py"):
+        r = subprocess.run(["git", "show", f"{REF_CLS}:src/dasymetric/{f}"], capture_output=True, text=True, cwd=REPO)
+        assert r.returncode == 0, f"git show {REF_CLS} failed (needs the repo history)"
+        (d / f).write_text(r.stdout, encoding="utf-8")
+    return d
+
+
+def to_results(out_root: Path, res: Path, version: str):
+    """What the sbatch scripts copy to results/dasymetric/: era files of model/ and features/county_features.csv."""
+    for y in T.YEARS:
+        src, dst = out_root / "conus" / version / f"Y{y}", res / "dasymetric" / "conus" / version / f"Y{y}"
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in list((src / "model").glob("*.csv")) + list((src / "model").glob("*.json")):
+            shutil.copy2(f, dst / f.name)
+        shutil.copy2(src / "features" / "county_features.csv", dst / "county_features.csv")
+
+
+def make_tracts(tmp: Path, table: pd.DataFrame) -> Path:
+    """Two tracts per county (left / right half), as test_conus_dasymetric."""
+    import geopandas as gpd
+    from shapely.geometry import box
+    d = tmp / "tracts"
+    d.mkdir(exist_ok=True)
+    counties = T.county_table()
+    rng = np.random.default_rng(1)
+    x0, y0 = T.TRANSFORM.c, T.TRANSFORM.f
+    for y in T.YEARS:
+        geoms, rows = [], []
+        for r in counties.itertuples():
+            for half in range(2):
+                c0 = r.c0 + half * T.CS // 2
+                geoms.append(box(x0 + c0 * 250, y0 - (r.r0 + T.CS) * 250, x0 + (c0 + T.CS // 2) * 250, y0 - r.r0 * 250))
+                rows.append({"GISJOIN": f"{r.GISJOIN}{half:04d}", "county_gisjoin": r.GISJOIN,
+                             "pop": float(rng.integers(100, 5000)), "status": "ok"})
+        gpd.GeoDataFrame(rows, geometry=geoms, crs=T.CRS).to_file(d / f"tracts_{y}.gpkg", driver="GPKG")
+    return d
+
+
+def tract_mdape_by_hand(cut: Path, cfg: dict, year: int, model, feats: list, cls: str, model_class: dict,
+                        spart: dict, te: pd.DataFrame) -> float:
+    """One candidate on the cells of the TRAIN counties of its class: weights, county mass, tract sums by the half-box
+    geometry, MdAPE over those counties' evaluated TRAIN tracts."""
+    zones, table, grid = dcommon.read_zones(cut, year)
+    used = dcommon.county_selection(table, zones, cfg["use_status"], year, cfg["unusable"])
+    g_of = dict(zip(table["zone_id"], table["GISJOIN"]))
+    pop_of = dict(zip(used["zone_id"], used["pop"]))
+    sel = [int(z) for z in used["zone_id"] if spart.get(g_of[z]) == "train" and model_class.get(g_of[z]) == cls]
+    mask = np.isin(zones, sel)
+    pl = dcommon.plural_setup(cut, year, grid, zones, used["zone_id"].to_numpy(), cfg["plural"])
+    X = dcommon.cell_features(cut, year, grid, mask, cfg["eras"][f"Y{year}"]["features"], None, {}, pl)
+    w = np.exp(model(X[feats]))
+    w[dcommon.water_mask(cut, year, grid, mask, cfg["water_mask"])[0]] = 0.0
+    W = np.zeros(zones.shape)
+    W[mask] = w
+    est, obs = [], []
+    for r in T.county_table().itertuples():
+        if r.zone_id not in sel:
+            continue
+        tot = W[r.r0:r.r0 + T.CS, r.c0:r.c0 + T.CS].sum()
+        for half in range(2):
+            gj = f"{r.GISJOIN}{half:04d}"
+            if gj not in te.index or te.loc[gj, "part"] != "train":
+                continue
+            c0 = r.c0 + half * T.CS // 2
+            est.append(pop_of[r.zone_id] * W[r.r0:r.r0 + T.CS, c0:c0 + T.CS // 2].sum() / tot)
+            obs.append(te.loc[gj, "pop_obs"])
+    est, obs = np.array(est), np.array(obs)
+    return float(np.median(np.abs(est[obs > 0] - obs[obs > 0]) / obs[obs > 0]) * 100), len(est)
+
+
+def test_screen_pipeline():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        cut, zones, split, cfgs, _ = CT.make_world(tmp)
+        cutr = ["--cutout-root", str(tmp / "cutouts")]
+        table = pd.read_csv(cut / "zones" / "zones_2010.csv")
+        cpath = tmp / "classes" / "county_type.csv"
+        classes = write_classes(cpath, table)
+        block = {"classes_file": str(cpath), "column": "degurba_2010", "min_train": 3, "merge_into": "intermediate"}
+        cls_p = write_cls(tmp, cfgs, block, version=cs.CLS, compare_with=None)
+
+        # 1. screen_from off: the code of REF_CLS byte for byte
+        old = old_code_cls(tmp)
+        a, out_root = tmp / "out_old", tmp / "out_new"
+        CT.run_chain(old, cls_p, cutr, a)
+        CT.run_chain(REPO / "src" / "dasymetric", cls_p, cutr, out_root)
+        va, vb = a / "conus" / cs.CLS, out_root / "conus" / cs.CLS
+        files = ["qa/reallocation_qa.csv"] + [f"predictions/pop_{y}.tif" for y in T.YEARS]
+        for y in T.YEARS:
+            md = f"Y{y}/model"
+            files += [f"Y{y}/features/county_features.csv"] + [f"{md}/{f}" for f in (
+                "folds.csv", "oof_predictions.csv", "test_predictions.csv", "best_params.json", "class_candidates.csv",
+                "class_merge.csv", "chosen_explain.csv")]
+            for c in dcommon.CLASSES:
+                for name in cf.CANDIDATES:
+                    files += [f"{md}/class_{c}/{name}/{f}" for f in ("oof_predictions.csv", "test_predictions.csv",
+                                                                       "folds.csv")]
+                    assert CT.no_times(va / md / f"class_{c}" / name / "metrics.json") == \
+                        CT.no_times(vb / md / f"class_{c}" / name / "metrics.json")
+            assert CT.no_times(va / md / "metrics.json") == CT.no_times(vb / md / "metrics.json")
+        for f in files:
+            assert (va / f).read_bytes() == (vb / f).read_bytes(), f
+        sa, sb = pd.read_csv(va / "cv_summary.csv"), pd.read_csv(vb / "cv_summary.csv")
+        assert sa.drop(columns="train_seconds").equals(sb.drop(columns="train_seconds"))
+        print(f"ok screen default: no screen_from = the code of {REF_CLS} byte for byte ({len(files)} files + metrics)")
+
+        # 2. v5.7 (real name), results copies, reuse of the cls features
+        com = ["--out-root", str(out_root)]
+        v57 = yaml.safe_load(cfgs["v57"].read_text())
+        v57["version"] = cs.BASE
+        v57_p = tmp / "configs" / "base.yaml"
+        v57_p.write_text(yaml.safe_dump(v57))
+        county_features.main(["--config", str(v57_p)] + cutr + com)
+        train.main(["--config", str(v57_p), "--n-jobs", "1"] + com)
+        predict.main(["--config", str(v57_p)] + cutr + com)
+        res = tmp / "results"
+        to_results(out_root, res, cs.CLS)
+        screen = {**block, "screen_from": "ols_back_plc", "screen_check": str(res / "dasymetric" / "conus" / cs.CLS)}
+        clss_p = write_cls(tmp, cfgs, screen, version=cs.CLSS, compare_with=None)
+        ra = ["reuse", "--out-root", str(out_root), "--results-root", str(res), "--cls-config", str(cls_p),
+              "--clss-config", str(clss_p), "--years", *map(str, T.YEARS)]
+        f0 = res / "dasymetric" / "conus" / cs.CLS / "Y2010" / "county_features.csv"
+        keep = f0.read_bytes()
+        f0.write_bytes(keep.replace(b"\n", b"\r\n", 1))                      # a changed tracked file: recompute
+        assert cs.main(ra) == 0 and not (out_root / "conus" / cs.CLSS).exists()
+        f0.write_bytes(keep)
+        assert cs.main(ra) == 0
+        reused = json.loads((out_root / "conus" / cs.CLSS / "features_reused.json").read_text())
+        for y in T.YEARS:
+            p1 = out_root / "conus" / cs.CLSS / f"Y{y}" / "features" / "county_features.csv"
+            assert p1.read_bytes() == (va / f"Y{y}" / "features" / "county_features.csv").read_bytes()
+            assert reused["sha256"][str(p1)] == cs.sha256(p1)
+        print("ok reuse: a changed tracked county_features.csv -> recompute (nothing copied); else copied, hashes kept")
+
+        # 3. clss train / predict
+        train.main(["--config", str(clss_p), "--n-jobs", "1"] + com)
+        predict.main(["--config", str(clss_p)] + cutr + com)
+        cfg = dcommon.load_config(clss_p)
+        vd = out_root / "conus" / cs.CLSS
+        for y in T.YEARS:
+            md = vd / f"Y{y}" / "model"
+            cand = pd.read_csv(md / "class_candidates.csv")
+            old_c = pd.read_csv(vb / f"Y{y}" / "model" / "class_candidates.csv")
+            assert {"cv_rmse_train", "cv_rmse_train_sd", "cv_r2_train", "role", "screened"} <= set(cand.columns)
+            assert "cv_rmse" not in cand.columns and len(cand) == 3 * len(cf.SCREEN_CANDIDATES)
+            b = joblib.load(md / "rf.joblib")
+            for c in dcommon.CLASSES:
+                k = cand[cand["class"] == c].set_index("candidate")
+                o = old_c[(old_c["class"] == c) & (old_c["candidate"] == "ols_back_plc")].iloc[0]
+                scr = k.loc["ols_back_plc", "features"]
+                assert scr == o["features"] and np.isclose(k.loc["ols_back_plc", "cv_rmse_train"], o["cv_rmse"],
+                                                           rtol=1e-12)
+                sf = scr.split()
+                for m, kind in (("rf_screen", "rf"), ("lgbm_screen", "lgbm")):
+                    assert k.loc[m, "features"] == scr and k.loc[m, "screened"] == scr
+                    mb = joblib.load(md / f"class_{c}" / m / f"{kind}.joblib")
+                    assert mb["features"] == sf and mb["model"].n_features_in_ == len(sf)
+                    assert json.loads((md / f"class_{c}" / m / "metrics.json").read_text())["features"] == sf
+                    assert set(pd.read_csv(md / f"class_{c}" / m / "feature_importance.csv")["feature"]) == set(sf)
+                rf, lg = k.loc["rf_screen", "cv_rmse_train"], k.loc["lgbm_screen", "cv_rmse_train"]
+                want = "rf_screen" if rf <= lg * 1.01 else "lgbm_screen"
+                assert k.index[k["chosen"]].tolist() == [want] and k.loc["ols_back_plc", "role"] == "screen"
+                assert b["class_models"]["models"][c]["candidate"] == want
+                assert b["class_models"]["models"][c]["features"] == sf
+            ref, mk = cells_by_hand(cut, cfg, b, y, classes)
+            got = T.read(vd / "predictions" / f"pop_{y}.tif").astype("float64")
+            assert np.allclose(got[mk], ref[mk], rtol=1e-5, atol=1e-6), y
+        assert (pd.read_csv(vd / "qa" / "reallocation_qa.csv")["rel_diff"] < 1e-6).all()
+        print("ok clss: screened set = cls's ols_back_plc, only screened columns in rf_screen / lgbm_screen, chosen = "
+              "the rule by hand, cells by the chosen model, mass kept")
+        sc = res / "dasymetric" / "conus" / cs.CLS / "Y2010" / "class_candidates.csv"
+        keep = sc.read_bytes()
+        t = pd.read_csv(sc)
+        t.loc[t["candidate"] == "ols_back_plc", "cv_rmse"] *= 1 + 1e-6
+        t.to_csv(sc, index=False)
+        stops(train.main, ["--config", str(clss_p), "--n-jobs", "1", "--years", "2010"] + com, why="screened set")
+        sc.write_bytes(keep)
+        train.main(["--config", str(clss_p), "--n-jobs", "1", "--years", "2010"] + com)  # restore the 2010 models
+        print("ok: a changed cls screening number stops the clss train")
+
+        # 4. tracts: validate v57 / cls / clss, then the TRAIN-tract MdAPE of every candidate
+        to_results(out_root, res, cs.CLSS)
+        tdir = make_tracts(tmp, table)
+        for v in (cs.BASE, cs.CLS, cs.CLSS):
+            tract_validate.main(["--version", v, "--name", "conus", "--dasym-root", str(out_root), "--cutout-root",
+                                 str(tmp / "cutouts"), "--tract-dir", str(tdir), "--results-root",
+                                 str(res / "validation"), "--years", *map(str, T.YEARS), "--map-years",
+                                 "--state-prefix", "", "--split", str(tmp / "split.csv")])
+        ta = ["tracts", "--out-root", str(out_root), "--cutout-root", str(tmp / "cutouts"), "--tract-dir", str(tdir),
+              "--results-root", str(res), "--clss-config", str(clss_p), "--out-dir", str(tmp / "screen"), "--years",
+              *map(str, T.YEARS)]
+        assert cs.main(ta) == 0
+        tc = pd.read_csv(tmp / "screen" / "train_tract_candidates.csv")
+        spart = dict(zip(split["GISJOIN"], split["part"]))
+        n = 0
+        for y in T.YEARS:
+            te = pd.read_csv(res / "validation" / "conus" / cs.CLS / f"tract_errors_{y}.csv")
+            te = te[te["flag"] == "ok"].set_index("GISJOIN")
+            mg = pd.read_csv(res / "dasymetric" / "conus" / cs.CLS / f"Y{y}" / "class_merge.csv")
+            merge = dict(zip(mg["class"], mg["model_class"]))
+            mclass = {g: merge[c] for g, c in classes.items()}
+            feats_all = pd.read_csv(out_root / "conus" / cs.CLS / f"Y{y}" / "features" / "county_features.csv")
+            trn = feats_all[feats_all["GISJOIN"].map(spart).eq("train") & feats_all["status"].isin(cfg["train_status"])]
+            for run, v in cs.RUNS.items():
+                cand = pd.read_csv(res / "dasymetric" / "conus" / v / f"Y{y}" / "class_candidates.csv")
+                for r in cand.to_dict("records"):
+                    fs = r["features"].split()
+                    if r["kind"].startswith("ols"):   # numpy least squares on slog1p with an intercept
+                        rows = trn[trn["GISJOIN"].map(mclass) == r["class"]]
+                        A = np.column_stack([np.ones(len(rows)), slog1p(rows[fs]).to_numpy(float)])
+                        beta = np.linalg.lstsq(A, rows["y"].to_numpy(float), rcond=None)[0]
+                        fn = (lambda X, beta=beta: beta[0] + slog1p(X).to_numpy(float) @ beta[1:])
+                    else:
+                        mod = joblib.load(out_root / "conus" / v / f"Y{y}" / "model" / f"class_{r['class']}" /
+                                          r["candidate"] / f"{r['kind']}.joblib")["model"]
+                        fn = mod.predict
+                    want, nt = tract_mdape_by_hand(cut, cfg, y, fn, fs, r["class"], mclass, spart, te)
+                    row = tc[(tc["year"] == y) & (tc["run"] == run) & (tc["class"] == r["class"]) &
+                             (tc["candidate"] == r["candidate"])]
+                    assert len(row) == 1 and row["n_tracts"].iloc[0] == nt, (y, run, r["candidate"])
+                    assert np.isclose(row["mdape_train_tracts"].iloc[0], want, rtol=1e-9), (y, run, r, want)
+                    n += 1
+            for run in cs.RUNS:
+                m = tc[(tc["year"] == y) & (tc["run"] == run) & (tc["role"] == "model")]
+                for c, g in m.groupby("class"):
+                    assert g.loc[g["tract_pick_run"], "mdape_train_tracts"].iloc[0] == g["mdape_train_tracts"].min()
+        print(f"ok tracts: {n} candidates' TRAIN-tract MdAPE by hand (cells -> tracts by geometry, OLS by numpy), "
+              "picks = the lowest")
+        te_p = res / "validation" / "conus" / cs.CLS / "tract_errors_2010.csv"
+        t = pd.read_csv(te_p)
+        k = t.index[(t["flag"] == "ok") & (t["part"] == "train")][0]
+        t.loc[k, "pop_model"] *= 1.01
+        t.to_csv(te_p, index=False)
+        stops(cs.main, ta, why="tract sums differ")
+        print("ok: a changed cls tract number stops the tracts job")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def test_screen_compare():
+    tmp = Path(tempfile.mkdtemp())
+    try:
+        res = tmp / "results"
+        src = REPO / "results"
+        for v in (cs.BASE, cs.VERSIONS["ct"], cs.CLS, cs.PLC):
+            for y in cs.YEARS:
+                d = src / "dasymetric" / "conus" / v / f"Y{y}"
+                o = res / "dasymetric" / "conus" / v / f"Y{y}"
+                o.mkdir(parents=True)
+                for f in d.iterdir():
+                    if f.is_file():
+                        shutil.copy2(f, o / f.name)
+        for v in (cs.BASE, cs.VERSIONS["ct"], cs.CLS):
+            (res / "validation" / "conus" / v).mkdir(parents=True)
+            for y in cs.YEARS:
+                shutil.copy2(src / "validation" / "conus" / v / f"tract_errors_{y}.csv",
+                             res / "validation" / "conus" / v / f"tract_errors_{y}.csv")
+        shutil.copytree(res / "dasymetric" / "conus" / cs.CLS, res / "dasymetric" / "conus" / cs.CLSS)
+        shutil.copytree(res / "validation" / "conus" / cs.CLS, res / "validation" / "conus" / cs.CLSS)
+        rows = []
+        for y in cs.YEARS:   # clss candidates in the screening layout (from cls's ols_back_plc / rf_plc / lgbm_plc)
+            p = res / "dasymetric" / "conus" / cs.CLSS / f"Y{y}" / "class_candidates.csv"
+            c = pd.read_csv(p)
+            out = []
+            for k, g in c.groupby("class", sort=False):
+                g = g.set_index("candidate")
+                scr = g.loc["ols_back_plc", "features"]
+                t = g.loc[["ols_back_plc", "rf_plc", "lgbm_plc"]].reset_index()
+                t["candidate"] = ["ols_back_plc", "rf_screen", "lgbm_screen"]
+                t["features"], t["screened"] = scr, scr
+                ch = cf.choose_screen(t[["candidate", "cv_rmse"]])
+                t["role"], t["within_tie"], t["chosen"] = ch["role"], ch["within_tie"], ch["chosen"]
+                out.append(t.drop(columns=["simplicity"]))
+            s = pd.concat(out, ignore_index=True).rename(columns=cf.SCREEN_RENAME)
+            s.to_csv(p, index=False)
+            for run in cs.RUNS:
+                cc = pd.read_csv(res / "dasymetric" / "conus" / cs.RUNS[run] / f"Y{y}" / "class_candidates.csv")
+                rows += [{"year": y, "run": run, "class": r["class"], "candidate": r["candidate"], "n_tracts": 10,
+                          "n_counties": 3, "mdape_train_tracts": float(i), "median_pred_obs": 1.0}
+                         for i, r in enumerate(cc.to_dict("records"))]
+        tc = cs.add_tract_picks(pd.DataFrame(rows), {r: pd.concat([cs.candidates(argparse_ns(res), r, y)
+                                                                   for y in cs.YEARS]) for r in cs.RUNS})
+        out = tmp / "out"
+        out.mkdir()
+        tc.to_csv(out / "train_tract_candidates.csv", index=False)
+        base = ["compare", "--out-dir", str(out), "--results-root", str(res)]
+        assert cs.main(base) == 0
+        c = pd.read_csv(out / "class_screen_comparison.csv")
+        assert set(c["variant"]) == {"v57", "ct", "cls", "clss"}
+        k = ["year", "level", "set"]
+        a = c[c["variant"] == "cls"].set_index(k).sort_index()
+        b = c[c["variant"] == "clss"].set_index(k).sort_index()
+        assert np.allclose(a["mdape"], b["mdape"], equal_nan=True)
+        sc = pd.read_csv(out / "screen_candidates.csv")
+        assert sc["mdape_train_tracts"].notna().all() and set(sc["run"]) == {"cls", "clss"}
+        assert (out / "README.txt").read_text().startswith("cv_rmse_train")
+        old = pd.read_csv(cs.OUT.parent / "class_models" / "class_comparison.csv")
+        j = old.index[(old["variant"] == "cls") & (old["year"] == 1980) & (old["level"] == "county") &
+                      (old["set"] == "test_all")][0]
+        old.loc[j, "mdape"] += 0.01
+        old.to_csv(tmp / "cc.csv", index=False)
+        stops(cs.main, base + ["--check-cls", str(tmp / "cc.csv")], why="cls 1980 county test_all mdape")
+        print("ok screen compare: MATCH on copies of the tracked results, clss copy = cls rows, candidates with "
+              "TRAIN-tract numbers, README; a changed cls number stops it")
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def argparse_ns(res: Path):
+    return cs.parse_args(["compare", "--results-root", str(res)])
+
+
 def main():
-    tests = [test_rules, test_ols, test_backward, test_config, test_pipeline, test_compare]
+    tests = [test_rules, test_ols, test_backward, test_config, test_pipeline, test_compare, test_screen_rules,
+             test_screen_pipeline, test_screen_compare]
     only = sys.argv[1:]
     for t in tests:
         if only and t.__name__ not in only:

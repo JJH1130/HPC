@@ -72,6 +72,12 @@ CLASSES = ("city", "intermediate", "rural")   # code 0 / 1 / 2 in predict.py; -1
 CLASS_NAMES = {"city": "city", "town_suburb": "intermediate", "intermediate": "intermediate", "rural": "rural"}
 CLASS_PLURAL = "plural"   # the feature the *_plc candidates add (every era of a class_models config holds it)
 CLASS_MODEL_KINDS = ("rf", "lgbm")   # tree candidates: models.<kind> of the config
+# Linear screening -> ML (docs/conus_plan.md "County-class models: linear screening -> ML"; request
+# docs/handoff/class_models_screen_request.md): optional class_models keys screen_from (the OLS path whose kept features
+# are the class's screened set) and screen_check (a results folder <dir>/<era>/class_candidates.csv whose screen_from
+# rows the recomputed screening must equal, else stop). Without them class_fit.py runs the seven candidates as before.
+CLASS_SCREEN_FROM = ("ols_back_plc",)
+CLASS_SCREEN_KEYS = ("screen_from", "screen_check")
 # NobuiltYear feature test (docs/conus_plan.md "NobuiltYear feature test"): cutout layer NOBUILT = HISDAC
 # FBUY/NobuiltYear.tif (static, ~2016: records without a built year per cell), layers/NOBUILT/NOBUILT.tif.
 NOBUILT_LAYER = "NOBUILT"
@@ -227,8 +233,15 @@ def check_class_models(spec, cfg: dict, path: Path):
     if spec is None:
         return None
     need = ("classes_file", "column", "min_train", "merge_into")
-    if not isinstance(spec, dict) or set(spec) != set(need):
-        sys.exit(f"ERROR: {path}: class_models needs exactly the keys {need}, got {spec!r}")
+    if not isinstance(spec, dict) or set(spec) - set(CLASS_SCREEN_KEYS) != set(need):
+        sys.exit(f"ERROR: {path}: class_models needs exactly the keys {need} (+ optional {CLASS_SCREEN_KEYS}), got "
+                 f"{spec!r}")
+    if "screen_from" in spec or "screen_check" in spec:  # linear screening -> ML (class_fit.py; no keys = as before)
+        if spec.get("screen_from") not in CLASS_SCREEN_FROM:
+            sys.exit(f"ERROR: {path}: class_models.screen_from must be one of {CLASS_SCREEN_FROM}, got "
+                     f"{spec.get('screen_from')!r}")
+        if "screen_check" in spec and not spec["screen_check"]:
+            sys.exit(f"ERROR: {path}: class_models.screen_check must name a results folder")
     if not isinstance(spec["min_train"], int) or spec["min_train"] < 1:
         sys.exit(f"ERROR: {path}: class_models.min_train must be an integer >= 1, got {spec['min_train']!r}")
     if spec["merge_into"] not in CLASSES:
@@ -246,7 +259,10 @@ def check_class_models(spec, cfg: dict, path: Path):
         sys.exit(f"ERROR: {path}: class_models does not go with county_type, exclude_counties or model_from")
     if not cfg.get("split"):
         sys.exit(f"ERROR: {path}: class_models needs the split table (its folds are the classes' CV folds)")
-    return {**spec, "classes_file": resolve_repo_path(spec["classes_file"], path)}
+    out = {**spec, "classes_file": resolve_repo_path(spec["classes_file"], path)}
+    if spec.get("screen_check"):
+        out["screen_check"] = resolve_repo_path(spec["screen_check"], path)
+    return out
 
 
 def county_classes(cfg: dict) -> dict:
