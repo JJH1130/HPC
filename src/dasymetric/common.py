@@ -62,6 +62,16 @@ DERIVED_FEATURES = {"bldg_size", "mu_ratio", "age", "dist_built", "year", "res_s
 # county's cells its type's model), mode feature = one model with the 0 / 1 feature ctype.
 COUNTY_TYPE_MODES = ("separate", "feature")
 COUNTY_TYPES = ("urban", "rural")   # code 1 / 0 (ctype); -1 = no source row
+# County-class models (docs/conus_plan.md "County-class models"; request docs/handoff/class_models_request.md): the
+# `class_models:` block {classes_file, column, min_train, merge_into}. A county's class = its fixed 2010 DEGURBA level 1
+# class (`column` of classes_file = county_type.csv degurba_2010: city / town_suburb / rural, town_suburb written
+# intermediate), the same in every year. A class with fewer than min_train TRAIN counties in a year is merged into
+# merge_into (merge_classes). One model per class and year, its algorithm and features chosen by class CV
+# (src/dasymetric/class_fit.py); predict.py gives each county's cells its class's model.
+CLASSES = ("city", "intermediate", "rural")   # code 0 / 1 / 2 in predict.py; -1 = no class
+CLASS_NAMES = {"city": "city", "town_suburb": "intermediate", "intermediate": "intermediate", "rural": "rural"}
+CLASS_PLURAL = "plural"   # the feature the *_plc candidates add (every era of a class_models config holds it)
+CLASS_MODEL_KINDS = ("rf", "lgbm")   # tree candidates: models.<kind> of the config
 # NobuiltYear feature test (docs/conus_plan.md "NobuiltYear feature test"): cutout layer NOBUILT = HISDAC
 # FBUY/NobuiltYear.tif (static, ~2016: records without a built year per cell), layers/NOBUILT/NOBUILT.tif.
 NOBUILT_LAYER = "NOBUILT"
@@ -155,6 +165,7 @@ def load_config(path: Path) -> dict:
     cfg["aggregation"], cfg["built_local"] = check_aggregation(cfg.get("aggregation"), used, path)
     cfg["nby_age"] = check_nby_age(cfg.get("nby_age"), "nby_age" in used, path)
     cfg["county_type"] = check_county_type(cfg.get("county_type"), cfg["eras"], path)
+    cfg["class_models"] = check_class_models(cfg.get("class_models"), cfg, path)
     mf = cfg.get("model_from")  # predict.py only: the models / county features of another version (no training)
     if mf is not None and (not isinstance(mf, str) or not mf or mf == cfg["version"]):
         sys.exit(f"ERROR: {path}: model_from must be another version's name, got {mf!r}")
@@ -206,6 +217,95 @@ def check_county_type(spec, eras: dict, path: Path):
         sys.exit(f"ERROR: {path}: county_type mode separate takes no feature ctype (eras {with_ct})")
     return {**spec, "threshold_file": resolve_repo_path(spec["threshold_file"], path),
             "types_file": resolve_repo_path(spec["types_file"], path)}
+
+
+def check_class_models(spec, cfg: dict, path: Path):
+    """The `class_models:` block (county-class models): {classes_file, column, min_train, merge_into}. None without the
+    block (every version before). Needs one-year eras that all hold the feature plural (continuous plural block), the
+    tree spaces models.rf and models.lgbm, the split table, and no county_type / exclude_counties / era params /
+    model_from."""
+    if spec is None:
+        return None
+    need = ("classes_file", "column", "min_train", "merge_into")
+    if not isinstance(spec, dict) or set(spec) != set(need):
+        sys.exit(f"ERROR: {path}: class_models needs exactly the keys {need}, got {spec!r}")
+    if not isinstance(spec["min_train"], int) or spec["min_train"] < 1:
+        sys.exit(f"ERROR: {path}: class_models.min_train must be an integer >= 1, got {spec['min_train']!r}")
+    if spec["merge_into"] not in CLASSES:
+        sys.exit(f"ERROR: {path}: class_models.merge_into must be one of {CLASSES}, got {spec['merge_into']!r}")
+    bad = [n for n, e in cfg["eras"].items() if len(e["years"]) != 1 or CLASS_PLURAL not in e["features"] or e["params"]]
+    if bad:
+        sys.exit(f"ERROR: {path}: class_models needs one-year eras holding the feature {CLASS_PLURAL} and no params "
+                 f"(not so: {bad})")
+    if (cfg.get("plural") or {}).get("classes") is not None or (cfg.get("plural") or {}).get("cell_value"):
+        sys.exit(f"ERROR: {path}: class_models needs the continuous plural block (classes null, cell values)")
+    missing = [k for k in CLASS_MODEL_KINDS if k not in cfg["models"]]
+    if missing:
+        sys.exit(f"ERROR: {path}: class_models needs models.{' / models.'.join(missing)} (the tree candidates' spaces)")
+    if cfg.get("county_type") or cfg.get("exclude_counties") or cfg.get("model_from"):
+        sys.exit(f"ERROR: {path}: class_models does not go with county_type, exclude_counties or model_from")
+    if not cfg.get("split"):
+        sys.exit(f"ERROR: {path}: class_models needs the split table (its folds are the classes' CV folds)")
+    return {**spec, "classes_file": resolve_repo_path(spec["classes_file"], path)}
+
+
+def county_classes(cfg: dict) -> dict:
+    """GISJOIN -> class (city / intermediate / rural) from the class_models classes file; one class per county over its
+    rows (the 2010 class in every year), else stop; an unknown class value stops."""
+    cm = cfg["class_models"]
+    path = Path(cm["classes_file"])
+    if not path.exists():
+        sys.exit(f"ERROR: class_models classes file {path} not found (src/validation/county_type.py classify writes it)")
+    t = pd.read_csv(path, dtype={"GISJOIN": str})
+    if not {"GISJOIN", cm["column"]} <= set(t.columns):
+        sys.exit(f"ERROR: {path}: needs GISJOIN and {cm['column']} columns")
+    bad = sorted(set(t[cm["column"]].astype(str)) - set(CLASS_NAMES))
+    if bad:
+        rows = t[~t[cm["column"]].astype(str).isin(list(CLASS_NAMES))]
+        sys.exit(f"ERROR: {path}: {cm['column']} values {bad} are not a class {sorted(CLASS_NAMES)} ({len(rows)} rows, "
+                 f"counties {sorted(rows['GISJOIN'].unique())[:20]})")
+    t["cls"] = t[cm["column"]].astype(str).map(CLASS_NAMES)
+    n = t.groupby("GISJOIN")["cls"].nunique()
+    if (n > 1).any():
+        sys.exit(f"ERROR: {path}: counties with more than one class over the years: {sorted(n[n > 1].index)[:20]}")
+    return dict(zip(t["GISJOIN"], t["cls"]))
+
+
+def merge_classes(train_counts: dict, min_train: int, into: str) -> dict:
+    """The fixed merge rule: class -> model class. A class with fewer than min_train TRAIN counties goes into `into`;
+    `into` itself (with what it got) needs min_train, else stop (no silent fallback)."""
+    to = {c: into if c != into and train_counts.get(c, 0) < min_train else c for c in CLASSES}
+    n = sum(train_counts.get(c, 0) for c in CLASSES if to[c] == into)
+    if n < min_train:
+        sys.exit(f"ERROR: class {into} has {n} TRAIN counties after the merge (< {min_train}; counts {train_counts})")
+    return to
+
+
+def class_setup(cfg: dict, cm: dict, year: int, zones: np.ndarray, table: pd.DataFrame, used: pd.DataFrame) -> dict:
+    """predict.py, county-class models: the classes of the year recomputed (county_classes + the stored merge) must equal
+    the ones stored with the era models (cm = the bundle's class_models), else stop. Returns {names (model classes, code
+    = position), lut (zone id -> code, -1 = no class), zones, missing (used zone ids without a class: they must have no
+    unmasked cell)}."""
+    stored = cm["classes"][year]
+    cls_of = county_classes(cfg)
+    got = {g: cm["merge"][cls_of[g]] for g in stored if g in cls_of}
+    if got != stored:
+        n = len(set(got.items()) ^ set(stored.items()))
+        sys.exit(f"ERROR: {year}: county classes of {cfg['class_models']['classes_file']} (merge {cm['merge']}) differ "
+                 f"from those of the era models ({n} differences); rerun train")
+    names = [c for c in CLASSES if cm["merge"][c] == c]
+    code = {c: i for i, c in enumerate(names)}
+    ids = used["zone_id"].to_numpy()
+    lut = np.full(int(max(zones.max(), ids.max(), table["zone_id"].max())) + 1, -1, np.int64)
+    for z, g in zip(table["zone_id"], table["GISJOIN"]):
+        if g in stored:
+            lut[int(z)] = code[stored[g]]
+    missing = ids[lut[ids] < 0]
+    n = {c: int((lut[ids] == i).sum()) for c, i in code.items()}
+    log.info("  %d: county classes = the era models' (%d counties %s; merge %s): each county's cells get its class's "
+             "model; %d used counties without a class (must have no unmasked cell)", year, len(stored), n, cm["merge"],
+             len(missing))
+    return {"names": names, "lut": lut, "zones": zones, "missing": set(missing.tolist())}
 
 
 def read_threshold(path: Path) -> float:

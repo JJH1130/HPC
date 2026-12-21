@@ -36,6 +36,12 @@ file, = county_type.csv) and, for mode separate, must equal the types and t stor
 county's cells get the weights of its type's model (mass preservation, water mask, NoData unchanged); mode feature
 gives every cell its county's ctype. A used county without a type must have no unmasked cell (it is skipped), else stop.
 
+County-class models (`class_models:` block, docs/conus_plan.md "County-class models"; train.py / class_fit.py): the
+county classes of the year are recomputed (common.class_setup: the classes file + the merge stored with the era models)
+and must equal the stored ones (else stop); each county's cells get the weights of its class's chosen model on that
+model's features (OLS: slog1p + least squares, in log space as the trees). A used county without a class must have no
+unmasked cell (it is skipped), else stop.
+
 Checks (the job fails after writing everything if one fails): |sum pop_cell - pop_c| / pop_c < 1e-6
 for every county-year, no negative or NaN cell values in used counties, and no people on masked cells.
 
@@ -63,8 +69,9 @@ from affine import Affine
 import plots
 from models import set_threads
 from common import (COUNTY_TYPES, NODATA_OUT, add_common_args, built_local_setup, cell_features, check_factors,
-                    county_selection, county_type_setup, dist_built, era_of, load_config, log, log_args, nby_age_setup,
-                    out_dir, plural_setup, read_zones, setup_logging, strips, used_mask, water_mask, write_tif)
+                    class_setup, county_selection, county_type_setup, dist_built, era_of, load_config, log, log_args,
+                    nby_age_setup, out_dir, plural_setup, read_zones, setup_logging, strips, used_mask, water_mask,
+                    write_tif)
 
 MASS_TOL = 1e-6
 MODEL_RTOL = 1e-9  # model_from: TEST predictions of the loaded model = the source version's test_predictions.csv
@@ -244,6 +251,11 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
     if sep != ((cfg.get("county_type") or {}).get("mode") == "separate"):
         sys.exit(f"ERROR: {year}: the era model has {'type models' if sep else 'one model'}, the config's county_type "
                  f"mode is {(cfg.get('county_type') or {}).get('mode')}")
+    cm = bundle.get("class_models")
+    if (cm is not None) != bool(cfg.get("class_models")):
+        sys.exit(f"ERROR: {year}: the era model {'has' if cm is not None else 'has no'} class models, the config "
+                 f"{'has' if cfg.get('class_models') else 'has no'} class_models block")
+    cls = class_setup(cfg, cm, year, zones, table, used) if cm is not None else None
     if not whole and "dist_built" in bundle["features"]:  # timed on its own (whole-window distance transform)
         t = time.perf_counter()
         full["dist_built"] = dist_built(cutout, year, grid)
@@ -269,6 +281,16 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
                 sel = tz == code
                 if sel.any():
                     y_hat[sel] = bundle["models"][tk].predict(X[sel])
+        elif cls is not None:  # county-class models: each cell by its county's class model (no class: 0, skipped below)
+            tz = cls["lut"][zones[rws][mask]]
+            y_hat = np.zeros(len(X))
+            for code, c in enumerate(cls["names"]):
+                sel = tz == code
+                if sel.any():
+                    m = cm["models"][c]
+                    y_hat[sel] = m["model"].predict(X.loc[sel, m["features"]])
+            if not np.isfinite(y_hat).all():
+                sys.exit(f"ERROR: {year}: non-finite class-model predictions in strip {k + 1}")
         else:
             y_hat = bundle["model"].predict(X)
         del X
@@ -319,6 +341,11 @@ def predict_year(cutout: Path, year: int, bundle: dict, cfg: dict, out: Path, me
         left = sorted(ctype["missing"] & set(ids.tolist()))
         if left:
             sys.exit(f"ERROR: {year}: {len(left)} counties without a county type have unmasked cells (zone ids "
+                     f"{left[:20]})")
+    if cls and cls["missing"]:  # counties without a class must be the skipped ones
+        left = sorted(cls["missing"] & set(ids.tolist()))
+        if left:
+            sys.exit(f"ERROR: {year}: {len(left)} counties without a county class have unmasked cells (zone ids "
                      f"{left[:20]})")
     keep = w_sum[z] > 0
     cells = np.zeros(len(w))
@@ -429,7 +456,11 @@ def main(argv=None):
         if not mpath.exists():
             sys.exit(f"ERROR: {mpath} not found (run stage 2, train.py, first)")
         bundle = joblib.load(mpath)
-        for m in (bundle["models"].values() if bundle.get("models") is not None else [bundle["model"]]):
+        if bundle.get("class_models") is not None:
+            loaded = [m["model"] for m in bundle["class_models"]["models"].values()]
+        else:
+            loaded = bundle["models"].values() if bundle.get("models") is not None else [bundle["model"]]
+        for m in loaded:
             set_threads(m, args.n_jobs)
         if bundle["features"] != cfg["eras"][era]["features"]:
             sys.exit(f"ERROR: {mpath} was trained on {bundle['features']}, the config says "

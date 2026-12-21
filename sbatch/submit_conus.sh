@@ -135,6 +135,10 @@
 #                                       # strata3 maps) -> classify (county type, t, guard) -> ct (two models per year)
 #                                       # and ctf (+ ctype) features / train / predict / validate 1940 / 1980 / 2010 ->
 #                                       # kept check -> six-strata job + compare_models (+ county type parts); one submit
+#   bash sbatch/submit_conus.sh classmodels  # County-class models (section 38; Stefan 2026-12-18 point 3): config +
+#                                       # input check -> Dasy_CONUS_RF_v3_all_nby_cls (one chosen model per 2010
+#                                       # DEGURBA class, 7 candidates per class) features / train / predict / validate
+#                                       # 1940 / 1980 / 2010 -> class_models compare (v5.7 / ct / ctf / cls); one submit
 #   bash sbatch/submit_conus.sh tractclass2020  # Tract classes from 2020 DEGURBA + completeness ref 2020 (section 36;
 #                                       # after PRODUCTS=ghs_2020 external_download.sh): config + input check -> ghs
 #                                       # (GHS-POP / GHS-SMOD 2020 per 2020 tract) -> breaks (1 core) -> HISDAC
@@ -235,10 +239,14 @@
 # incompletecount: four strip passes of the features job without dist_built: 4 cores, 1 h (INC_COUNT_TIME).
 # incomplete: per version four eras (countytype's three eras: features 40 min, train 2:30, predict 1:30, validate 45
 # min) -> features 0:50, train 3:00, predict 2:00, validate 1:00; compare 1 core 20 min (estimates).
+# classmodels: features as plc (three eras + plural: 0:40); train = per era and class 2 RF + 2 LightGBM searches of 60
+# candidates (+ SHAP) + OLS: ~2 x v5.7's RF train per era (v5.7 2.5-9 min per era, ct 25 min for 3 eras) -> ~1 h, limit
+# 2:00; predict 1:30 (ct 13 min), validate 0:45 (ct 5-8 min); compare 1 core 20 min. About 1.5 h of wall time without
+# queue waits (estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1783,6 +1791,57 @@ elif [[ $mode == incompletecount || $mode == incomplete ]]; then
         jc=$(sub "$Q" --ntasks=1 --time=${SUMMARY_TIME:-00:20:00} sbatch/incompleteness.sh compare)
         echo "bui_missing $BM ($INC) | ${J}compare $jc" | tee logs/conus_incomplete_jobs.txt
     fi
+elif [[ $mode == classmodels ]]; then
+    VAL="--name conus --state-prefix= --split configs/conus_split.csv --map-years --gap-share 0.05"
+    V57=Dasy_CONUS_RF_v3_all_nby V56=Dasy_CONUS_RF_v3_u070
+    D=$HISDAC_SCRATCH/dasymetric/conus
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    RV=results/validation/conus
+    RD=results/dasymetric/conus
+    YEARS="1940 1980 2010"
+    miss=()  # everything is checked before anything is submitted
+    if ( activate_env hisdac && python -u src/validation/class_models.py config ) > logs/conus_classmodels_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_classmodels_config.txt | cut -c1-200
+    else
+        miss+=("config check (logs/conus_classmodels_config.txt)")
+        grep -E "CONFIG DIFFERS|ERROR" logs/conus_classmodels_config.txt || tail -5 logs/conus_classmodels_config.txt
+    fi
+    for f in $CUT/layers/NOBUILT/NOBUILT.tif $CUT/layers/DEM/DEM.tif $RV/county_type/county_type.csv \
+             $RV/county_type/model_comparison.csv $RV/incompleteness/incompleteness_comparison.csv \
+             $RV/tract_classes_2020/breaks.csv results/hisdac_uncertainty/excluded_counties_t070.csv \
+             configs/conus_split.csv; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in $YEARS; do
+        for f in $CUT/zones/zones_$y.tif $CUT/zones/zones_$y.csv $CUT/layers/water_frac/${y}_water_frac.tif \
+                 $CUT/layers/PLURAL/${y}_PLURAL.tif $CUT/layers/Land_Use/RO/${y}_RO.tif \
+                 $DATA_ROOT/processed/tract/tracts_$y.gpkg $D/$V56/Y$y/features/county_features.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+        for l in BUI BUPL BUPR BUA; do
+            [[ -f $CUT/layers/$l/${y}_$l.tif ]] || miss+=("$CUT/layers/$l/${y}_$l.tif")
+        done
+        for v in $V57 ${V57}_plc ${V57}_ct ${V57}_ctf; do
+            for f in $RD/$v/Y$y/county_features.csv $RD/$v/Y$y/metrics.json $RV/$v/tract_errors_$y.csv; do
+                [[ -f $f ]] || miss+=("$f")
+            done
+        done
+        for f in $RD/$V57/Y$y/folds.csv $RD/$V57/Y$y/oof_predictions.csv $D/$V57/Y$y/model/oof_predictions.csv \
+                 $D/$V57/Y$y/model/test_predictions.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+    done
+    if [[ -e $D/${V57}_cls ]]; then echo "NOTE: $D/${V57}_cls exists already (a rerun overwrites it)"; fi
+    echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (config, cutout layers of $YEARS incl. PLURAL, v5.7 / plc / ct / ctf files, classes, tracked check tables)"
+    if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+    C=configs/conus_rf_v3_all_nby_cls.yaml
+    f=$(sub "" --ntasks=6 --time=${FEATURES_TIME:-00:40:00} --export=ALL,CONFIG=$C sbatch/dasymetric_features.sh)
+    t=$(sub "$f" --ntasks=16 --time=${TRAIN_TIME:-02:00:00} --export=ALL,CONFIG=$C sbatch/dasymetric_train.sh)
+    p=$(sub "$t" --ntasks=32 --time=${PREDICT_TIME:-01:30:00} --export=ALL,CONFIG=$C sbatch/dasymetric_predict.sh)
+    q=$(sub "$p" --ntasks=8 --time=${VALIDATE_TIME:-00:45:00} --export=ALL,COVERAGE= sbatch/validate_tract.sh \
+        --version ${V57}_cls --years $YEARS $VAL --gap-version $V56)
+    jc=$(sub "$q" --ntasks=1 --time=${SUMMARY_TIME:-00:20:00} sbatch/class_models.sh compare)
+    echo "cls features $f train $t predict $p validate $q | compare $jc" | tee logs/conus_classmodels_jobs.txt
 elif [[ $mode == uncertainty ]]; then
     CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()

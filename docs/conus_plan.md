@@ -2237,6 +2237,52 @@ area. Same pattern as earlier tests (county better, tracts worse): county totals
 gains do not reach the cell allocation. Not adopted into the base; user to decide (open: county-level-only test as
 pluralcm, or bm as a strata score).
 
+## County-class models (request 2026-12-22, `docs/handoff/class_models_request.md`; runbook section 38; step 1 run locally, step 2 code, not run)
+
+Stefan meeting 2026-12-18 point 3: urban / intermediate / rural models still have potential; first check that the classes
+group similar counties (step 1), then give each class its own algorithm and features (step 2). PLURAL stays a candidate
+per class (it may help in some classes although it did not help the pooled model). Rules: choices on county CV only,
+tracts validate; the selection rule is fixed in code before any result. v5.7, ct, ctf and every earlier output unchanged.
+
+| Topic | Decision |
+|---|---|
+| Unit | county, as v5.7 (target log county density; county features = means of the cell features); the chosen class model is applied to the county's cells, county totals fixed to the census |
+| Class | fixed 2010 DEGURBA level 1 (decision 2026-12-17): `degurba_2010` of `county_type/county_type.csv`, city / town_suburb (written `intermediate`) / rural, the same class in every year (`common.county_classes`; a county without a class or with an unknown value stops) |
+| Merge rule (fixed) | a class with < 60 TRAIN counties in a year goes into intermediate (`common.merge_classes`, logged per year, `class_merge.csv`); 1940 / 1980 / 2010: city 84 / 86 / 86 -> nothing merged |
+| Years | 1940 / 1980 / 2010 (= ct / ctf) |
+| Step 1 (local, tracked files) | `class_models.py step1`: v5.7's TRAIN counties (= its OOF rows, checked); OLS of y on slog1p features standardized over the year's TRAIN counties, per class and pooled, spec `v57` (v5.7 features) and `v57_plural` (+ plc county plural; plc county features = v5.7's in v5.7's columns, checked); coefficient / se / 95 % CI / p; Chow test; R2; OLS CV RMSE on v5.7's folds pooled vs per class |
+| Step 2 version | `Dasy_CONUS_RF_v3_all_nby_cls` (`configs/conus_rf_v3_all_nby_cls.yaml`): v5.7 eras + plural (county features hold both), plc's plural block, `class_models: {classes_file, column, min_train: 60, merge_into: intermediate}`, models.rf = v5.7's, models.lgbm = `conus_lgbm_v3_n60.yaml`'s, every other setting = v5.7's (`class_models.py config` = CONFIG OK); v5.7 / plc / ct / ctf configs byte for byte (test against git 1f155fd) |
+| Candidates per class and year | fitted on the class's TRAIN counties, CV on v5.7's folds in the class (`src/dasymetric/class_fit.py`): `ols_full`, `ols_back` (backward elimination by class CV RMSE), `rf` (v5.7 space, 60 candidates), `lgbm` (n60 space, 60 candidates), `rf_plc`, `lgbm_plc`, `ols_back_plc` (starts from v5.7 features + plural; may drop plural). OLS = slog1p of every feature + least squares (sign-preserving log1p: a county mean elevation can be negative) |
+| Selection rule (fixed 2026-12-22, `class_fit.RULE`, logged before fitting) | lowest class CV RMSE (fold mean); every candidate with CV RMSE <= lowest x 1.01 ties; the simplest tie wins: ols_back < ols_full < rf < lgbm, then without plural < with plural (plural in the final features), then lower CV RMSE, then the name |
+| Combination | each county's cells by its class's chosen model (OLS in log space as the trees; `predict.py` checks the classes against the stored ones), water mask / mass preservation / NoData as v5.7; county CV = combined OOF of the chosen models (same counties and folds as v5.7) |
+| Report (`class_models.py compare`) | v5.7 / ct / ctf / cls: county CV (pooled over classes) + OOF RMSE per class, all-TEST county MdAPE / MAPE / R2 (+ by county class), TEST tract MdAPE all / 2020-DEGURBA tract class / county class / gap / no gap, median predicted / observed by tract class, chosen candidate per class and year with features, mean abs SHAP / standardized coefficients of the chosen models. v5.7 rows = `incompleteness_comparison.csv` (156 values) and v5.7 / ct / ctf rows = `county_type/model_comparison.csv` (108 values), else stop: both MATCH locally 2026-12-22 |
+| Output | `results/validation/conus/class_models/`: `step1_coefficients.csv`, `step1_tests.csv`, `step1_coefficients.png`; `class_comparison.csv`, `class_chosen.csv`, `class_explain.csv`, `class_merge.csv`; the version's era files (+ `class_<c>/<candidate>/`) |
+| Time | features 10 min, train ~1 h (per era and class 2 RF + 2 LightGBM searches of 60 candidates + SHAP; ct took 25 min for one RF per type), predict ~15 min, validate ~6 min, compare 1 min: ~1.5 h wall time without queue waits; no candidate count trimmed (estimates) |
+| Tests | `tests/test_class_models.py` |
+
+### Step 1 result (local run 2026-12-22, `results/validation/conus/class_models/step1_*`)
+
+TRAIN counties city / intermediate / rural: 84 / 506 / 1,881 (1940), 86 / 513 / 1,885 (1980), 86 / 514 / 1,887 (2010); no merge.
+
+| | Chow F (p) | OLS CV RMSE pooled | OLS CV RMSE per class | OLS R2 city / intermediate / rural | v5.7 RF OOF RMSE |
+|---|---|---|---|---|---|
+| 1940 v57 | 15.9 (1e-51) | 0.668 | 0.638 | 0.93 / 0.77 / 0.70 | 0.486 |
+| 1940 + plural | 16.4 (2e-58) | 0.656 | 0.631 | 0.93 / 0.77 / 0.72 | |
+| 1980 v57 | 39.8 (1e-133) | 0.686 | 0.600 | 0.89 / 0.84 / 0.76 | 0.496 |
+| 1980 + plural | 35.9 (3e-131) | 0.667 | 0.591 | 0.91 / 0.85 / 0.78 | |
+| 2010 v57 | 45.3 (6e-151) | 0.721 | 0.621 | 0.87 / 0.85 / 0.78 | 0.508 |
+| 2010 + plural | 40.6 (2e-147) | 0.694 | 0.603 | 0.89 / 0.86 / 0.80 | |
+
+- The classes differ: the Chow test rejects one pooled linear model in every year (p < 1e-50), and per-class OLS lowers
+  OLS county CV RMSE by 4 % (1940) to 14 % (2010). The difference grows over time.
+- Coefficients (2010, per sd): nby 0.35 city / 0.60 intermediate / 0.98 rural; mu_ratio +0.05 / -0.34 / -0.72; rent_share
+  0.01 / 0.17 / 0.84; bldg_size 0.14 / 0.34 / 0.99; bui 0.22 / 0.24 / -0.40 (rural, given the others). City
+  coefficients have wide CIs (86 counties): only nby and res_share are clearly non-zero there.
+- PLURAL lowers OLS CV RMSE in every class and year (negative coefficient: more remote, lower density).
+- Per class, OLS is far from v5.7's RF (2010 rural 0.635 vs RF 0.488; city 0.636 vs 0.862: city is the one class where
+  class OLS beats the pooled RF on its own counties, 1980 / 2010). So step 2 lets RF / LightGBM compete per class; an
+  OLS can win only where it ties a tree within 1 %.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

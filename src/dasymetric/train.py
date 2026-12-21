@@ -48,6 +48,11 @@ test_predictions.csv (each row predicted by its type's model, + ctype), metrics.
 from the combined out-of-fold predictions = the same counties and folds as one model), best_params.json (per type),
 compare_<version>.json on the combined rows; the cv_summary.csv row is the combined one (+ per type counts and CV).
 Without the block nothing changes (the same files byte for byte).
+
+County-class models (`class_models:` block, docs/conus_plan.md "County-class models"): per era one model per county
+class (2010 DEGURBA city / intermediate / rural, small classes merged by a fixed rule), algorithm and features chosen
+per class by class CV from seven candidates (OLS full / backward, RF, LightGBM, with and without plural) by a fixed
+rule; class_fit.py (its docstring lists the files). Without the block nothing changes.
 """
 from __future__ import annotations
 
@@ -357,6 +362,9 @@ def train_era(cfg: dict, era: str, args, all_folds, split=None, ex_set=None) -> 
         df = df[part == "train"].reset_index(drop=True)
         log.info("%ssplit: %d train rows (%d counties), %d test rows (%d counties)", tag, len(df),
                  df["GISJOIN"].nunique(), len(test), test["GISJOIN"].nunique())
+    if cfg.get("class_models"):  # county-class models: one chosen model per class (class_fit.py)
+        import class_fit
+        return class_fit.train_classes(cfg, era, args, all_folds, split, df, test, out, tag, feats)
     ct = cfg.get("county_type")
     if ct:
         tmap = type_map(cfg, args.out_root, era, ct, df, test, excluded, tag)

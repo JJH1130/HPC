@@ -3285,6 +3285,87 @@ four files in `results/validation/conus/incompleteness/`; `git push` ends with `
 anyway (same block) and tell Claude. `compare` also runs locally once the results are in git
 (`python src/validation/incompleteness_compare.py compare`).
 
+## 38. County-class models (2026-12-22)
+
+Request `docs/handoff/class_models_request.md` (Stefan meeting 2026-12-18, point 3); design `docs/conus_plan.md`
+"County-class models". Step 1 (do the 2010 DEGURBA classes differ?) ran locally on tracked files (numbers in
+conus_plan). Step 2 = one new version `Dasy_CONUS_RF_v3_all_nby_cls`: per year (1940 / 1980 / 2010) and county class
+(city / intermediate / rural) seven candidates (OLS full / backward, RF, LightGBM, with and without plural), chosen by
+class CV with the fixed rule in `src/dasymetric/class_fit.py`, each county's cells by its class's model; then tracts
+validate and one compare job puts it next to v5.7, ct and ctf. No new data; v5.7 and every earlier output unchanged
+(new version folder only). One submit.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| pre-check | login node | config (`CONFIG OK`), cutout layers of the 3 years incl. PLURAL, v5.7 / plc / ct / ctf files, classes, tracked check tables | seconds |
+| features | 6 cores, 0:40 | 3 eras, v5.7 features + plural | ~10 min |
+| train | 16 cores, 2:00 | per era and class 7 candidates (2 RF + 2 LightGBM searches of 60 candidates, 3 OLS) + selection | ~1 h |
+| predict | 32 cores, 1:30 | cells by class model, mass preserved | ~15 min |
+| validate | 8 cores, 0:45 | tract errors 1940 / 1980 / 2010 (gap counties of v5.6) | ~6 min |
+| compare | 1 core, 0:20 | `class_{comparison,chosen,explain,merge}.csv`; v5.7 / ct / ctf rows checked | ~1 min |
+
+5 jobs, one chain; ~1.5 h after the first one starts (estimate; no candidate count trimmed). Overrides:
+`FEATURES_TIME`, `TRAIN_TIME`, `PREDICT_TIME`, `VALIDATE_TIME`, `SUMMARY_TIME`.
+
+Block 0: no download (all inputs exist).
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+bash sbatch/submit_conus.sh classmodels
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, PRECHECK: 0 missing, one 'cls features N ... | compare N' line, 5 jobs)"
+```
+
+Good: `CONFIG OK: conus_rf_v3_all_nby_cls.yaml = v5.7 eras [1940, 1980, 2010] + plural, ...`, `PRECHECK: 0 missing of the
+inputs (...)`, one line `cls features N train N predict N validate N | compare N` (also in
+`logs/conus_classmodels_jobs.txt`); 5 jobs. A `NOTE: ... exists already` line is fine on a rerun. `MISSING ...` /
+`CONFIG DIFFERS ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_classmodels_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%24,State,Elapsed,ReqCPUS
+grep -hE "RULE merge|CHOSEN" $(ls -t logs/dasymetric_train.*.out 2>/dev/null | head -1) 2>/dev/null
+echo "== end of block 2 (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+While train runs, the `RULE merge` / `CHOSEN <class> <year>: ...` lines appear class by class. A `FAILED` job: `scancel`
+the pending ones of the chain and send the log to Claude.
+
+Block 3, close the loop (after every job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_classmodels_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%24,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_classmodels_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_classmodels_seff.txt
+grep -E "^[0-9]+ " logs/conus_classmodels_sacct.txt | awk '{print $3}' | sort | uniq -c
+grep -hE "RULE|CHOSEN" $(ls -t logs/dasymetric_train.*.out | head -1) | cut -c1-220
+grep -hE "MATCH|DONE|ERROR" $(ls -t logs/class_models.*.out | head -1)
+ls results/validation/conus/class_models/
+git add logs/ results/
+git commit -m "run: county-class models Dasy_CONUS_RF_v3_all_nby_cls 1940 / 1980 / 2010 (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = 5 COMPLETED, RULE / CHOSEN lines, two MATCH lines, DONE, push main -> main)"
+```
+
+Good: 5 `COMPLETED`; three `RULE merge ...` lines (one per year; `no class merged` expected: city has 84-86 TRAIN
+counties), `RULE selection: ...`, nine `CHOSEN <class> <year>: <candidate> [...]` lines; `MATCH v5.7 rows = ...
+(156 values)` and `MATCH v5.7 / ct / ctf rows = ... (108 values)`, `DONE`; `class_comparison.csv`, `class_chosen.csv`,
+`class_explain.csv`, `class_merge.csv` next to the `step1_*` files; `git push` ends with `main -> main`. Failed jobs:
+commit anyway (same block) and tell Claude. `compare` also runs locally once the results are in git
+(`python src/validation/class_models.py compare`); `step1` is local only (`python src/validation/class_models.py step1`).
+
 ## If it fails
 
 | Symptom | Fix |

@@ -40,6 +40,20 @@ def make_catboost(fixed: dict):
 
 
 MODELS = {"rf": make_rf, "lgbm": make_lgbm, "xgb": make_xgb, "catboost": make_catboost}
+
+
+def slog1p(X):
+    """sign(x) log(1 + |x|) of every feature: log1p for the non-negative ones, defined for a negative mean elevation."""
+    return np.sign(X) * np.log1p(np.abs(X))
+
+
+def make_ols(fixed: dict | None = None):
+    """OLS of the county-class models (class_fit.py; not in MODELS, no search): slog1p of every feature, then least
+    squares with an intercept. Standardizing the features would not change its predictions."""
+    from sklearn.linear_model import LinearRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import FunctionTransformer
+    return make_pipeline(FunctionTransformer(slog1p), LinearRegression(**(fixed or {})))
 DISTS = ("loguniform", "uniform", "randint")
 
 

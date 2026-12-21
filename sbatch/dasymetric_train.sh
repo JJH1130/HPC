@@ -4,7 +4,8 @@
 # Input: [<era>/]features/county_features.csv (stage 1). Output: $HISDAC_SCRATCH/dasymetric/<name>/<version>/[<era>/]model/
 # (one model per era) and, with eras, <version>/cv_summary.csv.
 # Everything in model/ except the model file (.json, .csv, .png: metrics, folds, correlation, SHAP,
-# comparison with compare_with) is copied to results/dasymetric/<name>/<version>/[<era>/].
+# comparison with compare_with) is copied to results/dasymetric/<name>/<version>/[<era>/] (county type / county-class
+# models: the combined files + .json / .csv of each type_<t>/ or class_<c>/<candidate>/ folder).
 #
 # Submit from the repo root (logs/ must exist):
 #   mkdir -p logs && sbatch sbatch/dasymetric_train.sh
@@ -50,6 +51,16 @@ for ERA in "${ERAS[@]:-}"; do
             T=$(basename "$T")
             mkdir -p "$RESULTS/$ERA/$T"
             cp "$M/$T"/*.json "$M/$T"/*.csv "$M/$T"/*.png "$RESULTS/$ERA/$T/"
+        done
+        shopt -u nullglob
+    elif compgen -G "$M/class_*/" > /dev/null; then   # county-class models: combined files + class_<c>/<candidate>/ (no plots)
+        shopt -s nullglob
+        cp "$M"/*.json "$M"/*.csv "$RESULTS/$ERA/"
+        for K in "$M"/class_*/*/; do
+            K=${K%/}
+            R=$RESULTS/$ERA/$(basename "$(dirname "$K")")/$(basename "$K")
+            mkdir -p "$R"
+            cp "$K"/*.json "$K"/*.csv "$R/"
         done
         shopt -u nullglob
     else
