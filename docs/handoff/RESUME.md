@@ -1,7 +1,7 @@
 # Where we stopped (2026-12-22)
 
 Meeting schedule (user, 2026-12-22 KST): (1) Tim alone on imputation (HISDAC v3) first, (2) regular Stefan meeting,
-(3) Wednesday: Tim + Stefan + user together. Incompleteness stage 2 results not pushed yet (only the count CSV).
+(3) Wednesday: Tim + Stefan + user together. Incompleteness stage 2 read 2026-12-22 (conus_plan result): bui_missing / inc pass the county CV rule, tracts worse.
 
 # Earlier (2026-12-20)
 

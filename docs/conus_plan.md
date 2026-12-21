@@ -2219,6 +2219,24 @@ Run: `bash sbatch/submit_conus.sh incompletecount` (count job), push, then `bash
 `results/validation/conus/incompleteness/` (`bui_missing_counts.csv`, `incompleteness_comparison.csv`,
 `incompleteness_shap.csv`, `incompleteness_cv_rule.csv`).
 
+### HISDAC incompleteness features: result (21 jobs COMPLETED; read 2026-12-22)
+
+Checks: `MATCH` v5.7 rows = `v54_nby_comparison.csv` (88 values); count rule kept bui_missing (7.6-11.4 % of BUPR > 0 cells).
+
+County CV RMSE change vs v5.7 (%), 1910 / 1940 / 1980 / 2010: ns +0.3 / 0.0 / 0.0 / -0.5; uo +0.8 / +2.1 / -0.1 / -1.1;
+**bm -1.6 / -3.3 / -5.7 / -7.2**; os -1.4 / -0.7 / -0.1 / -0.1; **inc -2.4 / -1.6 / -5.4 / -7.5**. Fixed rule: bm and inc
+`kept_on_county_cv`, ns / uo / os not kept. All-TEST county MdAPE: v5.7 27.6 / 25.3 / 26.4 / 25.0, bm 26.4 / 23.9 / 22.7 / 21.4.
+
+Tracts do not follow (TEST-county tract MdAPE %): v5.7 64.0 / 40.9 / 26.7 / 25.3; bm 64.5 / 41.8 / 29.0 / 26.6; inc 63.8 /
+53.2 / 33.9 / 30.7; ns 64.7 / 47.8 / 28.0 / 27.6; os 66.7 / 41.8 / 34.8 / 30.1; uo 67.8 / 48.1 / 27.8 / 27.3. bm is worse in
+every class in 1980 / 2010 (rural 2010 23.3 vs 20.3); only the 2010 gap counties improve (38.8 vs 44.2; 1980 worse 75.8 vs
+68.4). Direction check: Spearman(county bui_missing, its SHAP) = -0.86 (1940), -0.69 (2010): more records without floor
+area -> lower predicted density, the opposite of "missing area makes BUI too low"; bui_missing correlates with bui
+(0.74 / 0.67). So it does not act as an incompleteness correction; at cell level it lowers cells with records but no
+area. Same pattern as earlier tests (county better, tracts worse): county totals are fixed to the census, so county CV
+gains do not reach the cell allocation. Not adopted into the base; user to decide (open: county-level-only test as
+pluralcm, or bm as a strata score).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
