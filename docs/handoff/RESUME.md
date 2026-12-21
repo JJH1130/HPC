@@ -4,7 +4,9 @@ Meeting schedule (user, 2026-12-22 KST): (1) Tim alone on imputation (HISDAC v3)
 (3) Wednesday: Tim + Stefan + user together. Incompleteness stage 2 read 2026-12-22 (conus_plan result): bui_missing / inc pass the county CV rule, tracts worse.
 
 Stefan meeting doc: claude.ai artifact 1qSmvmnduEdqyGeNdoUL4p ("Meeting on Dec 22"). County-class models (step 1 + 2,
-PLURAL as a per-class candidate): handoff `docs/handoff/class_models_request.md` written 2026-12-22. Coded 2026-12-22 by
+PLURAL as a per-class candidate): handoff `docs/handoff/class_models_request.md` written 2026-12-22; ran (cls: county
+better, tracts much worse; conus_plan). Fix (linear screening -> ML, `clss`): handoff `class_models_screen_request.md`,
+waiting for the PowerShell Claude / the run. Tim meeting doc: claude.ai artifact RZhGgYdUn5xs8qKKfbWfRL. Coded 2026-12-22 by
 the PowerShell Claude: step 1 run locally (`conus_plan.md` "County-class models", step 1 result: classes differ, Chow p <
 1e-50, per-class OLS CV 4-14 % below pooled OLS, still far above v5.7's RF); step 2 not run: runbook section 38 (`bash
 sbatch/submit_conus.sh classmodels`, 5 jobs, ~1.5 h). When the user pushes: read `results/validation/conus/class_models/`
