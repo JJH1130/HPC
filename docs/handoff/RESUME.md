@@ -1,4 +1,9 @@
-# Where we stopped (2026-12-20)
+# Where we stopped (2026-12-22)
+
+Meeting schedule (user, 2026-12-22 KST): (1) Tim alone on imputation (HISDAC v3) first, (2) regular Stefan meeting,
+(3) Wednesday: Tim + Stefan + user together. Incompleteness stage 2 results not pushed yet (only the count CSV).
+
+# Earlier (2026-12-20)
 
 Meeting with Stefan held 2026-12-18 MT; notes in `docs/open_items.md` (2026-12-19 meeting row). Next, in order:
 1. Redo HISDAC completeness and the tract class table with 2020 as the reference year: handoff written 2026-12-20,
