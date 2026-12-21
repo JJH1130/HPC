@@ -1,0 +1,315 @@
+== job 38016218 (validate_tract) on c3cpu-c15-u7-1 at 2026-12-19T18:20:07-07:00
+== cores=8 gpus=none restart=0
+== git 72f8b06
+== python: /projects/jaju1407/software/envs/hisdac/bin/python
+== coverage: none  args: --version Dasy_CONUS_RF_v3_all_nby_uo --years 1910 1940 1980 2010 --name conus --state-prefix= --split configs/conus_split.csv --map-years --gap-share 0.05 --gap-version Dasy_CONUS_RF_v3_u070
+18:20:15 INFO arg version = Dasy_CONUS_RF_v3_all_nby_uo
+18:20:15 INFO arg name = conus
+18:20:15 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+18:20:15 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+18:20:15 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+18:20:15 INFO arg coverage_csv = None
+18:20:15 INFO arg results_root = results/validation
+18:20:15 INFO arg years = [1910, 1940, 1980, 2010]
+18:20:15 INFO arg map_years = []
+18:20:15 INFO arg state_prefix = 
+18:20:15 INFO arg split = configs/conus_split.csv
+18:20:15 INFO arg gap_share = 0.05
+18:20:15 INFO arg gap_version = Dasy_CONUS_RF_v3_u070
+18:20:15 INFO no --coverage-csv: tract totals QA of fully tracted counties skipped
+18:20:15 INFO split configs/conus_split.csv: {'train': 2487, 'test': 622}; metrics per part (train / test) as well as all
+18:20:15 INFO ===== 1910 =====
+18:20:34 INFO   BUI gap counties (floor area per person < 5 % of the median 62 sq ft): 527 of 2940, pop 9842759 (10.7 %)
+18:20:34 INFO   1979 tracts | flags {'ok': 1897, 'outside_model': 64, 'multi_county': 7, 'not_ok': 7, 'no_cells': 4}
+18:20:34 INFO   0 evaluated tracts in 0 gap counties, 1897 outside
+18:20:34 INFO   all   model    all            n=1897 share=0.103 area=1.000 rmse=5577 mae=3512 mdape=61.7% r2_log=-0.553 | r2 log density=0.256
+18:20:34 INFO   all   baseline all            n=1897 share=0.103 area=1.000 rmse=8393 mae=4493 mdape=82.9% r2_log=-2.379 | r2 log density=-0.574
+18:20:34 INFO   all   model    dens_0_50      n=19 share=0.000 area=0.025 rmse=12994 mae=4655 mdape=7558.5% r2_log=-4.211 | r2 log density=-13.724
+18:20:34 INFO   all   baseline dens_0_50      n=19 share=0.000 area=0.025 rmse=37757 mae=11179 mdape=4864.1% r2_log=-5.454 | r2 log density=-16.895
+18:20:34 INFO   all   model    dens_50_500    n=72 share=0.001 area=0.268 rmse=7103 mae=4736 mdape=360.2% r2_log=-0.416 | r2 log density=-8.253
+18:20:34 INFO   all   baseline dens_50_500    n=72 share=0.001 area=0.268 rmse=13306 mae=7633 mdape=424.6% r2_log=-0.950 | r2 log density=-11.737
+18:20:34 INFO   all   model    dens_500_2000  n=156 share=0.005 area=0.249 rmse=6416 mae=3750 mdape=86.6% r2_log=-0.329 | r2 log density=-6.757
+18:20:34 INFO   all   baseline dens_500_2000  n=156 share=0.005 area=0.249 rmse=13282 mae=5706 mdape=65.6% r2_log=-0.682 | r2 log density=-8.816
+18:20:34 INFO   all   model    dens_2000_plus n=1650 share=0.097 area=0.457 rmse=5265 mae=3423 mdape=59.5% r2_log=-2.741 | r2 log density=-0.624
+18:20:34 INFO   all   baseline dens_2000_plus n=1650 share=0.097 area=0.457 rmse=6338 mae=4164 mdape=82.3% r2_log=-8.349 | r2 log density=-3.060
+18:20:34 INFO   train model    all            n=1620 share=0.096 area=1.000 rmse=5960 mae=3820 mdape=60.6% r2_log=-1.633 | r2 log density=0.206
+18:20:34 INFO   train baseline all            n=1620 share=0.096 area=1.000 rmse=9005 mae=4878 mdape=82.1% r2_log=-5.202 | r2 log density=-0.860
+18:20:34 INFO   test  model    all            n=277 share=0.007 area=1.000 rmse=2296 mae=1711 mdape=67.8% r2_log=0.051 | r2 log density=0.300
+18:20:34 INFO   test  baseline all            n=277 share=0.007 area=1.000 rmse=2870 mae=2239 mdape=85.3% r2_log=-0.485 | r2 log density=-0.044
+18:20:34 INFO   no_gap model    all            n=1897 share=0.103 area=1.000 rmse=5577 mae=3512 mdape=61.7% r2_log=-0.553 | r2 log density=0.256
+18:20:34 INFO   no_gap baseline all            n=1897 share=0.103 area=1.000 rmse=8393 mae=4493 mdape=82.9% r2_log=-2.379 | r2 log density=-0.574
+18:20:34 INFO   gap   model    all            n=0 share=0.000 area=nan rmse=nan mae=nan mdape=nan% r2_log=nan | r2 log density=nan
+18:20:34 INFO   gap   baseline all            n=0 share=0.000 area=nan rmse=nan mae=nan mdape=nan% r2_log=nan | r2 log density=nan
+18:20:34 INFO ===== 1940 =====
+18:20:58 INFO   BUI gap counties (floor area per person < 5 % of the median 180 sq ft): 504 of 3087, pop 10842425 (8.2 %)
+18:20:58 INFO   7465 tracts | flags {'ok': 7350, 'multi_county': 61, 'no_cells': 33, 'outside_model': 21}
+18:20:58 INFO   0 evaluated tracts in 0 gap counties, 7350 outside
+18:20:58 INFO   all   model    all            n=7350 share=0.282 area=1.000 rmse=3813 mae=2482 mdape=46.7% r2_log=-0.073 | r2 log density=0.460
+18:20:58 INFO   all   baseline all            n=7350 share=0.282 area=1.000 rmse=9159 mae=4588 mdape=86.9% r2_log=-2.791 | r2 log density=-0.862
+18:20:58 INFO   all   model    dens_0_50      n=199 share=0.001 area=0.347 rmse=3455 mae=2110 mdape=565.4% r2_log=-0.575 | r2 log density=-6.545
+18:20:58 INFO   all   baseline dens_0_50      n=199 share=0.001 area=0.347 rmse=39525 mae=15503 mdape=3125.0% r2_log=-1.926 | r2 log density=-12.043
+18:20:58 INFO   all   model    dens_50_500    n=580 share=0.009 area=0.299 rmse=4785 mae=2997 mdape=160.8% r2_log=0.059 | r2 log density=-2.346
+18:20:58 INFO   all   baseline dens_50_500    n=580 share=0.009 area=0.299 rmse=11290 mae=5384 mdape=165.7% r2_log=-0.841 | r2 log density=-5.530
+18:20:58 INFO   all   model    dens_500_2000  n=1190 share=0.030 area=0.156 rmse=3495 mae=1930 mdape=41.8% r2_log=0.199 | r2 log density=-2.536
+18:20:58 INFO   all   baseline dens_500_2000  n=1190 share=0.030 area=0.156 rmse=7231 mae=3421 mdape=77.7% r2_log=-2.414 | r2 log density=-13.977
+18:20:58 INFO   all   model    dens_2000_plus n=5381 share=0.241 area=0.198 rmse=3774 mae=2562 mdape=43.9% r2_log=-1.867 | r2 log density=-1.160
+18:20:58 INFO   all   baseline dens_2000_plus n=5381 share=0.241 area=0.198 rmse=5614 mae=4357 mdape=87.3% r2_log=-11.015 | r2 log density=-8.013
+18:20:58 INFO   train model    all            n=5740 share=0.223 area=1.000 rmse=3874 mae=2435 mdape=46.5% r2_log=-0.038 | r2 log density=0.446
+18:20:58 INFO   train baseline all            n=5740 share=0.223 area=1.000 rmse=8424 mae=4451 mdape=86.1% r2_log=-2.479 | r2 log density=-0.805
+18:20:58 INFO   test  model    all            n=1610 share=0.059 area=1.000 rmse=3584 mae=2648 mdape=48.1% r2_log=-0.267 | r2 log density=0.504
+18:20:58 INFO   test  baseline all            n=1610 share=0.059 area=1.000 rmse=11401 mae=5078 mdape=89.4% r2_log=-4.414 | r2 log density=-1.119
+18:20:58 INFO   no_gap model    all            n=7350 share=0.282 area=1.000 rmse=3813 mae=2482 mdape=46.7% r2_log=-0.073 | r2 log density=0.460
+18:20:58 INFO   no_gap baseline all            n=7350 share=0.282 area=1.000 rmse=9159 mae=4588 mdape=86.9% r2_log=-2.791 | r2 log density=-0.862
+18:20:58 INFO   gap   model    all            n=0 share=0.000 area=nan rmse=nan mae=nan mdape=nan% r2_log=nan | r2 log density=nan
+18:20:58 INFO   gap   baseline all            n=0 share=0.000 area=nan rmse=nan mae=nan mdape=nan% r2_log=nan | r2 log density=nan
+18:20:58 INFO ===== 1980 =====
+18:22:19 INFO   BUI gap counties (floor area per person < 5 % of the median 603 sq ft): 443 of 3106, pop 13152100 (5.8 %)
+18:22:19 INFO   45923 tracts | flags {'ok': 44586, 'multi_county': 1038, 'outside_model': 255, 'no_cells': 34, 'not_ok': 10}
+18:22:19 INFO   1715 evaluated tracts in 190 gap counties, 42871 outside
+18:22:19 INFO   all   model    all            n=44586 share=0.836 area=1.000 rmse=2239 mae=1475 mdape=28.2% r2_log=0.113 | r2 log density=0.845
+18:22:19 INFO   all   baseline all            n=44586 share=0.836 area=1.000 rmse=10516 mae=4219 mdape=79.9% r2_log=-5.078 | r2 log density=-0.074
+18:22:19 INFO   all   model    dens_0_50      n=5351 share=0.091 area=0.818 rmse=3170 mae=1911 mdape=36.1% r2_log=0.375 | r2 log density=-0.826
+18:22:19 INFO   all   baseline dens_0_50      n=5351 share=0.091 area=0.818 rmse=27117 mae=10439 mdape=129.5% r2_log=-0.618 | r2 log density=-3.689
+18:22:19 INFO   all   model    dens_50_500    n=9344 share=0.183 area=0.140 rmse=2515 mae=1550 mdape=27.2% r2_log=0.397 | r2 log density=0.095
+18:22:19 INFO   all   baseline dens_50_500    n=9344 share=0.183 area=0.140 rmse=7825 mae=4158 mdape=70.6% r2_log=-2.167 | r2 log density=-3.661
+18:22:19 INFO   all   model    dens_500_2000  n=15605 share=0.300 area=0.034 rmse=1930 mae=1355 mdape=26.6% r2_log=-0.156 | r2 log density=-1.824
+18:22:19 INFO   all   baseline dens_500_2000  n=15605 share=0.300 area=0.034 rmse=3939 mae=3216 mdape=82.0% r2_log=-12.679 | r2 log density=-31.989
+18:22:19 INFO   all   model    dens_2000_plus n=14286 share=0.264 area=0.008 rmse=1917 mae=1394 mdape=29.2% r2_log=-0.905 | r2 log density=-0.007
+18:22:19 INFO   all   baseline dens_2000_plus n=14286 share=0.264 area=0.008 rmse=3568 mae=3025 mdape=79.4% r2_log=-13.333 | r2 log density=-6.545
+18:22:19 INFO   train model    all            n=35414 share=0.663 area=1.000 rmse=2258 mae=1481 mdape=28.4% r2_log=0.115 | r2 log density=0.843
+18:22:19 INFO   train baseline all            n=35414 share=0.663 area=1.000 rmse=10080 mae=4185 mdape=79.8% r2_log=-4.827 | r2 log density=-0.039
+18:22:19 INFO   test  model    all            n=9172 share=0.173 area=1.000 rmse=2165 mae=1453 mdape=27.7% r2_log=0.102 | r2 log density=0.851
+18:22:19 INFO   test  baseline all            n=9172 share=0.173 area=1.000 rmse=12055 mae=4350 mdape=80.1% r2_log=-6.378 | r2 log density=-0.243
+18:22:19 INFO   no_gap model    all            n=42871 share=0.804 area=1.000 rmse=2101 mae=1407 mdape=27.3% r2_log=0.217 | r2 log density=0.861
+18:22:19 INFO   no_gap baseline all            n=42871 share=0.804 area=1.000 rmse=10668 mae=4233 mdape=79.4% r2_log=-4.852 | r2 log density=-0.049
+18:22:19 INFO   gap   model    all            n=1715 share=0.033 area=1.000 rmse=4469 mae=3175 mdape=74.3% r2_log=-3.768 | r2 log density=0.357
+18:22:19 INFO   gap   baseline all            n=1715 share=0.033 area=1.000 rmse=5508 mae=3880 mdape=91.4% r2_log=-13.499 | r2 log density=-0.929
+18:22:19 INFO ===== 2010 =====
+18:25:36 INFO   BUI gap counties (floor area per person < 5 % of the median 935 sq ft): 416 of 3109, pop 14559076 (4.7 %)
+18:25:36 INFO   72271 tracts | flags {'ok': 72243, 'no_cells': 28}
+18:25:37 INFO   3776 evaluated tracts in 416 gap counties, 68467 outside
+18:25:37 INFO   all   model    all            n=72243 share=1.000 area=1.000 rmse=2204 mae=1457 mdape=27.1% r2_log=0.081 | r2 log density=0.906
+18:25:37 INFO   all   baseline all            n=72243 share=1.000 area=1.000 rmse=15330 mae=4245 mdape=74.5% r2_log=-4.796 | r2 log density=0.343
+18:25:37 INFO   all   model    dens_0_50      n=13286 share=0.162 area=0.916 rmse=2757 mae=1541 mdape=26.4% r2_log=0.414 | r2 log density=0.281
+18:25:37 INFO   all   baseline dens_0_50      n=13286 share=0.162 area=0.916 rmse=34267 mae=8614 mdape=73.6% r2_log=-0.538 | r2 log density=-1.195
+18:25:37 INFO   all   model    dens_50_500    n=16261 share=0.247 area=0.068 rmse=2482 mae=1577 mdape=24.4% r2_log=-0.064 | r2 log density=0.375
+18:25:37 INFO   all   baseline dens_50_500    n=16261 share=0.247 area=0.068 rmse=7251 mae=4056 mdape=67.6% r2_log=-6.359 | r2 log density=-3.207
+18:25:37 INFO   all   model    dens_500_2000  n=24660 share=0.345 area=0.014 rmse=1766 mae=1276 mdape=24.7% r2_log=-0.403 | r2 log density=-1.042
+18:25:37 INFO   all   baseline dens_500_2000  n=24660 share=0.345 area=0.014 rmse=3493 mae=2877 mdape=73.6% r2_log=-14.896 | r2 log density=-21.971
+18:25:37 INFO   all   model    dens_2000_plus n=18036 share=0.246 area=0.003 rmse=2009 mae=1536 mdape=33.2% r2_log=-1.839 | r2 log density=0.031
+18:25:37 INFO   all   baseline dens_2000_plus n=18036 share=0.246 area=0.003 rmse=3507 mae=3069 mdape=78.7% r2_log=-20.862 | r2 log density=-6.435
+18:25:37 INFO   train model    all            n=57451 share=0.795 area=1.000 rmse=2197 mae=1454 mdape=27.0% r2_log=0.080 | r2 log density=0.905
+18:25:37 INFO   train baseline all            n=57451 share=0.795 area=1.000 rmse=14193 mae=4196 mdape=73.9% r2_log=-4.672 | r2 log density=0.349
+18:25:37 INFO   test  model    all            n=14792 share=0.204 area=1.000 rmse=2231 mae=1469 mdape=27.3% r2_log=0.084 | r2 log density=0.913
+18:25:37 INFO   test  baseline all            n=14792 share=0.204 area=1.000 rmse=19115 mae=4439 mdape=76.6% r2_log=-5.327 | r2 log density=0.317
+18:25:37 INFO   no_gap model    all            n=68467 share=0.952 area=1.000 rmse=2108 mae=1409 mdape=26.2% r2_log=0.150 | r2 log density=0.911
+18:25:37 INFO   no_gap baseline all            n=68467 share=0.952 area=1.000 rmse=15690 mae=4302 mdape=74.5% r2_log=-4.788 | r2 log density=0.318
+18:25:37 INFO   gap   model    all            n=3776 share=0.047 area=1.000 rmse=3510 mae=2331 mdape=53.4% r2_log=-1.220 | r2 log density=0.782
+18:25:37 INFO   gap   baseline all            n=3776 share=0.047 area=1.000 rmse=5735 mae=3224 mdape=75.6% r2_log=-5.029 | r2 log density=0.380
+18:25:37 INFO metrics (subset all):
+ year   part   method subset     n  pop_share  area_share         rmse         mae     mdape     r2_log  r2_logdens  gap_counties  gap_tracts
+ 1910    all    model    all  1897   0.103343         1.0  5576.718786 3511.735441 61.718165  -0.552919    0.256306           527           0
+ 1910    all baseline    all  1897   0.103343         1.0  8393.216456 4492.604339 82.928537  -2.379495   -0.573767           527           0
+ 1910  train    model    all  1620   0.096358         1.0  5959.506389 3819.591708 60.584768  -1.633215    0.205529           527           0
+ 1910  train baseline    all  1620   0.096358         1.0  9004.635769 4878.026255 82.133632  -5.202209   -0.859698           527           0
+ 1910   test    model    all   277   0.006984         1.0  2296.477963 1711.276406 67.776637   0.051353    0.300012           527           0
+ 1910   test baseline    all   277   0.006984         1.0  2869.612119 2238.512269 85.304316  -0.485002   -0.044045           527           0
+ 1910 no_gap    model    all  1897   0.103343         1.0  5576.718786 3511.735441 61.718165  -0.552919    0.256306           527           0
+ 1910 no_gap baseline    all  1897   0.103343         1.0  8393.216456 4492.604339 82.928537  -2.379495   -0.573767           527           0
+ 1910    gap    model    all     0   0.000000         NaN          NaN         NaN       NaN        NaN         NaN           527           0
+ 1910    gap baseline    all     0   0.000000         NaN          NaN         NaN       NaN        NaN         NaN           527           0
+ 1940    all    model    all  7350   0.281954         1.0  3812.622925 2481.564343 46.741729  -0.073249    0.460215           504           0
+ 1940    all baseline    all  7350   0.281954         1.0  9159.288659 4588.428763 86.915033  -2.791170   -0.862395           504           0
+ 1940  train    model    all  5740   0.222505         1.0  3874.205300 2434.939494 46.465814  -0.037866    0.446044           504           0
+ 1940  train baseline    all  5740   0.222505         1.0  8424.147254 4450.973264 86.081770  -2.478741   -0.805062           504           0
+ 1940   test    model    all  1610   0.059448         1.0  3584.468635 2647.792069 48.074440  -0.266780    0.504474           504           0
+ 1940   test baseline    all  1610   0.059448         1.0 11400.775424 5078.487501 89.363845  -4.413926   -1.118981           504           0
+ 1940 no_gap    model    all  7350   0.281954         1.0  3812.622925 2481.564343 46.741729  -0.073249    0.460215           504           0
+ 1940 no_gap baseline    all  7350   0.281954         1.0  9159.288659 4588.428763 86.915033  -2.791170   -0.862395           504           0
+ 1940    gap    model    all     0   0.000000         NaN          NaN         NaN       NaN        NaN         NaN           504           0
+ 1940    gap baseline    all     0   0.000000         NaN          NaN         NaN       NaN        NaN         NaN           504           0
+ 1980    all    model    all 44586   0.836390         1.0  2238.979923 1475.174804 28.226992   0.113040    0.844671           443        1715
+ 1980    all baseline    all 44586   0.836390         1.0 10516.298498 4219.065307 79.909338  -5.077912   -0.073993           443        1715
+ 1980  train    model    all 35414   0.662983         1.0  2257.658121 1480.968903 28.364255   0.114507    0.843332           443        1715
+ 1980  train baseline    all 35414   0.662983         1.0 10079.563852 4185.259378 79.819087  -4.826547   -0.038769           443        1715
+ 1980   test    model    all  9172   0.173406         1.0  2165.350059 1452.803214 27.748318   0.101964    0.851024           443        1715
+ 1980   test baseline    all  9172   0.173406         1.0 12054.992178 4349.593344 80.141686  -6.377956   -0.242897           443        1715
+ 1980 no_gap    model    all 42871   0.803874         1.0  2101.064080 1407.190034 27.347614   0.217416    0.861353           443        1715
+ 1980 no_gap baseline    all 42871   0.803874         1.0 10667.852050 4232.637273 79.438144  -4.851955   -0.049491           443        1715
+ 1980    gap    model    all  1715   0.032516         1.0  4469.413350 3174.635482 74.266368  -3.768489    0.357112           443        1715
+ 1980    gap baseline    all  1715   0.032516         1.0  5507.875345 3879.797804 91.376158 -13.499159   -0.928568           443        1715
+ 2010    all    model    all 72243   0.999787         1.0  2203.809642 1457.217934 27.088659   0.081194    0.906452           416        3776
+ 2010    all baseline    all 72243   0.999787         1.0 15330.399727 4245.372292 74.515841  -4.796435    0.342808           416        3776
+ 2010  train    model    all 57451   0.795417         1.0  2196.816557 1454.147513 27.018565   0.080497    0.904890           416        3776
+ 2010  train baseline    all 57451   0.795417         1.0 14193.476783 4195.594646 73.872758  -4.672181    0.349151           416        3776
+ 2010   test    model    all 14792   0.204370         1.0  2230.762341 1469.143215 27.273353   0.084062    0.912680           416        3776
+ 2010   test baseline    all 14792   0.204370         1.0 19115.187346 4438.704870 76.608227  -5.326526    0.317293           416        3776
+ 2010 no_gap    model    all 68467   0.952313         1.0  2108.319609 1409.041987 26.213671   0.150125    0.910753           416        3776
+ 2010 no_gap baseline    all 68467   0.952313         1.0 15689.774002 4301.696944 74.487816  -4.788225    0.318483           416        3776
+ 2010    gap    model    all  3776   0.047474         1.0  3510.408589 2330.751457 53.449773  -1.220375    0.782033           416        3776
+ 2010    gap baseline    all  3776   0.047474         1.0  5734.685551 3224.085213 75.626905  -5.028524    0.379785           416        3776
+18:25:37 INFO by observed tract density (people/km2), MdAPE %:
+                                model   baseline      n  pop_share  area_share
+year part   subset                                                            
+1910 all    dens_0_50        7558.518   4864.126     19      0.000       0.025
+            dens_50_500       360.224    424.598     72      0.001       0.268
+            dens_500_2000      86.559     65.580    156      0.005       0.249
+            dens_2000_plus     59.474     82.321   1650      0.097       0.457
+     train  dens_0_50        1968.830   2789.795      9      0.000       0.024
+            dens_50_500       393.730    375.775     46      0.001       0.217
+            dens_500_2000      82.943     61.719    117      0.004       0.256
+            dens_2000_plus     59.130     81.178   1448      0.091       0.502
+     test   dens_0_50       13862.491  14383.532     10      0.000       0.028
+            dens_50_500       299.028    552.559     26      0.000       0.583
+            dens_500_2000     108.158     74.238     39      0.001       0.207
+            dens_2000_plus     63.716     84.046    202      0.006       0.182
+     no_gap dens_0_50        7558.518   4864.126     19      0.000       0.025
+            dens_50_500       360.224    424.598     72      0.001       0.268
+            dens_500_2000      86.559     65.580    156      0.005       0.249
+            dens_2000_plus     59.474     82.321   1650      0.097       0.457
+1940 all    dens_0_50         565.398   3125.021    199      0.001       0.347
+            dens_50_500       160.779    165.680    580      0.009       0.299
+            dens_500_2000      41.780     77.703   1190      0.030       0.156
+            dens_2000_plus     43.909     87.271   5381      0.241       0.198
+     train  dens_0_50         581.097   3917.719    148      0.001       0.231
+            dens_50_500       169.216    194.753    447      0.006       0.353
+            dens_500_2000      42.064     78.255    915      0.021       0.175
+            dens_2000_plus     43.663     85.942   4230      0.194       0.241
+     test   dens_0_50         397.797   1591.484     51      0.000       0.530
+            dens_50_500       120.086     90.460    133      0.003       0.214
+            dens_500_2000      40.429     77.153    275      0.009       0.127
+            dens_2000_plus     44.875     90.459   1151      0.047       0.128
+     no_gap dens_0_50         565.398   3125.021    199      0.001       0.347
+            dens_50_500       160.779    165.680    580      0.009       0.299
+            dens_500_2000      41.780     77.703   1190      0.030       0.156
+            dens_2000_plus     43.909     87.271   5381      0.241       0.198
+1980 all    dens_0_50          36.143    129.541   5351      0.091       0.818
+            dens_50_500        27.213     70.597   9344      0.183       0.140
+            dens_500_2000      26.590     82.019  15605      0.300       0.034
+            dens_2000_plus     29.184     79.356  14286      0.264       0.008
+     train  dens_0_50          37.078    131.399   4390      0.074       0.825
+            dens_50_500        26.694     71.580   7406      0.146       0.135
+            dens_500_2000      26.176     82.730  12445      0.241       0.033
+            dens_2000_plus     30.225     77.912  11173      0.203       0.007
+     test   dens_0_50          33.941    123.300    961      0.017       0.788
+            dens_50_500        29.294     66.146   1938      0.037       0.163
+            dens_500_2000      28.221     78.780   3160      0.059       0.038
+            dens_2000_plus     25.304     82.248   3113      0.061       0.011
+     no_gap dens_0_50          34.954    135.272   5018      0.084       0.813
+            dens_50_500        26.250     70.100   8907      0.174       0.144
+            dens_500_2000      25.446     81.313  14914      0.287       0.034
+            dens_2000_plus     28.630     79.038  14032      0.259       0.009
+     gap    dens_0_50          60.251     73.820    333      0.006       0.880
+            dens_50_500        60.263     81.341    437      0.009       0.096
+            dens_500_2000      77.749     94.449    691      0.013       0.022
+            dens_2000_plus     80.772     94.354    254      0.005       0.002
+2010 all    dens_0_50          26.356     73.579  13286      0.162       0.916
+            dens_50_500        24.356     67.632  16261      0.247       0.068
+            dens_500_2000      24.680     73.557  24660      0.345       0.014
+            dens_2000_plus     33.209     78.721  18036      0.246       0.003
+     train  dens_0_50          26.584     73.294  10628      0.130       0.914
+            dens_50_500        24.203     67.884  12952      0.197       0.069
+            dens_500_2000      24.255     74.167  19891      0.279       0.014
+            dens_2000_plus     34.033     76.814  13980      0.190       0.003
+     test   dens_0_50          25.352     74.267   2658      0.032       0.922
+            dens_50_500        24.909     66.805   3309      0.051       0.063
+            dens_500_2000      26.496     71.294   4769      0.066       0.012
+            dens_2000_plus     30.538     83.462   4056      0.056       0.003
+     no_gap dens_0_50          24.417     78.570  11587      0.142       0.908
+            dens_50_500        23.247     66.895  15309      0.234       0.073
+            dens_500_2000      24.007     73.133  23796      0.334       0.015
+            dens_2000_plus     32.907     78.624  17775      0.243       0.003
+     gap    dens_0_50          40.594     51.762   1699      0.020       0.965
+            dens_50_500        55.050     78.767    952      0.014       0.031
+            dens_500_2000      61.007     86.809    864      0.011       0.003
+            dens_2000_plus     72.290     87.974    261      0.003       0.000
+18:25:37 INFO totals QA: 24484 rows, 0 flagged (> 0.1%); by check:
+               size  sum
+check                   
+county_cells  12242    0
+masked_cells  12242    0
+18:25:37 INFO wrote results/validation/conus/Dasy_CONUS_RF_v3_all_nby_uo
+18:25:37 INFO DONE
+23M	results/validation/conus/builtcell
+7.9M	results/validation/conus/cap_allocation_1980
+28M	results/validation/conus/cap_transfer
+9.8M	results/validation/conus/county_maps
+4.7M	results/validation/conus/county_maps_ntl
+9.6M	results/validation/conus/county_maps_ntlv
+6.0M	results/validation/conus/county_plural
+1.6M	results/validation/conus/county_type
+7.8M	results/validation/conus/Dasy_CONUS_CAT_v3_n60
+7.8M	results/validation/conus/Dasy_CONUS_LGBM_v3_n60
+7.8M	results/validation/conus/Dasy_CONUS_RF_v1
+7.8M	results/validation/conus/Dasy_CONUS_RF_v1_bui
+7.4M	results/validation/conus/Dasy_CONUS_RF_v2
+7.4M	results/validation/conus/Dasy_CONUS_RF_v3
+34M	results/validation/conus/Dasy_CONUS_RF_v3_all
+34M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby
+13M	results/validation/conus/Dasy_CONUS_RF_v3_all_nbya
+4.0M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_bm
+9.8M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ct
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ctf
+11M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ntl
+17M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ntlv
+17M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_ntlv2
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pe3
+9.8M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pe5
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_plc
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_plcc
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_plccm
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq3
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq5
+9.8M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq5cm
+5.5M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntl
+5.5M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv
+5.5M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_pq5ntlv2
+11M	results/validation/conus/Dasy_CONUS_RF_v3_all_nby_uo
+7.9M	results/validation/conus/Dasy_CONUS_RF_v3_bui
+7.8M	results/validation/conus/Dasy_CONUS_RF_v3_n60
+11M	results/validation/conus/Dasy_CONUS_RF_v3_ntl
+11M	results/validation/conus/Dasy_CONUS_RF_v3_ntlv
+14M	results/validation/conus/Dasy_CONUS_RF_v3_u050
+34M	results/validation/conus/Dasy_CONUS_RF_v3_u070
+7.4M	results/validation/conus/Dasy_CONUS_RF_v3_u070_bc3
+7.4M	results/validation/conus/Dasy_CONUS_RF_v3_u070_bc5
+7.4M	results/validation/conus/Dasy_CONUS_RF_v3_u070_bc9
+13M	results/validation/conus/Dasy_CONUS_RF_v3_u070_nby
+13M	results/validation/conus/Dasy_CONUS_RF_v3_u070_nbya
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_u070_pe3
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_u070_pe5
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_u070_plc
+9.8M	results/validation/conus/Dasy_CONUS_RF_v3_u070_plcc
+9.7M	results/validation/conus/Dasy_CONUS_RF_v3_u070_pq3
+9.8M	results/validation/conus/Dasy_CONUS_RF_v3_u070_pq5
+14M	results/validation/conus/Dasy_CONUS_RF_v3_u090
+7.4M	results/validation/conus/Dasy_CONUS_RF_v4
+7.8M	results/validation/conus/Dasy_CONUS_XGB_v3_n60
+38M	results/validation/conus/external
+14M	results/validation/conus/hisdac_completeness
+18M	results/validation/conus/hisdac_completeness_ref2020
+80K	results/validation/conus/incompleteness
+3.2M	results/validation/conus/missed_cells_1980
+48K	results/validation/conus/model_comparison.csv
+872K	results/validation/conus/nobuilt
+48K	results/validation/conus/ntl_comparison.csv
+48K	results/validation/conus/ntl_viirs_comparison.csv
+5.4M	results/validation/conus/plural_grid
+736K	results/validation/conus/plural_grid_v57
+290M	results/validation/conus/pop_series
+488K	results/validation/conus/region_residuals
+1.9M	results/validation/conus/shap_figures
+832K	results/validation/conus/strata
+848K	results/validation/conus/strata2
+1008K	results/validation/conus/strata3
+9.4M	results/validation/conus/tract_classes_2020
+464K	results/validation/conus/uncertainty_filter
+8.5M	results/validation/conus/unit_ratios
+3.6M	results/validation/massachusetts/v2
+3.6M	results/validation/massachusetts/v3_1
+1.5M	results/validation/massachusetts/v3_2
+1.5M	results/validation/massachusetts/v3_3
+3.5M	results/validation/massachusetts/v3_4
+3.6M	results/validation/massachusetts/v4
+3.6M	results/validation/massachusetts/v4_1
+== done 2026-12-19T18:25:38-07:00

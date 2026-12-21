@@ -1,0 +1,65 @@
+JobID                         JobName      State    Elapsed     MaxRSS  ReqCPUS   TotalCPU 
+------------ ------------------------ ---------- ---------- ---------- -------- ---------- 
+38016211          dasymetric_features  COMPLETED   00:10:39                   6  04:22.215 
+38016211.ba+                    batch  COMPLETED   00:10:39  10249800K        6  04:22.213 
+38016211.ex+                   extern  COMPLETED   00:10:39       256K        6  00:00.001 
+38016212             dasymetric_train  COMPLETED   00:40:19                  16   01:41:41 
+38016212.ba+                    batch  COMPLETED   00:40:19   8836376K       16   01:41:41 
+38016212.ex+                   extern  COMPLETED   00:40:19       256K       16  00:00.001 
+38016213           dasymetric_predict  COMPLETED   00:17:08                  32   02:26:41 
+38016213.ba+                    batch  COMPLETED   00:17:08  14003424K       32   02:26:41 
+38016213.ex+                   extern  COMPLETED   00:17:08       256K       32  00:00.001 
+38016214               validate_tract  COMPLETED   00:05:31                   8  04:43.199 
+38016214.ba+                    batch  COMPLETED   00:05:31  16794580K        8  04:43.197 
+38016214.ex+                   extern  COMPLETED   00:05:31          0        8  00:00.001 
+38016215          dasymetric_features  COMPLETED   00:07:19                   6  04:22.363 
+38016215.ba+                    batch  COMPLETED   00:07:19  10120696K        6  04:22.362 
+38016215.ex+                   extern  COMPLETED   00:07:19          0        6  00:00.001 
+38016216             dasymetric_train  COMPLETED   00:27:04                  16   01:12:46 
+38016216.ba+                    batch  COMPLETED   00:27:04   8699244K       16   01:12:46 
+38016216.ex+                   extern  COMPLETED   00:27:04       256K       16  00:00.001 
+38016217           dasymetric_predict  COMPLETED   00:14:56                  32   02:05:05 
+38016217.ba+                    batch  COMPLETED   00:14:56  14240304K       32   02:05:05 
+38016217.ex+                   extern  COMPLETED   00:14:56       256K       32  00:00.001 
+38016218               validate_tract  COMPLETED   00:05:34                   8  04:25.767 
+38016218.ba+                    batch  COMPLETED   00:05:34  16792360K        8  04:25.766 
+38016218.ex+                   extern  COMPLETED   00:05:34       256K        8  00:00.001 
+38016219          dasymetric_features  COMPLETED   00:07:21                   6  04:11.290 
+38016219.ba+                    batch  COMPLETED   00:07:21  10139296K        6  04:11.289 
+38016219.ex+                   extern  COMPLETED   00:07:21       256K        6  00:00.001 
+38016220             dasymetric_train  COMPLETED   00:28:54                  16   01:11:01 
+38016220.ba+                    batch  COMPLETED   00:28:54      8242M       16   01:11:01 
+38016220.ex+                   extern  COMPLETED   00:28:54          0       16  00:00.001 
+38016221           dasymetric_predict  COMPLETED   00:17:38                  32   02:07:58 
+38016221.ba+                    batch  COMPLETED   00:17:38  14178800K       32   02:07:58 
+38016221.ex+                   extern  COMPLETED   00:17:38       256K       32  00:00.001 
+38016222               validate_tract  COMPLETED   00:04:18                   8  03:39.661 
+38016222.ba+                    batch  COMPLETED   00:04:18  16794544K        8  03:39.659 
+38016222.ex+                   extern  COMPLETED   00:04:18       256K        8  00:00.002 
+38016223          dasymetric_features  COMPLETED   00:05:15                   6  03:36.958 
+38016223.ba+                    batch  COMPLETED   00:05:15  10258584K        6  03:36.957 
+38016223.ex+                   extern  COMPLETED   00:05:15       256K        6  00:00.001 
+38016224             dasymetric_train  COMPLETED   00:36:35                  16   01:19:46 
+38016224.ba+                    batch  COMPLETED   00:36:35   8566532K       16   01:19:46 
+38016224.ex+                   extern  COMPLETED   00:36:35       256K       16  00:00.001 
+38016225           dasymetric_predict  COMPLETED   00:14:40                  32   02:33:20 
+38016225.ba+                    batch  COMPLETED   00:14:40  15069804K       32   02:33:20 
+38016225.ex+                   extern  COMPLETED   00:14:40       256K       32  00:00.001 
+38016226               validate_tract  COMPLETED   00:05:57                   8  05:12.047 
+38016226.ba+                    batch  COMPLETED   00:05:57  16795020K        8  05:12.046 
+38016226.ex+                   extern  COMPLETED   00:05:57          0        8  00:00.001 
+38016227          dasymetric_features  COMPLETED   00:05:50                   6  03:55.238 
+38016227.ba+                    batch  COMPLETED   00:05:50  10259072K        6  03:55.236 
+38016227.ex+                   extern  COMPLETED   00:05:50       256K        6  00:00.001 
+38016228             dasymetric_train  COMPLETED   00:34:47                  16   01:28:13 
+38016228.ba+                    batch  COMPLETED   00:34:47   8349692K       16   01:28:13 
+38016228.ex+                   extern  COMPLETED   00:34:47       256K       16  00:00.001 
+38016229           dasymetric_predict  COMPLETED   00:15:13                  32   01:58:18 
+38016229.ba+                    batch  COMPLETED   00:15:13  14037636K       32   01:58:18 
+38016229.ex+                   extern  COMPLETED   00:15:13       256K       32  00:00.001 
+38016230               validate_tract  COMPLETED   00:05:01                   8  04:20.736 
+38016230.ba+                    batch  COMPLETED   00:05:01  16794472K        8  04:20.735 
+38016230.ex+                   extern  COMPLETED   00:05:01          0        8  00:00.001 
+38016231               incompleteness  COMPLETED   00:00:18                   1  00:04.740 
+38016231.ba+                    batch  COMPLETED   00:00:18    423176K        1  00:04.738 
+38016231.ex+                   extern  COMPLETED   00:00:18          0        1  00:00.001 

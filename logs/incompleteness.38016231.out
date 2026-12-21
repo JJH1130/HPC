@@ -1,0 +1,96 @@
+== job 38016231 (incompleteness) on c3cpu-e2-u7 at 2026-12-19T18:44:49-07:00
+== cores=1 gpus=none restart=0
+== git 72f8b06
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  mode compare  args: 
+18:44:54 INFO arg mode = compare
+18:44:54 INFO arg years = [1910, 1940, 1980, 2010]
+18:44:54 INFO arg out_dir = results/validation/conus/incompleteness
+18:44:54 INFO arg v57_config = configs/conus_rf_v3_all_nby.yaml
+18:44:54 INFO arg cutout_root = None
+18:44:54 INFO arg block_rows = None
+18:44:54 INFO arg name = conus
+18:44:54 INFO arg results_root = results
+18:44:54 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+18:44:54 INFO arg split = configs/conus_split.csv
+18:44:54 INFO arg breaks = results/validation/conus/tract_classes_2020/breaks.csv
+18:44:54 INFO arg check_with = results/validation/conus/nobuilt/v54_nby_comparison.csv
+18:44:54 INFO arg mape_min = 10
+18:44:54 WARNING oracle (Dasy_CONUS_RF_v3_all_nby_oracle): no era results under results; left out
+18:44:54 INFO count rule (results/validation/conus/incompleteness/bui_missing_counts.csv): bui_missing kept
+18:44:54 INFO versions {'v57': 'Dasy_CONUS_RF_v3_all_nby', 'ns': 'Dasy_CONUS_RF_v3_all_nby_ns', 'uo': 'Dasy_CONUS_RF_v3_all_nby_uo', 'bm': 'Dasy_CONUS_RF_v3_all_nby_bm', 'os': 'Dasy_CONUS_RF_v3_all_nby_os', 'inc': 'Dasy_CONUS_RF_v3_all_nby_inc'}; years [1910, 1940, 1980, 2010]; tract classes from results/validation/conus/tract_classes_2020/breaks.csv (t_urban 1306.000, t_rural 158.757 per km2)
+18:44:55 INFO   1910: 595 TEST counties in every version (187 in the t070 exclusion set)
+18:44:56 INFO   1940: 615 TEST counties in every version (198 in the t070 exclusion set)
+18:44:57 INFO   1980: 622 TEST counties in every version (199 in the t070 exclusion set)
+18:44:59 INFO   2010: 622 TEST counties in every version (199 in the t070 exclusion set)
+18:45:02 INFO MATCH v5.7 rows = results/validation/conus/nobuilt/v54_nby_comparison.csv (88 values: county test_all / kept / excluded, CV RMSE, nby SHAP; tract all / kept / excluded / gap / no_gap)
+18:45:02 INFO COUNTY (all TEST counties; CV RMSE on v5.7's folds):
+variant  year   n   mdape     r2  cv_rmse_train_all  d_mdape
+    v57  1910 595 27.5636 0.8607             0.5063   0.0000
+     ns  1910 595 27.1424 0.8639             0.5081  -0.4212
+     uo  1910 595 26.5215 0.8629             0.5105  -1.0421
+     bm  1910 595 26.3711 0.8689             0.4985  -1.1925
+     os  1910 595 26.3872 0.8677             0.4992  -1.1764
+    inc  1910 595 24.9472 0.8744             0.4941  -2.6164
+    v57  1940 615 25.3039 0.8858             0.4858   0.0000
+     ns  1940 615 24.9632 0.8798             0.4861  -0.3407
+     uo  1940 615 25.8280 0.8760             0.4960   0.5241
+     bm  1940 615 23.8476 0.8956             0.4697  -1.4563
+     os  1940 615 25.3168 0.8868             0.4827   0.0129
+    inc  1940 615 22.9263 0.8915             0.4780  -2.3777
+    v57  1980 622 26.3612 0.9082             0.4948   0.0000
+     ns  1980 622 27.0090 0.9059             0.4949   0.6478
+     uo  1980 622 26.5731 0.9057             0.4942   0.2119
+     bm  1980 622 22.7138 0.9226             0.4663  -3.6474
+     os  1980 622 26.2326 0.9096             0.4940  -0.1286
+    inc  1980 622 22.4500 0.9221             0.4682  -3.9112
+    v57  2010 622 25.0428 0.9169             0.5059   0.0000
+     ns  2010 622 25.3955 0.9181             0.5036   0.3527
+     uo  2010 622 24.8338 0.9190             0.5003  -0.2091
+     bm  2010 622 21.4307 0.9321             0.4696  -3.6121
+     os  2010 622 25.8652 0.9176             0.5053   0.8223
+    inc  2010 622 21.9593 0.9282             0.4681  -3.0836
+18:45:02 INFO TEST TRACTS MdAPE by 2020-DEGURBA class (validation only):
+set            test  test_urban  test_intermediate  test_rural
+year variant                                                  
+1910 v57      63.99       61.95              91.30      160.59
+     ns       64.71       62.19              86.50       85.32
+     uo       67.78       63.56             143.11     1435.85
+     bm       64.51       61.46              93.18      160.33
+     os       66.72       62.58              99.95      102.80
+     inc      63.75       59.14             154.97      566.24
+1940 v57      40.94       35.86              56.89      108.65
+     ns       47.78       42.29              60.84      139.41
+     uo       48.07       43.62              70.72      263.15
+     bm       41.84       36.61              58.47      129.14
+     os       41.83       38.20              56.66       58.59
+     inc      53.20       48.57              71.30      279.43
+1980 v57      26.73       26.88              25.50       28.46
+     ns       27.97       26.92              27.05       33.75
+     uo       27.75       27.02              26.80       32.81
+     bm       29.03       27.38              28.33       38.11
+     os       34.83       37.42              31.68       34.30
+     inc      33.87       36.43              30.71       33.10
+2010 v57      25.31       29.79              23.37       20.26
+     ns       27.55       30.49              24.87       25.92
+     uo       27.27       30.52              24.88       24.87
+     bm       26.59       30.73              23.66       23.33
+     os       30.09       36.82              26.96       24.92
+     inc      30.73       36.83              27.26       26.10
+18:45:02 INFO RULE kept_on_county_cv = mean relative CV RMSE change over [1910, 1940, 1980, 2010] <= -1 % and no year > +1 %:
+variant oracle year  cv_rmse  cv_rmse_v57  rel_change  mean_rel_change  max_rel_change kept_on_county_cv            status
+     ns  False  all      NaN          NaN         NaN        -0.000073        0.003479             False          not kept
+     uo  False  all      NaN          NaN         NaN         0.004198        0.020872             False          not kept
+     bm  False  all      NaN          NaN         NaN        -0.044478       -0.015500              True kept_on_county_cv
+     os  False  all      NaN          NaN         NaN        -0.005824       -0.001284             False          not kept
+    inc  False  all      NaN          NaN         NaN        -0.042254       -0.016201              True kept_on_county_cv
+ oracle    NaN  all      NaN          NaN         NaN              NaN             NaN               NaN           not run
+18:45:02 INFO wrote results/validation/conus/incompleteness (3 CSV)
+18:45:02 INFO DONE
+total 184
+drwxr-sr-x  2 jaju1407 jaju1407grp   172 Dec 19 18:45 .
+drwxr-sr-x 77 jaju1407 jaju1407grp  3036 Dec 19 18:39 ..
+-rw-r--r--  1 jaju1407 jaju1407grp  1145 Dec 19 17:25 bui_missing_counts.csv
+-rw-r--r--  1 jaju1407 jaju1407grp 78857 Dec 19 18:45 incompleteness_comparison.csv
+-rw-r--r--  1 jaju1407 jaju1407grp  2087 Dec 19 18:45 incompleteness_cv_rule.csv
+-rw-r--r--  1 jaju1407 jaju1407grp  5503 Dec 19 18:45 incompleteness_shap.csv
+== done 2026-12-19T18:45:02-07:00

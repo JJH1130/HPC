@@ -1,0 +1,89 @@
+{
+  "model": "rf",
+  "version": "Dasy_CONUS_RF_v3_all_nby_uo",
+  "era": "Y2010",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby",
+    "undated_only"
+  ],
+  "n_rows": 2487,
+  "n_counties": 2487,
+  "n_years": 1,
+  "cv": "5 folds, split table conus_split.csv by GISJOIN",
+  "scoring": "neg_root_mean_squared_error",
+  "n_candidates": 60,
+  "search_space": {
+    "n_estimators": {
+      "dist": "randint",
+      "low": 200,
+      "high": 1000
+    },
+    "max_depth": [
+      null,
+      5,
+      10,
+      15,
+      20,
+      30
+    ],
+    "min_samples_leaf": {
+      "dist": "randint",
+      "low": 1,
+      "high": 10
+    },
+    "max_features": [
+      "sqrt",
+      0.33,
+      0.5,
+      0.75,
+      1.0
+    ]
+  },
+  "fixed_params": {
+    "random_state": 42
+  },
+  "best_params": {
+    "max_depth": 20,
+    "max_features": 0.5,
+    "min_samples_leaf": 1,
+    "n_estimators": 761
+  },
+  "search_seconds": 50.3,
+  "cv_rmse_mean": 0.5003101273300689,
+  "cv_rmse_sd": 0.04011559118627204,
+  "cv_rmse_folds": [
+    0.45757723643619436,
+    0.4781029310665607,
+    0.5754671884041177,
+    0.49157764783645397,
+    0.49882563290701815
+  ],
+  "cv_r2_mean": 0.9143974491062622,
+  "cv_r2_sd": 0.013833516137952428,
+  "cv_r2_folds": [
+    0.9284464172100302,
+    0.9176454385927517,
+    0.8886849819095932,
+    0.9237221626205743,
+    0.9134882451983615
+  ],
+  "train_rmse": 0.1823439558129432,
+  "train_r2": 0.9887215927163567,
+  "y_sd": 1.7169888915635056,
+  "target": "log(pop / (0.0625 x unmasked cells))",
+  "n_test_rows": 622,
+  "n_test_counties": 622,
+  "test_rmse": 0.48699040000171956,
+  "test_r2": 0.9190259784846068,
+  "oof_pooled_rmse": 0.5018894246425359,
+  "oof_pooled_r2": 0.9145560890690235,
+  "train_seconds": 763.6
+}
