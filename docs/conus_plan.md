@@ -2428,6 +2428,17 @@ on TEST tracts, less than the strata score swaps in 2010. "Within" here = everyt
 stratum multiplier cannot explain: cell order inside strata, county-specific stratum errors, tract-specific error. So
 the room lies inside strata / counties; a within-stratum score candidate test (e.g. cls / clss) is not ruled out.
 
+County-specific follow-up (local, 2026-12-23, tracked `tract_strata_{YEAR}.csv.gz` only; scripts + numbers in
+`results/validation/conus/stratum_decomp/county_specific/`): counties with >= 20 evaluated tracts (62 / 457 / 644), tracts
+split in half per county (5 seeds); county-demeaned e on the stratum shares, fitted on one half, R2 on the other half.
+Decision rule fixed before: county-specific coefficients >= 0.15 more than national -> county-varying stratum allocation
+is the lever; else within-stratum order. R2 out of sample, national / county-specific (ridge 1 / 0.1): 1940 0.25 /
+0.25 / 0.25, 1980 0.10 / 0.11 / 0.10, 2010 0.12 / 0.13 / 0.14 (national in-sample 0.30 / 0.11 / 0.13). County-specific
+stratum effects add nothing. A multiplicative version (multipliers per county, identification share >= 5 % and >= 5
+tracts with w >= 0.1) fitted < 1 stratum per county on average and is not used. Result: the remaining 70-90 % of the
+within-county tract error lies inside strata (cell order, tract-specific), not in a county-varying stratum split
+(consistent with cap transfer's null result). Limit: counties with >= 20 tracts only (urban-leaning).
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
