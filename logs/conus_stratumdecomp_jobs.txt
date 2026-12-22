@@ -1,1 +1,1 @@
-stratum_decomp 38198366
+stratum_decomp 38198763

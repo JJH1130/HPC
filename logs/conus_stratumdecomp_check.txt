@@ -1,38 +1,38 @@
-== job local () on login-ci5 at 2026-12-22T10:17:40-07:00
+== job local () on login-ci5 at 2026-12-22T10:35:19-07:00
 == cores=1 gpus=none restart=0
-== git 589c93e
+== git 0f97dce (DIRTY tree)
 == python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 1  args: --check
-10:17:43 INFO arg mode = run
-10:17:43 INFO arg config = configs/external_grids.yaml
-10:17:43 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
-10:17:43 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
-10:17:43 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
-10:17:43 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
-10:17:43 INFO arg out_dir = results/validation/conus/stratum_decomp
-10:17:43 INFO arg workers = 1
-10:17:43 INFO arg block_rows = None
-10:17:43 INFO arg check = True
-10:17:43 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
-10:17:43 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
-10:17:43 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
-10:17:43 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
-10:17:43 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
-10:17:43 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
-10:17:43 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
-10:17:43 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
-10:17:43 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
-10:17:43 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
-10:17:43 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
-10:17:43 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
-10:17:43 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
-10:17:43 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
-10:17:43 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
-10:17:43 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
-10:17:43 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
-10:17:43 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
-10:17:43 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
-10:17:43 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
-10:17:43 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
-10:17:43 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
-10:17:43 INFO CHECK OK: inputs for [1940, 1980, 2010], block_rows 512
-== done 2026-12-22T10:17:43-07:00
+10:35:22 INFO arg mode = run
+10:35:22 INFO arg config = configs/external_grids.yaml
+10:35:22 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+10:35:22 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+10:35:22 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+10:35:22 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+10:35:22 INFO arg out_dir = results/validation/conus/stratum_decomp
+10:35:22 INFO arg workers = 1
+10:35:22 INFO arg block_rows = None
+10:35:22 INFO arg check = True
+10:35:22 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+10:35:22 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+10:35:22 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+10:35:22 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+10:35:22 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+10:35:22 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+10:35:22 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+10:35:22 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+10:35:22 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+10:35:22 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+10:35:22 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+10:35:22 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+10:35:22 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+10:35:22 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+10:35:22 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+10:35:22 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+10:35:22 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+10:35:22 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+10:35:22 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+10:35:22 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+10:35:22 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+10:35:22 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+10:35:22 INFO CHECK OK: inputs for [1940, 1980, 2010], block_rows 512
+== done 2026-12-22T10:35:23-07:00

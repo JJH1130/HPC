@@ -1,0 +1,299 @@
+== job 38198763 (stratum_decomp) on c3cpu-c11-u17-2 at 2026-12-22T10:35:33-07:00
+== cores=12 gpus=none restart=0
+== git 0f97dce (DIRTY tree)
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 12  args: 
+10:35:41 INFO arg mode = run
+10:35:41 INFO arg config = configs/external_grids.yaml
+10:35:41 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+10:35:41 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+10:35:41 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+10:35:41 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+10:35:41 INFO arg out_dir = results/validation/conus/stratum_decomp
+10:35:41 INFO arg workers = 12
+10:35:41 INFO arg block_rows = None
+10:35:41 INFO arg check = False
+10:35:41 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+10:35:41 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+10:35:42 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+10:35:42 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+10:35:42 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+10:35:42 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+10:35:42 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+10:35:42 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+10:35:42 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+10:35:42 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+10:35:42 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+10:35:42 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+10:35:42 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+10:35:42 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+10:35:42 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+10:35:42 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+10:35:42 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+10:35:42 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+10:35:42 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+10:35:42 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+10:35:42 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+10:35:42 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+10:35:42 INFO BREAKS t1 = 0.619263, t2 = 0.671919 (strata run, results/validation/conus/strata/breaks.csv), never refitted; tract classes t_urban 1306.000 / t_rural 158.757 per km2 (results/validation/conus/tract_classes_2020/breaks.csv)
+10:35:42 INFO RULE part A: e = ln(pop_model / pop_obs), tracts with both > 0; var_total = between (county means) + within; r2_within of the county-demeaned e on county-demeaned stratum shares (OLS, reference dropped)
+10:35:42 INFO RULE part B: est = census_c x sum m_s P / sum m_s Q; ln m on TRAIN tracts (least squares, bounds -5..5, start 0); urban built = 1, none = 1; a stratum fitted only with TRAIN people share >= 0.010 and >= 50 tracts with w >= 0.10, else m = 1; TEST tracts never enter a fit
+10:35:42 INFO ===== 1940 =====
+10:35:45 INFO   tracts 1940: 7465 in tracts_1940.gpkg, 7350 evaluated (flag ok) in 74 counties; cells per tract = the file (2 s)
+10:35:45 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3087 counties, products []
+10:35:49 INFO   cells kept 124150580 (built 2764121, undated 20111232, no_record 101275227); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 143, 'plural_nodata_in_mask': 0}
+10:35:49 INFO   v5.7 county sums = census 1940: 3087 counties, max |d| / pop 1.19e-08
+10:35:53 INFO   MATCH 1940: score v57 everywhere = v5.7 cells and 7350 tract sums of the v5.7 tract file
+10:35:54 INFO   1940 strata (cells / v5.7 people): {'urban built': (65374, 12058332), 'urban undated': (117686, 134854), 'urban no_record': (268446, 41336), 'peri_urban built': (193117, 27921607), 'peri_urban undated': (148065, 349537), 'peri_urban no_record': (86841, 42549), 'rural built': (2505630, 52159393), 'rural undated': (19845481, 23516028), 'rural no_record': (100919940, 15306756), 'none': 0}
+10:35:54 INFO   MATCH 1940: strata cells and v5.7 people = the strata run's strata_cells.csv
+10:35:56 INFO   SUMS 1940: sum_s P = pop_model in 7350 tracts, sum_s Q = census in 3087 counties (max rel 1.2e-08)
+10:35:56 INFO   tract cells in another county than the tract's (est uses the tract's county): 0 of 379039 (0.0000 % of the tracts' v5.7 people)
+10:35:56 INFO   county classes of the tracts: {'city': 5131, 'intermediate': 2182, 'rural': 37} (no class: 0)
+10:35:56 INFO   VAR 1940 all     7328 tracts (22 left out)    74 counties: total 1.2274 between 0.1941 within 1.0333; r2_within {'strata9': 0.2875, 'area3': 0.0721, 'group3': 0.194, 'strata9_by_class': 0.298}
+10:35:56 INFO   VAR 1940 train   5721 tracts (19 left out)    62 counties: total 1.2374 between 0.2284 within 1.0089; r2_within {'strata9': 0.2917, 'area3': 0.0524, 'group3': 0.2127, 'strata9_by_class': 0.3031}
+10:35:56 INFO   VAR 1940 test    1607 tracts (3 left out)    12 counties: total 1.1901 between 0.0702 within 1.1199; r2_within {'strata9': 0.3276, 'area3': 0.1488, 'group3': 0.1507, 'strata9_by_class': 0.3398}
+10:35:57 INFO   FIT 1940 national all            5721 TRAIN tracts: {'peri_urban_built': 0.5168, 'rural_built': 0.2604} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_undated', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 24)
+10:35:57 INFO   FIT 1940 by_class city           3785 TRAIN tracts: {'peri_urban_built': 0.4634, 'rural_built': 0.2185} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_undated', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 29)
+10:35:57 INFO   FIT 1940 by_class intermediate   1899 TRAIN tracts: {'peri_urban_built': 0.5427, 'rural_built': 0.2603, 'rural_undated': 0.2482} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 26)
+10:35:57 INFO   FIT 1940 by_class rural            37 TRAIN tracts: {} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_built', 'peri_urban_undated', 'peri_urban_no_record', 'rural_built', 'rural_undated', 'rural_no_record']; nothing fitted, nfev 0)
+10:36:00 INFO   CELLS 1940: calibrated cells (both variants) keep the county sums = census
+10:36:00 INFO   est with m = 1 = pop_model (max rel 1.7e-09)
+10:36:00 INFO   MATCH 1940: {'v5.7': 'v5.7'} = the strata run's test_metrics.csv (15 parts, n, counties, rmse, mae, mdape, r2_log, r2_logdens, mape, mape_n)
+10:36:01 INFO   TEST MdAPE 1940 (all): {'v5.7': 40.936, 'national': 39.099, 'by_class': 39.52}
+10:36:01 INFO   1940 done (19 s)
+10:36:01 INFO ===== 1980 =====
+10:36:19 INFO   tracts 1980: 45923 in tracts_1980.gpkg, 44586 evaluated (flag ok) in 1772 counties; cells per tract = the file (17 s)
+10:36:19 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3106 counties, products []
+10:36:24 INFO   cells kept 124200314 (built 7096420, undated 17050378, no_record 100053516); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 191811, 'plural_nodata_in_mask': 0}
+10:36:24 INFO   v5.7 county sums = census 1980: 3106 counties, max |d| / pop 6.79e-09
+10:36:28 INFO   MATCH 1980: score v57 everywhere = v5.7 cells and 44586 tract sums of the v5.7 tract file
+10:36:29 INFO   1980 strata (cells / v5.7 people): {'urban built': (245630, 32026049), 'urban undated': (118647, 683091), 'urban no_record': (287820, 47888), 'peri_urban built': (633579, 57613514), 'peri_urban undated': (297745, 1310086), 'peri_urban no_record': (296346, 431032), 'rural built': (6217211, 103386973), 'rural undated': (16633986, 23380643), 'rural no_record': (99469350, 6287782), 'none': 0}
+10:36:29 INFO   MATCH 1980: strata cells and v5.7 people = the strata run's strata_cells.csv
+10:36:31 INFO   SUMS 1980: sum_s P = pop_model in 44586 tracts, sum_s Q = census in 3106 counties (max rel 6.8e-09)
+10:36:32 INFO   tract cells in another county than the tract's (est uses the tract's county): 0 of 31920938 (0.0000 % of the tracts' v5.7 people)
+10:36:32 INFO   county classes of the tracts: {'city': 17859, 'intermediate': 20377, 'rural': 6350} (no class: 0)
+10:36:32 INFO   VAR 1980 all    44501 tracts (85 left out)  1770 counties: total 0.4862 between 0.0663 within 0.4198; r2_within {'strata9': 0.1075, 'area3': 0.0098, 'group3': 0.0801, 'strata9_by_class': 0.1152}
+10:36:32 INFO   VAR 1980 train  35339 tracts (75 left out)  1416 counties: total 0.5032 between 0.0696 within 0.4336; r2_within {'strata9': 0.1027, 'area3': 0.0077, 'group3': 0.0773, 'strata9_by_class': 0.1117}
+10:36:32 INFO   VAR 1980 test    9162 tracts (10 left out)   354 counties: total 0.4201 between 0.0534 within 0.3667; r2_within {'strata9': 0.1395, 'area3': 0.0211, 'group3': 0.0937, 'strata9_by_class': 0.1522}
+10:36:32 WARNING     ln m at the bound +-5 for ['rural_no_record']
+10:36:32 INFO   FIT 1980 national all           35339 TRAIN tracts: {'peri_urban_built': 0.8037, 'rural_built': 0.6287, 'rural_undated': 0.9002, 'rural_no_record': 0.0067} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 13)
+10:36:32 INFO   FIT 1980 by_class city          14323 TRAIN tracts: {'peri_urban_built': 0.8589, 'rural_built': 0.6692, 'rural_undated': 1.914} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 24)
+10:36:32 WARNING     ln m at the bound +-5 for ['rural_no_record']
+10:36:32 INFO   FIT 1980 by_class intermediate  15874 TRAIN tracts: {'peri_urban_built': 0.7449, 'rural_built': 0.5868, 'rural_undated': 0.6591, 'rural_no_record': 0.0067} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 10)
+10:36:32 WARNING     ln m at the bound +-5 for ['rural_no_record']
+10:36:32 INFO   FIT 1980 by_class rural          5142 TRAIN tracts: {'peri_urban_built': 0.4297, 'rural_built': 0.3545, 'rural_undated': 0.3425, 'rural_no_record': 0.0067} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 12)
+10:36:35 INFO   CELLS 1980: calibrated cells (both variants) keep the county sums = census
+10:36:35 INFO   est with m = 1 = pop_model (max rel 6.8e-09)
+10:36:36 INFO   MATCH 1980: {'v5.7': 'v5.7'} = the strata run's test_metrics.csv (15 parts, n, counties, rmse, mae, mdape, r2_log, r2_logdens, mape, mape_n)
+10:36:36 INFO   TEST MdAPE 1980 (all): {'v5.7': 26.73, 'national': 26.171, 'by_class': 25.991}
+10:36:36 INFO   1980 done (36 s)
+10:36:36 INFO ===== 2010 =====
+10:37:13 INFO   tracts 2010: 72271 in tracts_2010.gpkg, 72243 evaluated (flag ok) in 3109 counties; cells per tract = the file (35 s)
+10:37:13 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3109 counties, products []
+10:37:17 INFO   cells kept 124576956 (built 10901310, undated 14643762, no_record 99031884); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 0, 'plural_nodata_in_mask': 0}
+10:37:17 INFO   v5.7 county sums = census 2010: 3109 counties, max |d| / pop 7.67e-09
+10:37:21 INFO   MATCH 2010: score v57 everywhere = v5.7 cells and 72243 tract sums of the v5.7 tract file
+10:37:23 INFO   2010 strata (cells / v5.7 people): {'urban built': (386580, 47364639), 'urban undated': (113120, 766217), 'urban no_record': (305651, 125823), 'peri_urban built': (1200612, 91398003), 'peri_urban undated': (355654, 2165823), 'peri_urban no_record': (587467, 410632), 'rural built': (9314118, 137286494), 'rural undated': (14174988, 21360487), 'rural no_record': (98138766, 5796888), 'none': 0}
+10:37:23 INFO   MATCH 2010: strata cells and v5.7 people = the strata run's strata_cells.csv
+10:37:24 INFO   SUMS 2010: sum_s P = pop_model in 72243 tracts, sum_s Q = census in 3109 counties (max rel 7.7e-09)
+10:37:26 INFO   tract cells in another county than the tract's (est uses the tract's county): 0 of 124576956 (0.0000 % of the tracts' v5.7 people)
+10:37:26 INFO   county classes of the tracts: {'city': 24681, 'intermediate': 30397, 'rural': 17165} (no class: 0)
+10:37:26 INFO   VAR 2010 all    72017 tracts (226 left out)  3109 counties: total 0.3780 between 0.0201 within 0.3578; r2_within {'strata9': 0.1461, 'area3': 0.0104, 'group3': 0.1112, 'strata9_by_class': 0.1591}
+10:37:26 INFO   VAR 2010 train  57264 tracts (187 left out)  2487 counties: total 0.3827 between 0.0217 within 0.3610; r2_within {'strata9': 0.1465, 'area3': 0.0087, 'group3': 0.1086, 'strata9_by_class': 0.1593}
+10:37:26 INFO   VAR 2010 test   14753 tracts (39 left out)   622 counties: total 0.3596 between 0.0139 within 0.3457; r2_within {'strata9': 0.1671, 'area3': 0.0219, 'group3': 0.1259, 'strata9_by_class': 0.1825}
+10:37:26 INFO   FIT 2010 national all           57264 TRAIN tracts: {'peri_urban_built': 0.7738, 'rural_built': 0.6375, 'rural_undated': 0.9721, 'rural_no_record': 0.0513} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 15)
+10:37:26 INFO   FIT 2010 by_class city          19970 TRAIN tracts: {'peri_urban_built': 0.782, 'rural_built': 0.6438} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_undated', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 8)
+10:37:26 INFO   FIT 2010 by_class intermediate  23488 TRAIN tracts: {'peri_urban_built': 0.8976, 'peri_urban_undated': 5.1504, 'rural_built': 0.7412, 'rural_undated': 1.3805, 'rural_no_record': 0.0212} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 21)
+10:37:26 INFO   FIT 2010 by_class rural         13806 TRAIN tracts: {'peri_urban_built': 1.4369, 'rural_built': 1.1418, 'rural_undated': 1.553, 'rural_no_record': 0.1368} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record']; `ftol` termination condition is satisfie, nfev 21)
+10:37:29 INFO   CELLS 2010: calibrated cells (both variants) keep the county sums = census
+10:37:29 INFO   est with m = 1 = pop_model (max rel 7.7e-09)
+10:37:30 INFO   MATCH 2010: {'v5.7': 'v5.7'} = the strata run's test_metrics.csv (15 parts, n, counties, rmse, mae, mdape, r2_log, r2_logdens, mape, mape_n)
+10:37:31 INFO   TEST MdAPE 2010 (all): {'v5.7': 25.309, 'national': 24.579, 'by_class': 24.537}
+10:37:31 INFO   2010 done (54 s)
+10:37:35 INFO   wrote results/validation/conus/stratum_decomp/stratum_decomp.png
+10:37:35 INFO SUMMARY variance (r2_within by spec):
+spec                                                  strata9   area3  group3  strata9_by_class
+year set   n_tracts var_total var_between var_within                                           
+1940 all   7328     1.227400  0.194120    1.033279     0.2875  0.0721  0.1940            0.2980
+     train 5721     1.237369  0.228426    1.008943     0.2917  0.0524  0.2127            0.3031
+     test  1607     1.190130  0.070212    1.119918     0.3276  0.1488  0.1507            0.3398
+1980 all   44501    0.486189  0.066348    0.419840     0.1075  0.0098  0.0801            0.1152
+     train 35339    0.503249  0.069625    0.433625     0.1027  0.0077  0.0773            0.1117
+     test  9162     0.420075  0.053403    0.366672     0.1395  0.0211  0.0937            0.1522
+2010 all   72017    0.377979  0.020138    0.357841     0.1461  0.0104  0.1112            0.1591
+     train 57264    0.382708  0.021736    0.360971     0.1465  0.0087  0.1086            0.1593
+     test  14753    0.359622  0.013932    0.345689     0.1671  0.0219  0.1259            0.1825
+10:37:35 INFO SUMMARY multipliers:
+year                                          1940    1980    2010
+variant  class        stratum                                     
+national all          urban_built           1.0000  1.0000  1.0000
+                      urban_undated         1.0000  1.0000  1.0000
+                      urban_no_record       1.0000  1.0000  1.0000
+                      peri_urban_built      0.5168  0.8037  0.7738
+                      peri_urban_undated    1.0000  1.0000  1.0000
+                      peri_urban_no_record  1.0000  1.0000  1.0000
+                      rural_built           0.2604  0.6287  0.6375
+                      rural_undated         1.0000  0.9002  0.9721
+                      rural_no_record       1.0000  0.0067  0.0513
+                      none                  1.0000  1.0000  1.0000
+by_class city         urban_built           1.0000  1.0000  1.0000
+                      urban_undated         1.0000  1.0000  1.0000
+                      urban_no_record       1.0000  1.0000  1.0000
+                      peri_urban_built      0.4634  0.8589  0.7820
+                      peri_urban_undated    1.0000  1.0000  1.0000
+                      peri_urban_no_record  1.0000  1.0000  1.0000
+                      rural_built           0.2185  0.6692  0.6438
+                      rural_undated         1.0000  1.9140  1.0000
+                      rural_no_record       1.0000  1.0000  1.0000
+                      none                  1.0000  1.0000  1.0000
+         intermediate urban_built           1.0000  1.0000  1.0000
+                      urban_undated         1.0000  1.0000  1.0000
+                      urban_no_record       1.0000  1.0000  1.0000
+                      peri_urban_built      0.5427  0.7449  0.8976
+                      peri_urban_undated    1.0000  1.0000  5.1504
+                      peri_urban_no_record  1.0000  1.0000  1.0000
+                      rural_built           0.2603  0.5868  0.7412
+                      rural_undated         0.2482  0.6591  1.3805
+                      rural_no_record       1.0000  0.0067  0.0212
+                      none                  1.0000  1.0000  1.0000
+         rural        urban_built           1.0000  1.0000  1.0000
+                      urban_undated         1.0000  1.0000  1.0000
+                      urban_no_record       1.0000  1.0000  1.0000
+                      peri_urban_built      1.0000  0.4297  1.4369
+                      peri_urban_undated    1.0000  1.0000  1.0000
+                      peri_urban_no_record  1.0000  1.0000  1.0000
+                      rural_built           1.0000  0.3545  1.1418
+                      rural_undated         1.0000  0.3425  1.5530
+                      rural_no_record       1.0000  0.0067  0.1368
+                      none                  1.0000  1.0000  1.0000
+10:37:35 INFO SUMMARY fixed strata:
+ year  variant        class              stratum  train_people_share  n_tracts_w01
+ 1940 national          all        urban_undated            0.000599            54
+ 1940 national          all      urban_no_record            0.000071             4
+ 1940 national          all   peri_urban_undated            0.002763           231
+ 1940 national          all peri_urban_no_record            0.000190             8
+ 1940 national          all        rural_undated            0.004537           123
+ 1940 national          all      rural_no_record            0.000729            20
+ 1940 by_class         city        urban_undated            0.000689            41
+ 1940 by_class         city      urban_no_record            0.000064             3
+ 1940 by_class         city   peri_urban_undated            0.002341           206
+ 1940 by_class         city peri_urban_no_record            0.000159             8
+ 1940 by_class         city        rural_undated            0.001532            46
+ 1940 by_class         city      rural_no_record            0.000134             7
+ 1940 by_class intermediate        urban_undated            0.000287            13
+ 1940 by_class intermediate      urban_no_record            0.000093             1
+ 1940 by_class intermediate   peri_urban_undated            0.004279            25
+ 1940 by_class intermediate peri_urban_no_record            0.000301             0
+ 1940 by_class intermediate      rural_no_record            0.002815            13
+ 1940 by_class        rural        urban_undated            0.000000             0
+ 1940 by_class        rural      urban_no_record            0.000000             0
+ 1940 by_class        rural     peri_urban_built            0.058244             6
+ 1940 by_class        rural   peri_urban_undated            0.000176             0
+ 1940 by_class        rural peri_urban_no_record            0.000000             0
+ 1940 by_class        rural          rural_built            0.884021            35
+ 1940 by_class        rural        rural_undated            0.016167             0
+ 1940 by_class        rural      rural_no_record            0.000960             0
+ 1980 national          all        urban_undated            0.003726           331
+ 1980 national          all      urban_no_record            0.000200            18
+ 1980 national          all   peri_urban_undated            0.006605           842
+ 1980 national          all peri_urban_no_record            0.002807            92
+ 1980 by_class         city        urban_undated            0.007727           250
+ 1980 by_class         city      urban_no_record            0.000374            16
+ 1980 by_class         city   peri_urban_undated            0.007973           399
+ 1980 by_class         city peri_urban_no_record            0.006572            91
+ 1980 by_class         city      rural_no_record            0.004840            84
+ 1980 by_class intermediate        urban_undated            0.001029            72
+ 1980 by_class intermediate      urban_no_record            0.000083             2
+ 1980 by_class intermediate   peri_urban_undated            0.006773           368
+ 1980 by_class intermediate peri_urban_no_record            0.000174             1
+ 1980 by_class        rural        urban_undated            0.000464             9
+ 1980 by_class        rural      urban_no_record            0.000056             0
+ 1980 by_class        rural   peri_urban_undated            0.001959            75
+ 1980 by_class        rural peri_urban_no_record            0.000041             0
+ 2010 national          all        urban_undated            0.002777           543
+ 2010 national          all      urban_no_record            0.000489           112
+ 2010 national          all   peri_urban_undated            0.007134          1058
+ 2010 national          all peri_urban_no_record            0.001616           194
+ 2010 by_class         city        urban_undated            0.006010           361
+ 2010 by_class         city      urban_no_record            0.001235           108
+ 2010 by_class         city   peri_urban_undated            0.006504           424
+ 2010 by_class         city peri_urban_no_record            0.004317           193
+ 2010 by_class         city        rural_undated            0.005056           199
+ 2010 by_class         city      rural_no_record            0.003856           105
+ 2010 by_class intermediate        urban_undated            0.001237           143
+ 2010 by_class intermediate      urban_no_record            0.000090             4
+ 2010 by_class intermediate peri_urban_no_record            0.000234             1
+ 2010 by_class        rural        urban_undated            0.000681            39
+ 2010 by_class        rural      urban_no_record            0.000085             0
+ 2010 by_class        rural   peri_urban_undated            0.001221            64
+ 2010 by_class        rural peri_urban_no_record            0.000039             0
+10:37:35 INFO SUMMARY MdAPE by set, year and method (parts all / tract classes):
+part                             all    gap  tract_urban  tract_intermediate  tract_rural
+set             year method                                                              
+test            1940 v5.7      40.94    NaN        35.86               56.89       108.65
+                     national  39.10    NaN        37.56               42.59       111.05
+                     by_class  39.52    NaN        37.79               44.14       102.45
+                1980 v5.7      26.73  68.42        26.88               25.50        28.46
+                     national  26.17  67.09        27.07               25.19        25.69
+                     by_class  25.99  62.98        26.98               25.04        25.48
+                2010 v5.7      25.31  44.23        29.79               23.37        20.26
+                     national  24.58  42.12        30.18               23.30        19.14
+                     by_class  24.54  40.54        30.65               22.70        19.42
+train_in_sample 1940 v5.7      39.87    NaN        35.96               67.16       167.98
+                     national  41.14    NaN        37.95               55.57       148.32
+                     by_class  41.19    NaN        38.16               54.75       142.86
+                1980 v5.7      26.99  72.15        28.19               24.35        29.08
+                     national  26.63  69.18        28.06               24.62        26.84
+                     by_class  26.38  67.13        28.07               24.34        25.93
+                2010 v5.7      24.77  54.35        29.62               22.38        20.76
+                     national  24.44  51.49        29.38               22.61        19.77
+                     by_class  24.38  50.42        29.58               22.29        19.75
+10:37:35 INFO SUMMARY known counties:
+ year  GISJOIN                 name  part   method  n_tracts  n_e  median_e  n_urban  urban_median_pred_obs
+ 1940 G2601630     Wayne County, MI  test     v5.7       451  450   -0.3253      384                 0.5990
+ 1940 G2601630     Wayne County, MI  test national       451  450   -0.2587      384                 0.6278
+ 1940 G2601630     Wayne County, MI  test by_class       451  450   -0.2580      384                 0.6394
+ 1940 G3600610  New York County, NY train     v5.7        92   92   -0.0735       92                 0.9291
+ 1940 G3600610  New York County, NY train national        92   92   -0.0671       92                 0.9352
+ 1940 G3600610  New York County, NY train by_class        92   92   -0.0781       92                 0.9249
+ 1940 G1700310      Cook County, IL train     v5.7       911  899   -0.1495      804                 0.7841
+ 1940 G1700310      Cook County, IL train national       911  899   -0.2687      804                 0.6895
+ 1940 G1700310      Cook County, IL train by_class       911  899   -0.3069      804                 0.6693
+ 1940 G2500250   Suffolk County, MA train     v5.7       151  151   -0.1924      145                 0.8079
+ 1940 G2500250   Suffolk County, MA train national       151  151   -0.2272      145                 0.7783
+ 1940 G2500250   Suffolk County, MA train by_class       151  151   -0.2727      145                 0.7446
+ 1940 G2500170 Middlesex County, MA  test     v5.7        30   30   -0.7084       30                 0.4925
+ 1940 G2500170 Middlesex County, MA  test national        30   30   -0.2454       30                 0.7824
+ 1940 G2500170 Middlesex County, MA  test by_class        30   30   -0.2530       30                 0.7765
+ 1980 G2601630     Wayne County, MI  test     v5.7       637  635    0.0063      504                 1.0336
+ 1980 G2601630     Wayne County, MI  test national       637  635    0.0100      504                 1.0234
+ 1980 G2601630     Wayne County, MI  test by_class       637  635    0.0124      504                 1.0229
+ 1980 G3600610  New York County, NY train     v5.7       285  282    0.0613      267                 1.0161
+ 1980 G3600610  New York County, NY train national       285  282    0.0392      267                 1.0136
+ 1980 G3600610  New York County, NY train by_class       285  282    0.0381      267                 1.0128
+ 1980 G1700310      Cook County, IL train     v5.7      1219 1210    0.0484     1042                 1.0261
+ 1980 G1700310      Cook County, IL train national      1219 1210    0.0326     1042                 1.0013
+ 1980 G1700310      Cook County, IL train by_class      1219 1210    0.0398     1042                 1.0106
+ 1980 G2500250   Suffolk County, MA train     v5.7       178  178    0.0021      167                 0.9741
+ 1980 G2500250   Suffolk County, MA train national       178  178    0.0091      167                 0.9921
+ 1980 G2500250   Suffolk County, MA train by_class       178  178    0.0060      167                 0.9840
+ 1980 G2500170 Middlesex County, MA  test     v5.7       262  261   -0.1387      151                 0.6820
+ 1980 G2500170 Middlesex County, MA  test national       262  261   -0.0988      151                 0.7627
+ 1980 G2500170 Middlesex County, MA  test by_class       262  261   -0.0879      151                 0.7887
+ 2010 G2601630     Wayne County, MI  test     v5.7       609  606    0.1724      428                 1.2841
+ 2010 G2601630     Wayne County, MI  test national       609  606    0.1297      428                 1.1909
+ 2010 G2601630     Wayne County, MI  test by_class       609  606    0.1300      428                 1.1962
+ 2010 G3600610  New York County, NY train     v5.7       281  279    0.0571      267                 1.0324
+ 2010 G3600610  New York County, NY train national       281  279    0.0501      267                 1.0171
+ 2010 G3600610  New York County, NY train by_class       281  279    0.0483      267                 1.0242
+ 2010 G1700310      Cook County, IL train     v5.7      1315 1311    0.0468     1139                 1.0326
+ 2010 G1700310      Cook County, IL train national      1315 1311    0.0269     1139                 1.0216
+ 2010 G1700310      Cook County, IL train by_class      1315 1311    0.0292     1139                 1.0233
+ 2010 G2500250   Suffolk County, MA train     v5.7       204  200    0.0135      189                 0.9858
+ 2010 G2500250   Suffolk County, MA train national       204  200    0.0204      189                 0.9905
+ 2010 G2500250   Suffolk County, MA train by_class       204  200    0.0198      189                 0.9899
+ 2010 G2500170 Middlesex County, MA  test     v5.7       318  317   -0.1196      176                 0.6418
+ 2010 G2500170 Middlesex County, MA  test national       318  317   -0.0869      176                 0.7285
+ 2010 G2500170 Middlesex County, MA  test by_class       318  317   -0.0965      176                 0.6701
+10:37:35 INFO wrote results/validation/conus/stratum_decomp (3 tract tables + 4 tables + PNG + README), 114 s
+10:37:35 INFO DONE
+== done 2026-12-22T10:37:36-07:00
