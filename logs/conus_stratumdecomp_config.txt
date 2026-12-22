@@ -1,0 +1,11 @@
+10:17:39 INFO arg mode = config
+10:17:39 INFO arg config = configs/external_grids.yaml
+10:17:39 INFO arg dasym_root = None
+10:17:39 INFO arg cutout_root = None
+10:17:39 INFO arg tract_dir = None
+10:17:39 INFO arg hisdac_dir = None
+10:17:39 INFO arg out_dir = results/validation/conus/stratum_decomp
+10:17:39 INFO arg workers = 1
+10:17:39 INFO arg block_rows = None
+10:17:39 INFO arg check = False
+10:17:40 INFO CONFIG OK: stratum_decomp years [1940, 1980, 2010], strata run results/validation/conus/strata, base Dasy_CONUS_RF_v3_all_nby, classes results/validation/conus/county_type/county_type.csv (degurba_2010), tract class breaks results/validation/conus/tract_classes_2020/breaks.csv, min_share 0.010, min_tracts 50, w_min 0.10, known counties ['Wayne County, MI', 'New York County, NY', 'Cook County, IL', 'Suffolk County, MA', 'Middlesex County, MA']

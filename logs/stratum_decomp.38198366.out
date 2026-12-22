@@ -1,0 +1,59 @@
+== job 38198366 (stratum_decomp) on c3cpu-e2-u6 at 2026-12-22T10:17:52-07:00
+== cores=12 gpus=none restart=0
+== git 589c93e
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  workers 12  args: 
+10:18:00 INFO arg mode = run
+10:18:00 INFO arg config = configs/external_grids.yaml
+10:18:00 INFO arg dasym_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+10:18:00 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+10:18:00 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+10:18:00 INFO arg hisdac_dir = /pl/active/Leyk_Lab/data/HISDAC_US_V2
+10:18:00 INFO arg out_dir = results/validation/conus/stratum_decomp
+10:18:00 INFO arg workers = 12
+10:18:00 INFO arg block_rows = None
+10:18:00 INFO arg check = False
+10:18:00 INFO   input 1940 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.tif
+10:18:00 INFO   input 1940 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1940.csv
+10:18:00 INFO   input 1940 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1940_BUI.tif
+10:18:00 INFO   input 1940 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1940.tif
+10:18:00 INFO   input 1940 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1940_PLURAL.tif
+10:18:00 INFO   input 1940 tracts        /projects/jaju1407/data/processed/tract/tracts_1940.gpkg
+10:18:00 INFO   input 1940 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1940.csv
+10:18:00 INFO   input 1980 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.tif
+10:18:00 INFO   input 1980 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_1980.csv
+10:18:00 INFO   input 1980 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/1980_BUI.tif
+10:18:00 INFO   input 1980 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_1980.tif
+10:18:00 INFO   input 1980 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/1980_PLURAL.tif
+10:18:00 INFO   input 1980 tracts        /projects/jaju1407/data/processed/tract/tracts_1980.gpkg
+10:18:00 INFO   input 1980 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_1980.csv
+10:18:00 INFO   input 2010 zones         /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.tif
+10:18:00 INFO   input 2010 zones_csv     /scratch/alpine/jaju1407/hisdac/cutouts/conus/zones/zones_2010.csv
+10:18:00 INFO   input 2010 bui           /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/BUI/2010_BUI.tif
+10:18:00 INFO   input 2010 v57           /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby/predictions/pop_2010.tif
+10:18:00 INFO   input 2010 plural        /scratch/alpine/jaju1407/hisdac/cutouts/conus/layers/PLURAL/2010_PLURAL.tif
+10:18:00 INFO   input 2010 tracts        /projects/jaju1407/data/processed/tract/tracts_2010.gpkg
+10:18:00 INFO   input 2010 tract_errors  results/validation/conus/Dasy_CONUS_RF_v3_all_nby/tract_errors_2010.csv
+10:18:00 INFO   input NobuiltYear source: /pl/active/Leyk_Lab/data/HISDAC_US_V2/FBUY/NobuiltYear.tif (hisdac)
+10:18:00 INFO BREAKS t1 = 0.619263, t2 = 0.671919 (strata run, results/validation/conus/strata/breaks.csv), never refitted; tract classes t_urban 1306.000 / t_rural 158.757 per km2 (results/validation/conus/tract_classes_2020/breaks.csv)
+10:18:00 INFO RULE part A: e = ln(pop_model / pop_obs), tracts with both > 0; var_total = between (county means) + within; r2_within of the county-demeaned e on county-demeaned stratum shares (OLS, reference dropped)
+10:18:00 INFO RULE part B: est = census_c x sum m_s P / sum m_s Q; ln m on TRAIN tracts (least squares, bounds -5..5, start 0); urban built = 1, none = 1; a stratum fitted only with TRAIN people share >= 0.010 and >= 50 tracts with w >= 0.10, else m = 1; TEST tracts never enter a fit
+10:18:00 INFO ===== 1940 =====
+10:18:08 INFO   tracts 1940: 7465 in tracts_1940.gpkg, 7350 evaluated (flag ok) in 74 counties; cells per tract = the file (4 s)
+10:18:08 INFO   grid 11615 x 18459, 23 strips of 512 rows, 12 workers, 3087 counties, products []
+10:18:13 INFO   cells kept 124150580 (built 2764121, undated 20111232, no_record 101275227); {'mask_cells_no_county': 0, 'bui_nodata_in_mask': 0, 'tract_cells_outside_mask': 143, 'plural_nodata_in_mask': 0}
+10:18:13 INFO   v5.7 county sums = census 1940: 3087 counties, max |d| / pop 1.19e-08
+10:18:19 INFO   MATCH 1940: score v57 everywhere = v5.7 cells and 7350 tract sums of the v5.7 tract file
+10:18:21 INFO   1940 strata (cells / v5.7 people): {'urban built': (65374, 12058332), 'urban undated': (117686, 134854), 'urban no_record': (268446, 41336), 'peri_urban built': (193117, 27921607), 'peri_urban undated': (148065, 349537), 'peri_urban no_record': (86841, 42549), 'rural built': (2505630, 52159393), 'rural undated': (19845481, 23516028), 'rural no_record': (100919940, 15306756), 'none': 0}
+10:18:21 INFO   MATCH 1940: strata cells and v5.7 people = the strata run's strata_cells.csv
+10:18:23 INFO   SUMS 1940: sum_s P = pop_model in 7350 tracts, sum_s Q = census in 3087 counties (max rel 1.2e-08)
+10:18:24 INFO   tract cells in another county than the tract's (est uses the tract's county): 0 of 379039 (0.0000 % of the tracts' v5.7 people)
+10:18:24 INFO   county classes of the tracts: {'city': 5131, 'intermediate': 2182, 'rural': 37} (no class: 0)
+10:18:24 INFO   VAR 1940 all     7328 tracts (22 left out)    74 counties: total 1.2274 between 0.1941 within 1.0333; r2_within {'strata9': 0.2875, 'area3': 0.0721, 'group3': 0.194, 'strata9_by_class': 0.298}
+10:18:24 INFO   VAR 1940 train   5721 tracts (19 left out)    62 counties: total 1.2374 between 0.2284 within 1.0089; r2_within {'strata9': 0.2917, 'area3': 0.0524, 'group3': 0.2127, 'strata9_by_class': 0.3031}
+10:18:24 INFO   VAR 1940 test    1607 tracts (3 left out)    12 counties: total 1.1901 between 0.0702 within 1.1199; r2_within {'strata9': 0.3276, 'area3': 0.1488, 'group3': 0.1507, 'strata9_by_class': 0.3398}
+10:18:28 INFO   FIT 1940 national all            5721 TRAIN tracts: {'peri_urban_built': 0.5168, 'rural_built': 0.2604} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_undated', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 24)
+10:18:28 INFO   FIT 1940 by_class city           3785 TRAIN tracts: {'peri_urban_built': 0.4634, 'rural_built': 0.2185} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_undated', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 29)
+10:18:28 INFO   FIT 1940 by_class intermediate   1899 TRAIN tracts: {'peri_urban_built': 0.5427, 'rural_built': 0.2603, 'rural_undated': 0.2482} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_undated', 'peri_urban_no_record', 'rural_no_record']; `ftol` termination condition is satisfie, nfev 26)
+10:18:28 INFO   FIT 1940 by_class rural            37 TRAIN tracts: {} (fixed ['urban_undated', 'urban_no_record', 'peri_urban_built', 'peri_urban_undated', 'peri_urban_no_record', 'rural_built', 'rural_undated', 'rural_no_record']; nothing fitted, nfev 0)
+10:18:32 INFO   CELLS 1940: calibrated cells (both variants) keep the county sums = census
+ERROR: 1940: est with m = 1 != pop_model
