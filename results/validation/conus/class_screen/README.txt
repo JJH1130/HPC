@@ -1,0 +1,3 @@
+cv_rmse_train / cv_r2_train: cross-validated RMSE / R2 of log density on the TRAIN counties of the class (v5.7's 5 folds, fold mean); the clss choice uses only these (lower of rf_screen / lgbm_screen, within 1 % the RF).
+TEST = held-out counties (split part test): test_rmse / test_r2 and the TEST rows of class_screen_comparison.csv are used only for the final comparison.
+mdape_train_tracts: median APE of the evaluated tracts in TRAIN counties of the class (cells of a county allocated by the candidate, mass preserved per county); reported next to the choice, never used (tract_pick_* = what a tract-based choice would have picked).

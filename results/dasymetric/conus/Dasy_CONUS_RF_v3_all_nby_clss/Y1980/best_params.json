@@ -1,0 +1,64 @@
+{
+  "city": {
+    "candidate": "rf_screen",
+    "kind": "rf",
+    "features": [
+      "bldg_size",
+      "res_share",
+      "elev",
+      "nby"
+    ],
+    "params": {
+      "max_depth": 30,
+      "max_features": 0.5,
+      "min_samples_leaf": 1,
+      "n_estimators": 400
+    }
+  },
+  "intermediate": {
+    "candidate": "rf_screen",
+    "kind": "rf",
+    "features": [
+      "bui",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "rent_share",
+      "elev",
+      "slope",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "max_depth": null,
+      "max_features": 0.75,
+      "min_samples_leaf": 1,
+      "n_estimators": 696
+    }
+  },
+  "rural": {
+    "candidate": "lgbm_screen",
+    "kind": "lgbm",
+    "features": [
+      "bui",
+      "bldg_size",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "rent_share",
+      "elev",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "colsample_bytree": 0.7044764722071349,
+      "learning_rate": 0.016805874206684304,
+      "min_child_samples": 5,
+      "n_estimators": 1974,
+      "num_leaves": 40,
+      "reg_alpha": 0.009102264190681407,
+      "reg_lambda": 0.002374068033401407,
+      "subsample": 0.5914329985536537
+    }
+  }
+}

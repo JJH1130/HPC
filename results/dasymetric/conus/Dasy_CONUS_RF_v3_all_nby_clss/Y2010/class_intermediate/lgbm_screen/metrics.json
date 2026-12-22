@@ -1,0 +1,108 @@
+{
+  "model": "lgbm",
+  "version": "Dasy_CONUS_RF_v3_all_nby_clss",
+  "era": "Y2010",
+  "features": [
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby",
+    "plural"
+  ],
+  "n_rows": 514,
+  "n_counties": 514,
+  "n_years": 1,
+  "cv": "5 folds, split table conus_split.csv by GISJOIN",
+  "scoring": "neg_root_mean_squared_error",
+  "n_candidates": 60,
+  "search_space": {
+    "n_estimators": {
+      "dist": "randint",
+      "low": 200,
+      "high": 2000
+    },
+    "learning_rate": {
+      "dist": "loguniform",
+      "low": 0.01,
+      "high": 0.2
+    },
+    "num_leaves": {
+      "dist": "randint",
+      "low": 7,
+      "high": 63
+    },
+    "min_child_samples": {
+      "dist": "randint",
+      "low": 5,
+      "high": 50
+    },
+    "subsample": {
+      "dist": "uniform",
+      "low": 0.5,
+      "high": 1.0
+    },
+    "colsample_bytree": {
+      "dist": "uniform",
+      "low": 0.5,
+      "high": 1.0
+    },
+    "reg_lambda": {
+      "dist": "loguniform",
+      "low": 0.001,
+      "high": 10.0
+    },
+    "reg_alpha": {
+      "dist": "loguniform",
+      "low": 0.001,
+      "high": 10.0
+    }
+  },
+  "fixed_params": {
+    "random_state": 42,
+    "subsample_freq": 1
+  },
+  "best_params": {
+    "colsample_bytree": 0.8849967765493054,
+    "learning_rate": 0.019089283616144762,
+    "min_child_samples": 9,
+    "n_estimators": 1326,
+    "num_leaves": 10,
+    "reg_alpha": 2.3339540418262517,
+    "reg_lambda": 0.005991287164542262,
+    "subsample": 0.7056769525283393
+  },
+  "search_seconds": 4.7,
+  "cv_rmse_mean": 0.4245857326787478,
+  "cv_rmse_sd": 0.039414268423567,
+  "cv_rmse_folds": [
+    0.48955009002475747,
+    0.4429815004534084,
+    0.3765382254691672,
+    0.4186894691845027,
+    0.3951693782619033
+  ],
+  "cv_r2_mean": 0.9080166541189758,
+  "cv_r2_sd": 0.010227434869960327,
+  "cv_r2_folds": [
+    0.9027149165935642,
+    0.895017839431113,
+    0.9235319138152077,
+    0.9157859101889244,
+    0.9030326905660698
+  ],
+  "train_rmse": 0.21972688451553207,
+  "train_r2": 0.9760210744999753,
+  "y_sd": 1.4189540723023435,
+  "target": "log(pop / (0.0625 x unmasked cells))",
+  "n_test_rows": 141,
+  "n_test_counties": 141,
+  "test_rmse": 0.41703815324082283,
+  "test_r2": 0.9308111597264197,
+  "oof_pooled_rmse": 0.42782242168046003,
+  "oof_pooled_r2": 0.9090944484992307,
+  "train_seconds": 7.2
+}

@@ -1,0 +1,198 @@
+{
+  "model": "class_models",
+  "version": "Dasy_CONUS_RF_v3_all_nby_clss",
+  "era": "Y1940",
+  "features": [
+    "bui",
+    "bldg_size",
+    "mu_ratio",
+    "dist_built",
+    "res_share",
+    "rent_share",
+    "elev",
+    "slope",
+    "nby",
+    "plural"
+  ],
+  "class_models": {
+    "classes_file": "/projects/jaju1407/HPC/results/validation/conus/county_type/county_type.csv",
+    "column": "degurba_2010",
+    "min_train": "60",
+    "merge_into": "intermediate",
+    "screen_from": "ols_back_plc",
+    "screen_check": "/projects/jaju1407/HPC/results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls"
+  },
+  "rule": "per class and year: screening = ols_back_plc (backward elimination by class CV RMSE from v5.7's features + plural), its kept features = the screened set; rf_screen / lgbm_screen = RF / LightGBM on the screened set; chosen = the lower class CV RMSE of the two (fold mean, v5.7's folds in the class, TRAIN counties only); lgbm_screen only if rf_screen's CV RMSE > lgbm_screen's x 1.01 (within 1 %: RF, v5.7's family); the OLS screen is never chosen (fixed 2026-12-22 before fitting; tracts never used)",
+  "merge": {
+    "city": "city",
+    "intermediate": "intermediate",
+    "rural": "rural"
+  },
+  "train_counts": {
+    "city": 84,
+    "intermediate": 506,
+    "rural": 1881
+  },
+  "n_rows": 2471,
+  "n_counties": 2471,
+  "n_years": 1,
+  "cv": "combined out-of-fold predictions of the chosen class models (split table folds = v5.7's)",
+  "scoring": "neg_root_mean_squared_error",
+  "n_candidates": 60,
+  "best_params": {
+    "city": {
+      "candidate": "lgbm_screen",
+      "kind": "lgbm",
+      "features": [
+        "bui",
+        "mu_ratio",
+        "res_share",
+        "elev",
+        "nby"
+      ],
+      "params": {
+        "colsample_bytree": 0.8849967765493054,
+        "learning_rate": 0.019089283616144762,
+        "min_child_samples": 9,
+        "n_estimators": 1326,
+        "num_leaves": 10,
+        "reg_alpha": 2.3339540418262517,
+        "reg_lambda": 0.005991287164542262,
+        "subsample": 0.7056769525283393
+      }
+    },
+    "intermediate": {
+      "candidate": "rf_screen",
+      "kind": "rf",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "nby",
+        "plural"
+      ],
+      "params": {
+        "max_depth": 20,
+        "max_features": 0.5,
+        "min_samples_leaf": 1,
+        "n_estimators": 761
+      }
+    },
+    "rural": {
+      "candidate": "lgbm_screen",
+      "kind": "lgbm",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "nby",
+        "plural"
+      ],
+      "params": {
+        "colsample_bytree": 0.8497561053835969,
+        "learning_rate": 0.015135665570543565,
+        "min_child_samples": 20,
+        "n_estimators": 468,
+        "num_leaves": 56,
+        "reg_alpha": 0.11619873314872933,
+        "reg_lambda": 0.019580595319750406,
+        "subsample": 0.8975930973843518
+      }
+    }
+  },
+  "cv_rmse_mean": 0.4745982649884544,
+  "cv_rmse_sd": 0.01919575535091936,
+  "cv_rmse_folds": [
+    0.46206194497850006,
+    0.465869101273627,
+    0.46283630916183977,
+    0.5126210295172524,
+    0.4696029400110529
+  ],
+  "cv_r2_mean": 0.8810816131545355,
+  "cv_r2_sd": 0.005669482475597684,
+  "cv_r2_folds": [
+    0.8849774759051432,
+    0.8736468115609695,
+    0.8892629127734957,
+    0.8812655990440297,
+    0.8762552664890388
+  ],
+  "oof_pooled_rmse": 0.47494304891506395,
+  "oof_pooled_r2": 0.8813994153298161,
+  "y_sd": 1.3791075018800703,
+  "target": "log(pop / (0.0625 x unmasked cells))",
+  "classes": {
+    "city": {
+      "candidate": "lgbm_screen",
+      "features": [
+        "bui",
+        "mu_ratio",
+        "res_share",
+        "elev",
+        "nby"
+      ],
+      "n_rows": 84,
+      "n_counties": 84,
+      "cv_rmse_mean": 0.627216195647947,
+      "cv_r2_mean": 0.9097440304616116,
+      "oof_pooled_rmse": 0.6967273013192169,
+      "n_test_rows": 10,
+      "test_rmse": 0.8014740110463154,
+      "test_r2": 0.8457941542287313
+    },
+    "intermediate": {
+      "candidate": "rf_screen",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "nby",
+        "plural"
+      ],
+      "n_rows": 506,
+      "n_counties": 506,
+      "cv_rmse_mean": 0.5680370801942333,
+      "cv_r2_mean": 0.8322434541289974,
+      "oof_pooled_rmse": 0.5737131973931686,
+      "n_test_rows": 135,
+      "test_rmse": 0.5745982102042211,
+      "test_r2": 0.8613147477688765
+    },
+    "rural": {
+      "candidate": "lgbm_screen",
+      "features": [
+        "bui",
+        "bldg_size",
+        "mu_ratio",
+        "dist_built",
+        "res_share",
+        "rent_share",
+        "elev",
+        "nby",
+        "plural"
+      ],
+      "n_rows": 1881,
+      "n_counties": 1881,
+      "cv_rmse_mean": 0.4311075347353851,
+      "cv_r2_mean": 0.8514799056138527,
+      "oof_pooled_rmse": 0.4313975690021463,
+      "n_test_rows": 470,
+      "test_rmse": 0.4328421059127516,
+      "test_r2": 0.8656875690411178
+    }
+  },
+  "n_test_rows": 615,
+  "n_test_counties": 615,
+  "test_rmse": 0.47549922503031694,
+  "test_r2": 0.8842086276567728,
+  "train_seconds": 614.6
+}

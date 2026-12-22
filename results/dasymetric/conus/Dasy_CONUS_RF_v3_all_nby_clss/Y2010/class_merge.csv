@@ -1,0 +1,4 @@
+era,year,class,train_counties,model_class,min_train
+Y2010,2010,city,86,city,60
+Y2010,2010,intermediate,514,intermediate,60
+Y2010,2010,rural,1887,rural,60

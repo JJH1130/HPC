@@ -1,0 +1,197 @@
+== job 38118357 (class_screen) on c3cpu-e2-u5 at 2026-12-21T17:11:53-07:00
+== cores=1 gpus=none restart=0
+== git 04e7814
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  mode compare  n_jobs 1  args: 
+17:11:59 INFO arg mode = compare
+17:11:59 INFO arg years = [1940, 1980, 2010]
+17:11:59 INFO arg out_dir = results/validation/conus/class_screen
+17:11:59 INFO arg name = conus
+17:11:59 INFO arg results_root = results
+17:11:59 INFO arg v57_config = configs/conus_rf_v3_all_nby.yaml
+17:11:59 INFO arg cls_config = configs/conus_rf_v3_all_nby_cls.yaml
+17:11:59 INFO arg clss_config = configs/conus_rf_v3_all_nby_clss.yaml
+17:11:59 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+17:11:59 INFO arg split = configs/conus_split.csv
+17:11:59 INFO arg breaks = results/validation/conus/tract_classes_2020/breaks.csv
+17:11:59 INFO arg check_cls = results/validation/conus/class_models/class_comparison.csv
+17:11:59 INFO arg tract_candidates = None
+17:11:59 INFO arg mape_min = 10
+17:11:59 INFO arg out_root = None
+17:11:59 INFO arg cutout_root = None
+17:11:59 INFO arg tract_dir = None
+17:11:59 INFO arg n_jobs = 1
+17:12:01 INFO versions {'v57': 'Dasy_CONUS_RF_v3_all_nby', 'ct': 'Dasy_CONUS_RF_v3_all_nby_ct', 'cls': 'Dasy_CONUS_RF_v3_all_nby_cls', 'clss': 'Dasy_CONUS_RF_v3_all_nby_clss'}; years [1940, 1980, 2010]
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1940/feature_importance.csv not found; perm ranks empty
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1940/shap_importance.csv not found; shap ranks empty
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1940/feature_importance.csv not found; perm ranks empty
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1940/shap_importance.csv not found; shap ranks empty
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1940/feature_importance.csv not found; perm ranks empty
+17:12:02 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1940/shap_importance.csv not found; shap ranks empty
+17:12:02 INFO   1940: 615 TEST counties in every version (198 in the t070 exclusion set)
+17:12:03 INFO   1940: Dasy_CONUS_RF_v3_all_nby_clss county features = Dasy_CONUS_RF_v3_all_nby_cls's (3087 counties, 22 columns)
+17:12:03 INFO   1940: screened sets of clss = cls's ols_back_plc {'city': 'bui mu_ratio res_share elev nby', 'intermediate': 'bui bldg_size mu_ratio dist_built res_share nby plural', 'rural': 'bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural'}
+17:12:03 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1980/feature_importance.csv not found; perm ranks empty
+17:12:03 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y1980/shap_importance.csv not found; shap ranks empty
+17:12:03 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1980/feature_importance.csv not found; perm ranks empty
+17:12:03 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1980/shap_importance.csv not found; shap ranks empty
+17:12:04 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1980/feature_importance.csv not found; perm ranks empty
+17:12:04 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1980/shap_importance.csv not found; shap ranks empty
+17:12:04 INFO   1980: 622 TEST counties in every version (199 in the t070 exclusion set)
+17:12:04 INFO   1980: Dasy_CONUS_RF_v3_all_nby_clss county features = Dasy_CONUS_RF_v3_all_nby_cls's (3106 counties, 22 columns)
+17:12:04 INFO   1980: screened sets of clss = cls's ols_back_plc {'city': 'bldg_size res_share elev nby', 'intermediate': 'bui mu_ratio dist_built res_share rent_share elev slope nby plural', 'rural': 'bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural'}
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y2010/feature_importance.csv not found; perm ranks empty
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_ct/Y2010/shap_importance.csv not found; shap ranks empty
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y2010/feature_importance.csv not found; perm ranks empty
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y2010/shap_importance.csv not found; shap ranks empty
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y2010/feature_importance.csv not found; perm ranks empty
+17:12:05 WARNING results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y2010/shap_importance.csv not found; shap ranks empty
+17:12:05 INFO   2010: 622 TEST counties in every version (199 in the t070 exclusion set)
+17:12:07 INFO   2010: Dasy_CONUS_RF_v3_all_nby_clss county features = Dasy_CONUS_RF_v3_all_nby_cls's (3109 counties, 22 columns)
+17:12:07 INFO   2010: screened sets of clss = cls's ols_back_plc {'city': 'bui res_share elev nby', 'intermediate': 'bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural', 'rural': 'bui bldg_size mu_ratio res_share rent_share elev slope nby plural'}
+17:12:07 INFO MATCH v5.7 / ct / cls rows = results/validation/conus/class_models/class_comparison.csv (6300 values)
+17:12:07 INFO COUNTY (all TEST counties; CV RMSE on v5.7's folds = TRAIN counties, pooled over classes):
+variant  year   n   mdape     r2  cv_rmse_train_all  d_mdape
+    v57  1940 615 25.3039 0.8858             0.4858   0.0000
+     ct  1940 615 25.3840 0.8784             0.4871   0.0801
+    cls  1940 615 23.9202 0.8968             0.4599  -1.3837
+   clss  1940 615 26.9185 0.8842             0.4746   1.6146
+    v57  1980 622 26.3612 0.9082             0.4948   0.0000
+     ct  1980 622 27.0091 0.9086             0.4797   0.6479
+    cls  1980 622 23.1674 0.9240             0.4250  -3.1939
+   clss  1980 622 23.6111 0.9185             0.4368  -2.7501
+    v57  2010 622 25.0428 0.9169             0.5059   0.0000
+     ct  2010 622 25.5726 0.9176             0.5043   0.5298
+    cls  2010 622 23.4517 0.9372             0.4391  -1.5912
+   clss  2010 622 23.6174 0.9319             0.4535  -1.4255
+17:12:07 INFO TEST TRACTS MdAPE (final comparison only):
+set            test  test_no_gap  test_gap  test_urban  test_intermediate  test_rural  test_county_city  test_county_intermediate  test_county_rural
+year variant                                                                                                                                        
+1940 v57      40.94        40.94       NaN       35.86              56.89      108.65             42.65                     34.52                NaN
+     ct       44.82        44.82       NaN       42.75              42.27      191.91             44.87                     44.26                NaN
+     cls      50.82        50.82       NaN       47.85              70.69       94.84             47.75                     62.21                NaN
+     clss     54.87        54.87       NaN       51.49              72.82      193.69             52.68                     65.02                NaN
+1980 v57      26.73        26.11     68.42       26.88              25.50       28.46             26.75                     28.42              19.25
+     ct       35.19        34.52     80.10       31.41              35.71       50.46             26.33                     40.49              46.51
+     cls      41.19        40.61     77.06       39.08              38.44       63.52             31.37                     45.83              60.50
+     clss     45.07        44.60     77.21       45.87              38.57       63.58             41.67                     45.28              59.74
+2010 v57      25.31        24.65     44.23       29.79              23.37       20.26             30.57                     26.35              16.84
+     ct       32.17        31.43     55.75       32.81              29.10       36.13             30.49                     33.60              32.16
+     cls      41.33        41.05     52.63       45.81              33.72       43.73             42.03                     42.21              37.74
+     clss     44.97        44.86     49.42       50.64              37.96       46.28             40.95                     50.34              38.96
+17:12:07 INFO CANDIDATES (cv_rmse_train chooses; test_rmse and TRAIN-tract MdAPE reported only):
+ run  year        class    candidate   role  n_features  cv_rmse_train  test_rmse  mdape_train_tracts  chosen  tract_pick_run  tract_pick_all
+ cls  1940         city     ols_back  model           5         0.6045     0.4938             47.0620    True           False           False
+ cls  1940         city     ols_full  model           9         0.6426     0.4496             47.3945   False           False           False
+ cls  1940         city           rf  model           9         0.6661     0.7008             43.5034   False           False           False
+ cls  1940         city         lgbm  model           9         0.6618     0.7965             42.4499   False           False           False
+ cls  1940         city ols_back_plc  model           5         0.6045     0.4938             47.0620   False           False           False
+ cls  1940         city       rf_plc  model          10         0.6194     0.6705             44.1814   False           False           False
+ cls  1940         city     lgbm_plc  model          10         0.6432     0.6566             41.8728   False            True            True
+ cls  1940 intermediate     ols_back  model           7         0.6819     0.7185             83.0393   False           False           False
+ cls  1940 intermediate     ols_full  model           9         0.6850     0.7184             76.5970   False           False           False
+ cls  1940 intermediate           rf  model           9         0.5768     0.5075             64.5733   False           False           False
+ cls  1940 intermediate         lgbm  model           9         0.5836     0.4962             58.7281   False           False           False
+ cls  1940 intermediate ols_back_plc  model           7         0.6805     0.7153             48.9074   False            True            True
+ cls  1940 intermediate       rf_plc  model          10         0.5581     0.5282             65.7298    True           False           False
+ cls  1940 intermediate     lgbm_plc  model          10         0.5689     0.5300             66.4461   False           False           False
+ cls  1940        rural     ols_back  model           8         0.6165     0.6293            100.0000   False           False           False
+ cls  1940        rural     ols_full  model           9         0.6167     0.6292            100.0000   False           False           False
+ cls  1940        rural           rf  model           9         0.4390     0.4567             91.1056   False           False           False
+ cls  1940        rural         lgbm  model           9         0.4303     0.4459             90.7233   False           False           False
+ cls  1940        rural ols_back_plc  model           9         0.5976     0.6286             99.9947   False           False           False
+ cls  1940        rural       rf_plc  model          10         0.4233     0.4368             91.4932   False           False           False
+ cls  1940        rural     lgbm_plc  model          10         0.4115     0.4222             90.6517    True            True            True
+clss  1940         city ols_back_plc screen           5         0.6045     0.4938             47.0620   False           False           False
+clss  1940         city    rf_screen  model           5         0.6536     0.6557             44.5420   False           False           False
+clss  1940         city  lgbm_screen  model           5         0.6272     0.8015             43.9856    True            True           False
+clss  1940 intermediate ols_back_plc screen           7         0.6805     0.7153             48.9074   False           False           False
+clss  1940 intermediate    rf_screen  model           7         0.5680     0.5746             67.8528    True            True           False
+clss  1940 intermediate  lgbm_screen  model           7         0.5801     0.6010             69.4664   False           False           False
+clss  1940        rural ols_back_plc screen           9         0.5976     0.6286             99.9947   False           False           False
+clss  1940        rural    rf_screen  model           9         0.4367     0.4387             92.8702   False            True           False
+clss  1940        rural  lgbm_screen  model           9         0.4311     0.4328             93.7002    True           False           False
+ cls  1980         city     ols_back  model           4         0.5367     0.5348             45.4046   False           False           False
+ cls  1980         city     ols_full  model           9         0.6180     0.5177             48.0297   False           False           False
+ cls  1980         city           rf  model           9         0.4858     0.9227             41.7799   False           False           False
+ cls  1980         city         lgbm  model           9         0.4960     0.9290             40.9757   False           False           False
+ cls  1980         city ols_back_plc  model           4         0.5367     0.5348             45.4046   False           False           False
+ cls  1980         city       rf_plc  model          10         0.4332     0.5550             41.3906   False           False           False
+ cls  1980         city     lgbm_plc  model          10         0.4088     0.5029             40.1561    True            True            True
+ cls  1980 intermediate     ols_back  model           8         0.5621     0.5850             92.6726   False           False           False
+ cls  1980 intermediate     ols_full  model           9         0.5628     0.5841             93.2580   False           False           False
+ cls  1980 intermediate           rf  model           9         0.4422     0.4498             42.5024   False            True            True
+ cls  1980 intermediate         lgbm  model           9         0.4413     0.4367             47.8833   False           False           False
+ cls  1980 intermediate ols_back_plc  model           9         0.5565     0.5524             89.5168   False           False           False
+ cls  1980 intermediate       rf_plc  model          10         0.4094     0.4461             44.9377    True           False           False
+ cls  1980 intermediate     lgbm_plc  model          10         0.4094     0.4248             50.0462   False           False           False
+ cls  1980        rural     ols_back  model           9         0.6056     0.6037             99.9993   False           False           False
+ cls  1980        rural     ols_full  model           9         0.6056     0.6037             99.9993   False           False           False
+ cls  1980        rural           rf  model           9         0.4559     0.4618             61.3864   False           False           False
+ cls  1980        rural         lgbm  model           9         0.4443     0.4575             59.2787   False            True           False
+ cls  1980        rural ols_back_plc  model           9         0.5897     0.5986             99.9956   False           False           False
+ cls  1980        rural       rf_plc  model          10         0.4378     0.4494             61.8262   False           False           False
+ cls  1980        rural     lgbm_plc  model          10         0.4283     0.4408             59.7079    True           False           False
+clss  1980         city ols_back_plc screen           4         0.5367     0.5348             45.4046   False           False           False
+clss  1980         city    rf_screen  model           4         0.5238     0.9068             49.9020    True           False           False
+clss  1980         city  lgbm_screen  model           4         0.5416     0.7718             45.5636   False            True           False
+clss  1980 intermediate ols_back_plc screen           9         0.5565     0.5524             89.5168   False           False           False
+clss  1980 intermediate    rf_screen  model           9         0.4062     0.4439             44.8820    True            True           False
+clss  1980 intermediate  lgbm_screen  model           9         0.4093     0.4293             50.3592   False           False           False
+clss  1980        rural ols_back_plc screen           9         0.5897     0.5986             99.9956   False           False           False
+clss  1980        rural    rf_screen  model           9         0.4449     0.4563             60.7319   False           False           False
+clss  1980        rural  lgbm_screen  model           9         0.4372     0.4474             58.4972    True            True            True
+ cls  2010         city     ols_back  model           4         0.5141     0.4022             39.5969   False            True            True
+ cls  2010         city     ols_full  model           9         0.5825     0.4059             40.6352   False           False           False
+ cls  2010         city           rf  model           9         0.4734     0.5720             45.8608   False           False           False
+ cls  2010         city         lgbm  model           9         0.5283     0.8655             42.9644   False           False           False
+ cls  2010         city ols_back_plc  model           4         0.5141     0.4022             39.5969   False           False           False
+ cls  2010         city       rf_plc  model          10         0.4257     0.4613             44.7537    True           False           False
+ cls  2010         city     lgbm_plc  model          10         0.4430     0.3950             40.7327   False           False           False
+ cls  2010 intermediate     ols_back  model           7         0.5611     0.5636             78.7559   False           False           False
+ cls  2010 intermediate     ols_full  model           9         0.5617     0.5593             76.9339   False           False           False
+ cls  2010 intermediate           rf  model           9         0.4292     0.4037             32.3603   False            True            True
+ cls  2010 intermediate         lgbm  model           9         0.4231     0.4127             37.4617   False           False           False
+ cls  2010 intermediate ols_back_plc  model           9         0.5452     0.5178             68.9186   False           False           False
+ cls  2010 intermediate       rf_plc  model          10         0.4049     0.4126             33.9274   False           False           False
+ cls  2010 intermediate     lgbm_plc  model          10         0.3913     0.3835             41.5994    True           False           False
+ cls  2010        rural     ols_back  model           8         0.6339     0.6319             99.9686   False           False           False
+ cls  2010        rural     ols_full  model           9         0.6344     0.6312             99.9706   False           False           False
+ cls  2010        rural           rf  model           9         0.4758     0.4664             41.3986   False           False           False
+ cls  2010        rural         lgbm  model           9         0.4691     0.4534             40.0136   False           False           False
+ cls  2010        rural ols_back_plc  model           9         0.6116     0.6283             99.9298   False           False           False
+ cls  2010        rural       rf_plc  model          10         0.4574     0.4603             41.5697   False           False           False
+ cls  2010        rural     lgbm_plc  model          10         0.4497     0.4409             39.2316    True            True            True
+clss  2010         city ols_back_plc screen           4         0.5141     0.4022             39.5969   False           False           False
+clss  2010         city    rf_screen  model           4         0.4809     0.4375             46.3797    True           False           False
+clss  2010         city  lgbm_screen  model           4         0.4766     0.8116             42.0600   False            True           False
+clss  2010 intermediate ols_back_plc screen           9         0.5452     0.5178             68.9186   False           False           False
+clss  2010 intermediate    rf_screen  model           9         0.4271     0.4297             51.0178    True           False           False
+clss  2010 intermediate  lgbm_screen  model           9         0.4246     0.4170             50.5483   False            True           False
+clss  2010        rural ols_back_plc screen           9         0.6116     0.6283             99.9298   False           False           False
+clss  2010        rural    rf_screen  model           9         0.4612     0.4647             41.0550   False           False           False
+clss  2010        rural  lgbm_screen  model           9         0.4559     0.4518             40.5195    True            True           False
+17:12:07 INFO CHOSEN cls vs clss:
+ year        class cls_candidate clss_candidate                                                                 cls_features                                                            clss_features  cls_cv_rmse_train  clss_cv_rmse_train  cls_test_rmse  clss_test_rmse  cls_mdape_train_tracts  clss_mdape_train_tracts
+ 1940         city      ols_back    lgbm_screen                                              bui mu_ratio res_share elev nby                                          bui mu_ratio res_share elev nby           0.604456            0.627216       0.493830        0.801474               47.062002                43.985613
+ 1940 intermediate        rf_plc      rf_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural                   bui bldg_size mu_ratio dist_built res_share nby plural           0.558134            0.568037       0.528151        0.574598               65.729805                67.852782
+ 1940        rural      lgbm_plc    lgbm_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural   bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural           0.411521            0.431108       0.422198        0.432842               90.651664                93.700215
+ 1980         city      lgbm_plc      rf_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural                                             bldg_size res_share elev nby           0.408771            0.523833       0.502945        0.906788               40.156089                49.902004
+ 1980 intermediate        rf_plc      rf_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural       bui mu_ratio dist_built res_share rent_share elev slope nby plural           0.409383            0.406244       0.446108        0.443870               44.937741                44.881993
+ 1980        rural      lgbm_plc    lgbm_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural   bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural           0.428307            0.437176       0.440775        0.447435               59.707874                58.497229
+ 2010         city        rf_plc      rf_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural                                                   bui res_share elev nby           0.425718            0.480859       0.461264        0.437501               44.753709                46.379670
+ 2010 intermediate      lgbm_plc      rf_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural           0.391347            0.427089       0.383465        0.429692               41.599353                51.017779
+ 2010        rural      lgbm_plc    lgbm_screen bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural        bui bldg_size mu_ratio res_share rent_share elev slope nby plural           0.449687            0.455885       0.440872        0.451808               39.231645                40.519541
+17:12:07 INFO NOTE cv_rmse_train / cv_r2_train: cross-validated RMSE / R2 of log density on the TRAIN counties of the class (v5.7's 5 folds, fold mean); the clss choice uses only these (lower of rf_screen / lgbm_screen, within 1 % the RF).
+17:12:07 INFO NOTE TEST = held-out counties (split part test): test_rmse / test_r2 and the TEST rows of class_screen_comparison.csv are used only for the final comparison.
+17:12:07 INFO NOTE mdape_train_tracts: median APE of the evaluated tracts in TRAIN counties of the class (cells of a county allocated by the candidate, mass preserved per county); reported next to the choice, never used (tract_pick_* = what a tract-based choice would have picked).
+17:12:07 INFO wrote results/validation/conus/class_screen (class_screen_comparison.csv, screen_candidates.csv, screen_chosen.csv, README.txt)
+17:12:07 INFO DONE
+total 208
+drwxr-sr-x  2 jaju1407 jaju1407grp   191 Dec 21 17:12 .
+drwxr-sr-x 81 jaju1407 jaju1407grp  3189 Dec 21 17:11 ..
+-rw-r--r--  1 jaju1407 jaju1407grp 48256 Dec 21 17:12 class_screen_comparison.csv
+-rw-r--r--  1 jaju1407 jaju1407grp   637 Dec 21 17:12 README.txt
+-rw-r--r--  1 jaju1407 jaju1407grp 77136 Dec 21 17:12 screen_candidates.csv
+-rw-r--r--  1 jaju1407 jaju1407grp  2611 Dec 21 17:12 screen_chosen.csv
+-rw-r--r--  1 jaju1407 jaju1407grp 15697 Dec 21 17:11 train_tract_candidates.csv
+== done 2026-12-21T17:12:08-07:00

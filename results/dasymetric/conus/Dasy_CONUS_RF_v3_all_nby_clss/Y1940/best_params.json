@@ -1,0 +1,67 @@
+{
+  "city": {
+    "candidate": "lgbm_screen",
+    "kind": "lgbm",
+    "features": [
+      "bui",
+      "mu_ratio",
+      "res_share",
+      "elev",
+      "nby"
+    ],
+    "params": {
+      "colsample_bytree": 0.8849967765493054,
+      "learning_rate": 0.019089283616144762,
+      "min_child_samples": 9,
+      "n_estimators": 1326,
+      "num_leaves": 10,
+      "reg_alpha": 2.3339540418262517,
+      "reg_lambda": 0.005991287164542262,
+      "subsample": 0.7056769525283393
+    }
+  },
+  "intermediate": {
+    "candidate": "rf_screen",
+    "kind": "rf",
+    "features": [
+      "bui",
+      "bldg_size",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "max_depth": 20,
+      "max_features": 0.5,
+      "min_samples_leaf": 1,
+      "n_estimators": 761
+    }
+  },
+  "rural": {
+    "candidate": "lgbm_screen",
+    "kind": "lgbm",
+    "features": [
+      "bui",
+      "bldg_size",
+      "mu_ratio",
+      "dist_built",
+      "res_share",
+      "rent_share",
+      "elev",
+      "nby",
+      "plural"
+    ],
+    "params": {
+      "colsample_bytree": 0.8497561053835969,
+      "learning_rate": 0.015135665570543565,
+      "min_child_samples": 20,
+      "n_estimators": 468,
+      "num_leaves": 56,
+      "reg_alpha": 0.11619873314872933,
+      "reg_lambda": 0.019580595319750406,
+      "subsample": 0.8975930973843518
+    }
+  }
+}

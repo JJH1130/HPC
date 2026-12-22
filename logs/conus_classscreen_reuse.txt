@@ -1,0 +1,4 @@
+COPIED /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1940/features -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1940/features (county_features sha256 9a78750a8daaae44e849737a0738da423d668b84c87419a9608ba2fc26e4ab42)
+COPIED /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y1980/features -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y1980/features (county_features sha256 cf28bac39f938478687002fba57300fd1645e71d8e5f5879382e48c99fa88407)
+COPIED /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls/Y2010/features -> /scratch/alpine/jaju1407/hisdac/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_clss/Y2010/features (county_features sha256 0b04a0b2b5fb2fa72adc5aa0b9c94c8fec212abdc6fcb8e9ff70e5f3c6cf98cd)
+FEATURES REUSED from Dasy_CONUS_RF_v3_all_nby_cls: 4 files, county features = the tracked cls files (sha256)

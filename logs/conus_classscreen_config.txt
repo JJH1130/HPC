@@ -1,0 +1,2 @@
+CONFIG OK: conus_rf_v3_all_nby_cls.yaml = v5.7 eras [1940, 1980, 2010] + plural, plc's plural block, class_models {'classes_file': 'results/validation/conus/county_type/county_type.csv', 'column': 'degurba_2010', 'min_train': 60, 'merge_into': 'intermediate'}, rf = v5.7's, lgbm = conus_lgbm_v3_n60.yaml's; every other setting = v5.7's
+CONFIG OK: conus_rf_v3_all_nby_clss.yaml = conus_rf_v3_all_nby_cls.yaml + class_models {'screen_from': 'ols_back_plc', 'screen_check': 'results/dasymetric/conus/Dasy_CONUS_RF_v3_all_nby_cls'}, version Dasy_CONUS_RF_v3_all_nby_clss

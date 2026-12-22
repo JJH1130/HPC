@@ -1,0 +1,36 @@
+step,removed,features,cv_rmse,accepted
+0,,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.6860143948347914,True
+1,bui,bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural,0.6934741018978399,False
+1,bldg_size,bui mu_ratio dist_built res_share rent_share elev slope nby plural,0.6863166591511654,False
+1,mu_ratio,bui bldg_size dist_built res_share rent_share elev slope nby plural,0.687909655399441,False
+1,dist_built,bui bldg_size mu_ratio res_share rent_share elev slope nby plural,0.6931650553470882,False
+1,res_share,bui bldg_size mu_ratio dist_built rent_share elev slope nby plural,0.7004080358353838,False
+1,rent_share,bui bldg_size mu_ratio dist_built res_share elev slope nby plural,0.6842492269021271,False
+1,elev,bui bldg_size mu_ratio dist_built res_share rent_share slope nby plural,0.6829736542849866,True
+1,slope,bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural,0.68569981871598,False
+1,nby,bui bldg_size mu_ratio dist_built res_share rent_share elev slope plural,0.8276735027351677,False
+1,plural,bui bldg_size mu_ratio dist_built res_share rent_share elev slope nby,0.6849822191869688,False
+2,bui,bldg_size mu_ratio dist_built res_share rent_share slope nby plural,0.6903993327449074,False
+2,bldg_size,bui mu_ratio dist_built res_share rent_share slope nby plural,0.6829787502062146,False
+2,mu_ratio,bui bldg_size dist_built res_share rent_share slope nby plural,0.6855252083553691,False
+2,dist_built,bui bldg_size mu_ratio res_share rent_share slope nby plural,0.6896256067372101,False
+2,res_share,bui bldg_size mu_ratio dist_built rent_share slope nby plural,0.6973940826322597,False
+2,rent_share,bui bldg_size mu_ratio dist_built res_share slope nby plural,0.6813659764556962,True
+2,slope,bui bldg_size mu_ratio dist_built res_share rent_share nby plural,0.6823742698707267,False
+2,nby,bui bldg_size mu_ratio dist_built res_share rent_share slope plural,0.830542119698279,False
+2,plural,bui bldg_size mu_ratio dist_built res_share rent_share slope nby,0.6821865460888217,False
+3,bui,bldg_size mu_ratio dist_built res_share slope nby plural,0.6889510461447449,False
+3,bldg_size,bui mu_ratio dist_built res_share slope nby plural,0.6814918272913599,False
+3,mu_ratio,bui bldg_size dist_built res_share slope nby plural,0.6832167105328597,False
+3,dist_built,bui bldg_size mu_ratio res_share slope nby plural,0.6871840059455301,False
+3,res_share,bui bldg_size mu_ratio dist_built slope nby plural,0.6981734953334178,False
+3,slope,bui bldg_size mu_ratio dist_built res_share nby plural,0.6804689910242799,True
+3,nby,bui bldg_size mu_ratio dist_built res_share slope plural,0.8252510839696334,False
+3,plural,bui bldg_size mu_ratio dist_built res_share slope nby,0.684238790086455,False
+4,bui,bldg_size mu_ratio dist_built res_share nby plural,0.687633815552734,False
+4,bldg_size,bui mu_ratio dist_built res_share nby plural,0.6805237090514895,False
+4,mu_ratio,bui bldg_size dist_built res_share nby plural,0.682348276979979,False
+4,dist_built,bui bldg_size mu_ratio res_share nby plural,0.6880434189154073,False
+4,res_share,bui bldg_size mu_ratio dist_built nby plural,0.6971309438411931,False
+4,nby,bui bldg_size mu_ratio dist_built res_share plural,0.8255400787047238,False
+4,plural,bui bldg_size mu_ratio dist_built res_share nby,0.6841400856282075,False

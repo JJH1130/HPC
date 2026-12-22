@@ -1,0 +1,67 @@
+== job 38118356 (class_screen) on c3cpu-a2-u26-3 at 2026-12-21T16:19:03-07:00
+== cores=32 gpus=none restart=0
+== git 04e7814
+== python: /projects/jaju1407/software/envs/hisdac/bin/python  mode tracts  n_jobs 32  args: 
+16:19:07 INFO arg mode = tracts
+16:19:07 INFO arg years = [1940, 1980, 2010]
+16:19:07 INFO arg out_dir = results/validation/conus/class_screen
+16:19:07 INFO arg name = conus
+16:19:07 INFO arg results_root = results
+16:19:07 INFO arg v57_config = configs/conus_rf_v3_all_nby.yaml
+16:19:07 INFO arg cls_config = configs/conus_rf_v3_all_nby_cls.yaml
+16:19:07 INFO arg clss_config = configs/conus_rf_v3_all_nby_clss.yaml
+16:19:07 INFO arg exclusions = results/hisdac_uncertainty/excluded_counties_t070.csv
+16:19:07 INFO arg split = configs/conus_split.csv
+16:19:07 INFO arg breaks = results/validation/conus/tract_classes_2020/breaks.csv
+16:19:07 INFO arg check_cls = results/validation/conus/class_models/class_comparison.csv
+16:19:07 INFO arg tract_candidates = None
+16:19:07 INFO arg mape_min = 10
+16:19:07 INFO arg out_root = /scratch/alpine/jaju1407/hisdac/dasymetric
+16:19:07 INFO arg cutout_root = /scratch/alpine/jaju1407/hisdac/cutouts
+16:19:07 INFO arg tract_dir = /projects/jaju1407/data/processed/tract
+16:19:07 INFO arg n_jobs = 32
+16:19:09 INFO ===== 1940 =====
+16:19:09 INFO   1940: screened sets of clss = cls's ols_back_plc {'city': 'bui mu_ratio res_share elev nby', 'intermediate': 'bui bldg_size mu_ratio dist_built res_share nby plural', 'rural': 'bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural'}
+16:19:32 INFO   1940: 30 candidates loaded / refitted, each = its test_predictions.csv (rtol 1e-09); merge {'city': 'city', 'intermediate': 'intermediate', 'rural': 'rural'}
+16:19:50 INFO   1940: 3087 used counties, 2472 TRAIN counties with a class {'city': 84, 'intermediate': 506, 'rural': 1882} (0 TRAIN without a class), 7465 tracts on the grid (1 s), 23 strips
+16:34:59 INFO     1940 strip 20/23: 95504548 cells so far (15.2 min)
+16:35:18 INFO   1940: 96924685 cells of TRAIN counties (458922 water-masked), 30 candidate columns in 15.5 min
+16:35:19 INFO   1940: chosen candidates of cls / clss = their tract_errors pop_model on 5740 TRAIN tracts (rtol 0.0001)
+16:35:19 INFO ===== 1980 =====
+16:35:19 INFO   1980: screened sets of clss = cls's ols_back_plc {'city': 'bldg_size res_share elev nby', 'intermediate': 'bui mu_ratio dist_built res_share rent_share elev slope nby plural', 'rural': 'bui bldg_size mu_ratio dist_built res_share rent_share elev nby plural'}
+16:35:26 INFO   1980: 30 candidates loaded / refitted, each = its test_predictions.csv (rtol 1e-09); merge {'city': 'city', 'intermediate': 'intermediate', 'rural': 'rural'}
+16:35:59 INFO   1980: 3106 used counties, 2484 TRAIN counties with a class {'city': 86, 'intermediate': 513, 'rural': 1885} (0 TRAIN without a class), 45923 tracts on the grid (16 s), 23 strips
+16:55:29 INFO     1980 strip 20/23: 95547992 cells so far (19.5 min)
+16:55:48 INFO   1980: 96968129 cells of TRAIN counties (626009 water-masked), 30 candidate columns in 19.8 min
+16:55:49 INFO   1980: chosen candidates of cls / clss = their tract_errors pop_model on 35414 TRAIN tracts (rtol 0.0001)
+16:55:49 INFO ===== 2010 =====
+16:55:50 INFO   2010: screened sets of clss = cls's ols_back_plc {'city': 'bui res_share elev nby', 'intermediate': 'bldg_size mu_ratio dist_built res_share rent_share elev slope nby plural', 'rural': 'bui bldg_size mu_ratio res_share rent_share elev slope nby plural'}
+16:55:57 INFO   2010: 30 candidates loaded / refitted, each = its test_predictions.csv (rtol 1e-09); merge {'city': 'city', 'intermediate': 'intermediate', 'rural': 'rural'}
+16:56:44 INFO   2010: 3109 used counties, 2487 TRAIN counties with a class {'city': 86, 'intermediate': 514, 'rural': 1887} (0 TRAIN without a class), 72271 tracts on the grid (32 s), 23 strips
+17:10:54 INFO     2010 strip 20/23: 95924634 cells so far (14.2 min)
+17:11:11 INFO   2010: 97344771 cells of TRAIN counties (641655 water-masked), 30 candidate columns in 14.4 min
+17:11:14 INFO   2010: chosen candidates of cls / clss = their tract_errors pop_model on 57451 TRAIN tracts (rtol 0.0001)
+17:11:15 INFO TRAIN-county tract MdAPE per candidate (reported, not used to choose):
+year                1940                               1980                               2010                           
+class               city intermediate   rural    all   city intermediate   rural    all   city intermediate  rural    all
+run  candidate                                                                                                           
+cls  ols_back      47.06        83.04  100.00    NaN  45.40        92.67  100.00    NaN  39.60        78.76  99.97    NaN
+     ols_full      47.39        76.60  100.00    NaN  48.03        93.26  100.00    NaN  40.64        76.93  99.97    NaN
+     rf            43.50        64.57   91.11    NaN  41.78        42.50   61.39    NaN  45.86        32.36  41.40    NaN
+     lgbm          42.45        58.73   90.72    NaN  40.98        47.88   59.28    NaN  42.96        37.46  40.01    NaN
+     ols_back_plc  47.06        48.91   99.99    NaN  45.40        89.52  100.00    NaN  39.60        68.92  99.93    NaN
+     rf_plc        44.18        65.73   91.49    NaN  41.39        44.94   61.83    NaN  44.75        33.93  41.57    NaN
+     lgbm_plc      41.87        66.45   90.65    NaN  40.16        50.05   59.71    NaN  40.73        41.60  39.23    NaN
+clss ols_back_plc  47.06        48.91   99.99    NaN  45.40        89.52  100.00    NaN  39.60        68.92  99.93    NaN
+     rf_screen     44.54        67.85   92.87    NaN  49.90        44.88   60.73    NaN  46.38        51.02  41.06    NaN
+     lgbm_screen   43.99        69.47   93.70    NaN  45.56        50.36   58.50    NaN  42.06        50.55  40.52    NaN
+cls  chosen        47.06        65.73   90.65  55.35  40.16        44.94   59.71  44.43  44.75        41.60  39.23  42.25
+clss chosen        43.99        67.85   93.70  52.74  49.90        44.88   58.50  48.29  46.38        51.02  40.52  47.18
+v57  v57           40.98        38.95   34.60  39.87  29.89        27.14   19.06  26.99  30.27        25.22  17.34  24.77
+17:11:15 INFO wrote results/validation/conus/class_screen/train_tract_candidates.csv
+17:11:15 INFO DONE
+total 88
+drwxr-sr-x  2 jaju1407 jaju1407grp    44 Dec 21 17:11 .
+drwxr-sr-x 81 jaju1407 jaju1407grp  3189 Dec 21 17:11 ..
+-rw-r--r--  1 jaju1407 jaju1407grp 15697 Dec 21 17:11 train_tract_candidates.csv
+== done 2026-12-21T17:11:17-07:00
