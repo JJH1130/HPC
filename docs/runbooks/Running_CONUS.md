@@ -3450,6 +3450,81 @@ TRAIN tracts` lines and `DONE` (tracts); `MATCH v5.7 / ct / cls rows = ... (N va
 `git push` ends with `main -> main`. Failed jobs: commit anyway (same block) and tell Claude. `compare` also runs locally
 once the results are in git (`python src/validation/class_screen.py compare`).
 
+## 40. Stratum error decomposition (2026-12-23)
+
+Request `docs/handoff/stratum_decomp_request.md`; design `docs/conus_plan.md` "Stratum error decomposition". Diagnosis
+only: no new model, nothing adopted, every earlier output unchanged. One job reads v5.7's maps of 1940 / 1980 / 2010
+with the strata run's strata (PLURAL area type with its t1 / t2 x cell group; 9 strata + none) and asks how much of
+v5.7's tract log error lies between strata (wrong people per county x stratum) and how much within (wrong cell order):
+part A = variance of ln(pred / obs) split into between counties / within counties explained by the stratum shares /
+rest; part B = one multiplier per stratum fitted on TRAIN tracts (county totals kept; national and per 2010 DEGURBA
+county class), reported on TEST tracts = the most a between-stratum correction could gain. No new data.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| pre-check | login node | config (`CONFIG OK`), v5.7 maps + cutout zones / BUI / PLURAL of the three years, tracts, tracked tables; `--check` of the job (`CHECK OK`) | seconds |
+| stratum_decomp | 12 cores, 1:00 | three year passes (strata run: 6 min), P / Q, checks (MATCH x3: v5.7 cells / tract file, strata cells, v5.7 TEST rows), parts A / B, known counties | ~10-20 min |
+
+1 job; overrides `STRATDEC_TIME`, `STRATDEC_TASKS`.
+
+Block 0: no download (all inputs exist).
+
+Block 1, pre-check + submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+bash sbatch/submit_conus.sh stratumdecomp
+squeue -u $USER
+echo "== end of block 1 (success = CONFIG OK, PRECHECK: 0 missing, CHECK OK, one 'stratum_decomp N' line)"
+```
+
+Good: `CONFIG OK: stratum_decomp years [1940, 1980, 2010], ...`, `PRECHECK: 0 missing of the inputs (...)`, `CHECK OK:
+inputs for [1940, 1980, 2010], block_rows ...` (+ the NobuiltYear source line), `stratum_decomp <jobid>`. `MISSING ...` /
+`CONFIG DIFFERS ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2, progress (login node, any time; the greps never wait on an empty file list):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_stratumdecomp_jobs.txt | paste -sd,)
+sacct -j "$ids" -X --format=JobID,JobName%24,State,Elapsed,ReqCPUS
+f=$(ls -t logs/stratum_decomp.*.out 2>/dev/null | head -1)
+if [[ -n $f ]]; then grep -hE "=====|MATCH|SUMS|VAR [0-9]+ all|FIT|ERROR" "$f" | cut -c1-220 | tail -20; else echo "no stratum_decomp log yet"; fi
+echo "== end of block 2 (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+Per year: `===== <year> =====`, three `MATCH` lines (score v57 = v5.7 cells and tract file; strata cells = the strata
+run's; v5.7 TEST rows = the strata run's test_metrics.csv), `SUMS`, three `VAR` lines (all / train / test), four `FIT`
+lines (national + three classes). A `FAILED` job: send the log to Claude.
+
+Block 3, close the loop (after the job left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_stratumdecomp_jobs.txt | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%24,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_stratumdecomp_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_stratumdecomp_seff.txt
+grep -E "^[0-9]+ " logs/conus_stratumdecomp_sacct.txt | awk '{print $3}' | sort | uniq -c
+f=$(ls -t logs/stratum_decomp.*.out 2>/dev/null | head -1)
+if [[ -n $f ]]; then grep -hE "MATCH|VAR [0-9]+ |FIT|WARNING|DONE|ERROR" "$f" | cut -c1-220; else echo "no stratum_decomp log"; fi
+ls results/validation/conus/stratum_decomp/
+git add logs/ results/
+git commit -m "run: stratum error decomposition of v5.7 1940 / 1980 / 2010 (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = COMPLETED, MATCH x9, 9 VAR / 12 FIT lines, DONE, 8 files, push main -> main)"
+```
+
+Good: `COMPLETED`; nine `MATCH` lines, nine `VAR` lines, twelve `FIT` lines (`WARNING ... ln m at the bound` lines are
+allowed: send them along), `DONE`; `README.txt`, `calib_metrics.csv`, `known_counties.csv`, `multipliers.csv`,
+`stratum_decomp.png`, `tract_strata_{1940,1980,2010}.csv.gz`, `variance.csv`; `git push` ends with `main -> main`. A
+failed job: commit anyway (same block) and tell Claude.
+
 ## If it fails
 
 | Symptom | Fix |

@@ -366,6 +366,32 @@ tract_classes_2020:
     G3100310: {name: "Cherry County, NE (Great Plains)", expect: [rural], min_share: 0.9}
   out_dir: results/validation/conus/tract_classes_2020
 
+# Stratum error decomposition (src/validation/stratum_decomp.py; request docs/handoff/stratum_decomp_request.md;
+# docs/conus_plan.md "Stratum error decomposition"; diagnosis only, rules fixed 2026-12-23 before any result): v5.7's
+# tract log error split into between counties / within counties explained by stratum shares / rest (part A), and the
+# TEST gain of a TRAIN-fitted multiplier per stratum, county totals kept (part B, upper bound of a between-stratum
+# correction). Cells, strata, base version, tract errors, split, exclusions, strata county class = the `strata:` block;
+# t1 / t2 + strata cells + TEST rows of v5.7 from the strata run (strata_dir, never refitted).
+#   class_column: county class g (city / town_suburb -> intermediate / rural), as the class models.
+#   tract_class_breaks: 2020-DEGURBA tract classes on the observed tract density (t_urban / t_rural, as class_screen).
+#   identification rule (part B): a stratum is fitted only if its people on the fitting TRAIN tracts are >= min_share
+#     of their total and >= min_tracts of them have share w >= w_min; else m = 1.
+stratum_decomp:
+  years: [1940, 1980, 2010]
+  strata_dir: results/validation/conus/strata
+  county_type: results/validation/conus/county_type/county_type.csv
+  class_column: degurba_2010
+  tract_class_breaks: results/validation/conus/tract_classes_2020/breaks.csv
+  min_share: 0.01
+  min_tracts: 50
+  w_min: 0.1
+  known_counties:
+    G2601630: "Wayne County, MI"
+    G3600610: "New York County, NY"
+    G1700310: "Cook County, IL"
+    G2500250: "Suffolk County, MA"
+    G2500170: "Middlesex County, MA"
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block

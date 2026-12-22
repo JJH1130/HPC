@@ -2360,6 +2360,47 @@ town cells are as dense as an intermediate county's mean), so a class model sees
 range and flattens them. The pooled model's training range covers more of the cells. Check: share of cells outside the
 training range per class model vs pooled (as aggregation_diag did for v5.6). Not adopted.
 
+## Stratum error decomposition (request 2026-12-23, `docs/handoff/stratum_decomp_request.md`; runbook section 40; code, not run)
+
+Diagnosis only (no new model, nothing adopted). Question: how much of v5.7's tract error lies between strata (wrong
+people per county x stratum) and how much within strata (wrong order of the cells inside a stratum)? The strata method
+keeps v5.7's people per county x stratum and can only change the within part; if most of the error is between strata,
+no score (cls / clss, PLURAL, NTL ...) can fix it inside the strata frame. `src/validation/stratum_decomp.py`
+(`sbatch/stratum_decomp.sh`, `bash sbatch/submit_conus.sh stratumdecomp`; `stratum_decomp:` block of
+`configs/external_grids.yaml`, everything else from `strata:`).
+
+- Units: cells -> tracts / counties, 1940 / 1980 / 2010. Cells and strata exactly as the strata run
+  (`strata.strata_strip` without score maps, `cap_allocation.year_pass`, `strata.prepare_year` with the base only):
+  area type from PLURAL_Y with the strata run's t1 / t2 (`results/validation/conus/strata/breaks.csv`, never refitted),
+  cell group built / undated / no_record; 9 strata + none (PLURAL nodata, all groups in one column). Checks (stop): the
+  MATCH of prepare_year (v5.7 cells and tract file), cells / people per stratum = the strata run's `strata_cells.csv`,
+  sum_s P = pop_model per tract, sum_s Q = census per county, v5.7 TEST rows = the strata run's `test_metrics.csv`.
+- P[t, s] = v5.7 people of tract t's cells in s; Q[c, s] of county c. Tracts = v5.7's evaluated tracts
+  (`tract_errors_{YEAR}.csv`), part train / test from `configs/conus_split.csv`. County class g = `degurba_2010` of
+  `county_type.csv` (inherited by every tract of the county; town_suburb -> intermediate); tract class = 2020-DEGURBA
+  breaks on the tract's own observed density (`tract_classes_2020/breaks.csv`, as class_screen).
+- Part A: e = ln(pop_model / pop_obs) on tracts with both > 0 (others counted per year and set); var_total = between
+  (tract-weighted variance of the county means) + within. R2_within = R2 of the county-demeaned e on the
+  county-demeaned shares w = P / pop_model (OLS, no intercept, reference share dropped): strata9 (+ none if it has
+  people), area3, group3, strata9_by_class (shares x county class; tracts of a county without a class left out). For
+  all / TRAIN / TEST tracts.
+- Part B: est_t = census_c x sum_s m_s P[t, s] / sum_s m_s Q[c, s] (c = the tract's county; m = 1 gives pop_model,
+  checked; the calibrated cells keep the county sums = census, checked). ln m fitted on TRAIN tracts (obs > 0) by
+  least squares of ln est - ln obs (bounds -5..5, start 0, analytic Jacobian); urban built = 1 (reference), none = 1.
+  national = one set, by_class = one set per county class (fitted on that class's TRAIN tracts; no class -> m = 1).
+  Identification rule (fixed before any result): fitted only with TRAIN people share >= 1 % and >= 50 tracts with
+  w >= 0.1, else m = 1 (logged, `status` in `multipliers.csv`). Reported on TEST tracts (strata run parts + tract
+  classes + county class) and on TRAIN tracts labelled in-sample: MdAPE, median pred / obs, d vs v5.7.
+- Implementation detail: the est formula uses the tract's county for all its cells; the log gives the number / people
+  share of tract cells lying in another county (0 in the test world; expected tiny on CONUS).
+- Known counties (sanity): Wayne MI, New York NY, Cook IL, Suffolk MA, Middlesex MA in 1940 and 2010 (+ 1980): tracts,
+  median e per method, urban-tract median pred / obs (`known_counties.csv`).
+- Outputs `results/validation/conus/stratum_decomp/`: `tract_strata_{YEAR}.csv.gz`, `variance.csv`,
+  `multipliers.csv`, `calib_metrics.csv`, `known_counties.csv`, `stratum_decomp.png`, `README.txt`.
+- How to read it: a small R2_within with little TEST gain from the multipliers = the error is within strata (cell
+  order), so a better score inside the strata could still help; a large R2_within with a clear TEST gain = a stratum
+  bias (people per county x stratum) that the strata method cannot touch.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
