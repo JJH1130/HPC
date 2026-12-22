@@ -2401,6 +2401,33 @@ no score (cls / clss, PLURAL, NTL ...) can fix it inside the strata frame. `src/
   order), so a better score inside the strata could still help; a large R2_within with a clear TEST gain = a stratum
   bias (people per county x stratum) that the strata method cannot touch.
 
+### Stratum error decomposition: result (read 2026-12-23, job 38198763, 2 min; 38198366 stopped on a check tolerance, fixed in 0f97dce)
+
+Checks: MATCH x9 (v5.7 cells / tract file, strata cells, v5.7 TEST rows = the strata run), sums, no tract cells in
+another county, DONE.
+
+Part A (all evaluated tracts; e = ln(pred / obs)): variance total / between counties / within counties, and the share
+of the within part explained by the stratum shares:
+
+| Year | total | between | within | R2 strata9 | area3 | group3 | strata9 by class |
+|---|---|---|---|---|---|---|---|
+| 1940 | 1.23 | 0.19 | 1.03 | 0.29 | 0.07 | 0.19 | 0.30 |
+| 1980 | 0.49 | 0.07 | 0.42 | 0.11 | 0.01 | 0.08 | 0.12 |
+| 2010 | 0.38 | 0.02 | 0.36 | 0.15 | 0.01 | 0.11 | 0.16 |
+
+Part B (TRAIN-fitted multipliers, TEST tracts, MdAPE %): v5.7 / national / by class: 1940 40.9 / 39.1 / 39.5 (12 TEST
+counties), 1980 26.7 / 26.2 / 26.0, 2010 25.3 / 24.6 / 24.5 (strata score swaps 2010: 23.8; 1940 / 1980: no change).
+Urban tracts do not gain (2010 29.8 -> 30.2), rural / intermediate do. Multipliers vs urban built: rural no_record
+-> 0.007 (bound) in 1980, 0.05 in 2010; peri-urban / rural built 0.5-0.8; 1940 undated / no_record strata unidentified
+(few TRAIN tracts outside cities) and fixed at 1. Known counties: Middlesex MA 1940 urban pred / obs 0.49 -> 0.78,
+Wayne 0.60 -> 0.63, Cook (TRAIN) 0.78 -> 0.67.
+
+Reading: most of the within-county tract error (71-89 %) is not a systematic stratum bias; mostly it is the cell
+group (built / undated / no record), hardly the PLURAL area type. The best between-stratum correction gains 0.6-1.8 pp
+on TEST tracts, less than the strata score swaps in 2010. "Within" here = everything a national (or per-class)
+stratum multiplier cannot explain: cell order inside strata, county-specific stratum errors, tract-specific error. So
+the room lies inside strata / counties; a within-stratum score candidate test (e.g. cls / clss) is not ruled out.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
