@@ -2338,6 +2338,28 @@ stay as they are.
 - Expectation stated before the run: the screened RF is v5.7's family with fewer features; if tract MdAPE still drops
   far below v5.7 the county-class split itself (not the algorithm) is the cause.
 
+### Linear screening -> ML: result (read 2026-12-23)
+
+Checks: 9 `SCREEN =` lines equal cls's lists; chosen candidates of cls / clss reproduce their tract pop_model on the TRAIN
+tracts (5,740 / 35,414 / 57,451); MATCH v5.7 / ct / cls (6,300 values). Chosen: 1940 city lgbm_screen, intermediate
+rf_screen, rural lgbm_screen; 1980 city rf_screen, intermediate rf_screen, rural lgbm_screen; 2010 city rf_screen (tie),
+intermediate rf_screen (tie), rural lgbm_screen.
+
+| | 1940 | 1980 | 2010 |
+|---|---|---|---|
+| county CV RMSE v5.7 / cls / clss | 0.486 / 0.460 / 0.475 | 0.495 / 0.425 / 0.437 | 0.506 / 0.439 / 0.454 |
+| all-TEST county MdAPE v5.7 / cls / clss (%) | 25.3 / 23.9 / 26.9 | 26.4 / 23.2 / 23.6 | 25.0 / 23.5 / 23.6 |
+| TEST tract MdAPE v5.7 / cls / clss (%) | 40.9 / 50.8 / 54.9 | 26.7 / 41.2 / 45.1 | 25.3 / 41.3 / 45.0 |
+
+TRAIN-tract MdAPE per class (reported, not used): v5.7 (pooled) vs the best of all 9 class candidates, 2010: city 30.3
+vs 39.6, intermediate 25.2 vs 32.4, rural 17.3 vs 39.2; 1980 rural 19.1 vs 58.5. Even `rf` (v5.7's features and
+algorithm, fitted on one class's counties) is far worse than the pooled v5.7 inside every class. So the loss comes
+from splitting the training counties, not from the algorithm or the features. Likely mechanism (not yet measured): a
+class's counties span a narrower range of county means; inside a county the cells range much wider (a rural county's
+town cells are as dense as an intermediate county's mean), so a class model sees more cells outside its training
+range and flattens them. The pooled model's training range covers more of the cells. Check: share of cells outside the
+training range per class model vs pooled (as aggregation_diag did for v5.6). Not adopted.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6
