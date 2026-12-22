@@ -2439,6 +2439,57 @@ tracts with w >= 0.1) fitted < 1 stratum per county on average and is not used. 
 within-county tract error lies inside strata (cell order, tract-specific), not in a county-varying stratum split
 (consistent with cap transfer's null result). Limit: counties with >= 20 tracts only (urban-leaning).
 
+## Within-stratum scores (tract-trained) (request 2026-12-23, `docs/handoff/stratum_scores_request.md`; runbook section 41; code, not run)
+
+User decision 2026-12-23 after the stratum decomposition (70-90 % of the within-county tract error lies inside the
+strata, not in a county-varying stratum split): a score per stratum fitted on TRAIN-county tracts with feature
+selection per stratum. One step past the strata precedent (a choice among a few scores on TRAIN tracts): coefficients
+are learned on TRAIN-county tracts; TEST-county tracts stay out of every fit and choice. Recorded in
+`docs/open_items.md`; Stefan to confirm the principle before it enters the method. `src/validation/stratum_scores.py`
+(`sbatch/stratum_scores.sh`, `bash sbatch/submit_conus.sh stratumscores`; `stratum_scores:` block of
+`configs/external_grids.yaml`, + `strata:` and `stratum_decomp:`).
+
+- Units: cells -> tracts / counties, 1940 / 1980 / 2010, one job per year in parallel + a report job. Cells and strata
+  as the strata run (`strata.strata_strip` + the year's cell features of the same cells in the same strip pass,
+  `strata.prepare_year` with the base only; t1 / t2 of `strata/breaks.csv`, never refitted): 9 strata + none (PLURAL
+  nodata, kept at v5.7). V[c, s] = v5.7's people of county c in stratum s (kept).
+- Score: score_i = v57_i x exp(beta_s . z_i); cell_i = V[c, s] x score_i / sum over the county's cells of s (score sum
+  0 -> v5.7's cells; v57_i = 0 stays 0, counted). beta_s = 0 = v5.7 exactly (checked: cells and tract file). Tract
+  estimate = sum of its cells; loss on a set of tracts = RMSE of ln(est / obs).
+- Features z per year: the era's cell features of `conus_rf_v3_all_nby.yaml` (`common.cell_features` on the cells; 1940 /
+  1980 / 2010: bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby) + plural (the PLURAL_Y
+  cell value of the strata) + 2010 ntl / ntlv2 (cutout layers NTL / NTLV2). slog1p, then standardised per stratum on
+  the stratum's cells of the TRAIN counties (sd 0 -> dropped, `features_used.csv`). The config check compares the
+  lists with the model config's eras.
+- Fitting tracts of a stratum (detail fixed in code): TRAIN-county tracts with obs > 0, pop_model > 0 and v5.7 people in
+  the stratum (only their estimate changes with beta_s; tracts without the stratum would only dilute the CV).
+- Fit: sum (ln est - ln obs)^2 + 1e-4 x n_tracts x |beta|^2, L-BFGS-B, analytic gradient (checked against central
+  finite differences on the first stratum fitted, rel < 1e-4), |beta_k| <= 5, start 0; the other strata at their current
+  beta; one pass in the order urban built, urban undated, ..., rural no_record. Cells = the stratum's cells in the
+  counties holding cells of the fitting tracts; > 5,000,000 of them -> a fixed Bernoulli sample (seed 0, rate 5e6 / n),
+  sums x 1 / rate. Every CV evaluation, the final allocation and every reported number use all cells (detail fixed in
+  code: the CV of a fold is evaluated on all cells of the fold's counties, so the beta = 0 baseline and the fitted
+  models are compared exactly). A synthetic check: with spatially structured features the sampled fit is unbiased at
+  >= ~30 sampled cells per tract, attenuated with only a few; the log gives the median sampled cells per fitting
+  tract (`median_fit_cells_per_tract` in `chosen.csv`).
+- CV = the 5 folds of `configs/conus_split.csv` (TRAIN counties). Backward selection per stratum (as
+  `class_fit.backward`): start with all z, drop the feature whose removal gives the lowest CV, stop when no removal
+  lowers it. Kept only if its CV ln-RMSE is >= 0.5 % below beta_s = 0, else beta_s = 0; final beta_s = refit on all
+  fitting tracts with the kept features. Fits of one backward step run in a worker pool (folds x candidates).
+- Report (no further selection): TEST-county tracts by the strata run's parts + 2020-DEGURBA tract classes + 2010
+  county class (`stratum_decomp.report_rows`): v5.7, strata (strata3's final 2010 set, recomputed = its
+  `test_metrics.csv`; 1940 / 1980 = v5.7) and scores; the same on TRAIN tracts labelled in-sample; known counties as
+  the decomposition.
+- Checks (stop): beta = 0 everywhere = v5.7 cells and tract file; strata cells = `strata_cells.csv`; v5.7 TEST rows =
+  the strata run's; strata3's 2010 set = its TEST rows; final county x stratum sums = V and county sums = census
+  (rel 1e-6); tract sums of the final cells = the running estimates.
+- Outputs `results/validation/conus/stratum_scores/`: `by_year/<Y>/` (the year jobs), `features_used.csv`,
+  `selection_path.csv`, `chosen.csv`, `test_metrics.csv`, `train_metrics.csv`, `known_counties.csv`,
+  `stratum_scores.png`, `README.txt`.
+- How to read it: a TEST gain of scores over v5.7 (and over strata in 2010) with kept strata = tract-trained cell order
+  carries to held-out counties; no kept stratum or no TEST gain = the within-stratum error is not learnable from these
+  cell features at this level.
+
 ## PLURAL at county level only (request 2026-11-19, `docs/handoff/plural_countymean_request.md`; runbook section 25)
 
 Background ("PLURAL on v5.7: result"): PLURAL improves county CV (-3 to -5 %) but worsens tracts in 1980 / 2010 by 2-6

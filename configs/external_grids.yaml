@@ -392,6 +392,37 @@ stratum_decomp:
     G2500250: "Suffolk County, MA"
     G2500170: "Middlesex County, MA"
 
+# Within-stratum scores, tract-trained (src/validation/stratum_scores.py; request docs/handoff/stratum_scores_request.md;
+# docs/conus_plan.md "Within-stratum scores (tract-trained)"; user decision 2026-12-23, rules fixed before any result;
+# Stefan to confirm the principle, docs/open_items.md): score_i = v57_i x exp(beta_s . z_i) inside each stratum of the
+# strata run, cell = V[c, s] x score / county stratum sum (county x stratum sums = v5.7's), beta_s fitted on TRAIN-county
+# tracts with backward selection per stratum on fold CV ln-RMSE; TEST-county tracts never enter a fit or a choice.
+# Cells, strata, base, tract errors, split (+ folds), exclusions = the `strata:` block; county classes, tract class
+# breaks, known counties = the `stratum_decomp:` block.
+#   strata_set: the "strata" rows of the report (strata3's final 2010 set, its TEST rows reproduced; other years v5.7).
+#   max_cells: a stratum with more cells in the fitting counties is fitted on a fixed sample (seed, rate max_cells / n).
+#   ridge: x n_tracts x |beta|^2; beta_bound: |beta_k| <= bound; min_gain: kept only if CV >= 0.5 % below beta = 0.
+#   features: per year the era's cell features of the model config (in its order) + plural (+ 2010 ntl / ntlv2).
+stratum_scores:
+  years: [1940, 1980, 2010]
+  strata_set:
+    year: 2010
+    chosen: results/validation/conus/strata3/chosen_by_year.csv
+    set: search
+    test_metrics: results/validation/conus/strata3/test_metrics.csv
+    method: search
+    scores: {pq5: Dasy_CONUS_RF_v3_all_nby_pq5, ntl: Dasy_CONUS_RF_v3_all_nby_ntl, ntlv2: Dasy_CONUS_RF_v3_all_nby_ntlv2,
+             pq5ntl: Dasy_CONUS_RF_v3_all_nby_pq5ntl, pq5ntlv2: Dasy_CONUS_RF_v3_all_nby_pq5ntlv2}
+  max_cells: 5000000
+  ridge: 1.0e-4
+  beta_bound: 5
+  min_gain: 0.005
+  seed: 0
+  features:
+    1940: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, plural]
+    1980: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, plural]
+    2010: [bui, bldg_size, mu_ratio, dist_built, res_share, rent_share, elev, slope, nby, plural, ntl, ntlv2]
+
 # DEGURBA boxes (src/validation/degurba_boxes.py; request docs/handoff/rural_boxes_request.md, user decision 2026-11-21;
 # docs/conus_plan.md "DEGURBA boxes"): classes and box choice by the EU / UN Degree of Urbanisation (stage I).
 #   scheme A (main): GHS-SMOD R2023A of the year, each 250 m cell = the SMOD 1 km cell its centre falls in, a 1 km block

@@ -3525,6 +3525,93 @@ allowed: send them along), `DONE`; `README.txt`, `calib_metrics.csv`, `known_cou
 `stratum_decomp.png`, `tract_strata_{1940,1980,2010}.csv.gz`, `variance.csv`; `git push` ends with `main -> main`. A
 failed job: commit anyway (same block) and tell Claude.
 
+## 41. Within-stratum scores, tract-trained (2026-12-23)
+
+Request `docs/handoff/stratum_scores_request.md`; design `docs/conus_plan.md` "Within-stratum scores (tract-trained)".
+Tract-trained, TEST held out: inside each stratum of the strata run (county x stratum people of v5.7 kept), score =
+v5.7 cell people x exp(beta_s . z), beta_s fitted on TRAIN-county tracts with backward feature selection per stratum
+on fold CV; kept only if >= 0.5 % below v5.7 in CV. Reported on TEST-county tracts next to v5.7 and strata3's 2010
+set. Not adopted (Stefan to confirm the principle). No new data; every earlier output unchanged.
+
+| Step | Job | What | Estimate |
+|---|---|---|---|
+| pre-check | login node | config (`CONFIG OK`), v5.7 maps + cutout feature layers (BUI / BUPL / BUPR / BUA / Land_Use / DEM / NOBUILT / PLURAL; 2010 NTL / NTLV2) of the three years, strata3's 2010 score maps, tracts, tracked tables; `run --check` (`CHECK OK`) | seconds |
+| stratum_scores_1940 / _1980 / _2010 | 32 cores, 8:00 each, in parallel | strip pass with cell features (~5 min), checks (MATCH), per stratum standardisation, backward selection (fits in a worker pool), 0.5 % rule, refit, allocation, report rows | ~1-3 h each |
+| stratum_scores_report | 1 core, 0:20, after the three | gathers `by_year/` -> tables, PNG, README | seconds |
+
+4 jobs; overrides `SCORES_TASKS`, `SCORES_TIME`.
+
+Block 0: no download (all inputs exist).
+
+Block 1, pull + config check (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+git pull
+git log --oneline -1
+mkdir -p logs
+module load miniforge 2>/dev/null; source sbatch/cluster_env.sh && activate_env hisdac
+python -u src/validation/stratum_scores.py config 2>&1 | grep -E "CONFIG OK|CONFIG DIFFERS|ERROR" | cut -c1-250
+echo "== end of block 1 (success = one CONFIG OK line)"
+```
+
+Block 2, submit (login node):
+
+```bash
+cd /projects/jaju1407/HPC
+bash sbatch/submit_conus.sh stratumscores
+squeue -u $USER
+echo "== end of block 2 (success = CONFIG OK, PRECHECK: 0 missing, CHECK OK, 3 'stratum_scores_<year> N' lines + 1 report line)"
+```
+
+`MISSING ...` / `CONFIG DIFFERS ...` + `ERROR: nothing submitted`: send the output to Claude.
+
+Block 2b, progress (login node, any time; the greps never wait on an empty file list):
+
+```bash
+cd /projects/jaju1407/HPC
+ids=$(grep -oE '[0-9]{6,}' logs/conus_stratumscores_jobs.txt 2>/dev/null | sort -u | paste -sd,)
+if [[ -n $ids ]]; then sacct -j "$ids" -X --format=JobID,JobName%24,State,Elapsed,ReqCPUS; else echo "no job ids yet"; fi
+for y in 1940 1980 2010; do
+  f=$(ls -t logs/stratum_scores_$y.*.out 2>/dev/null | head -1)
+  if [[ -n $f ]]; then echo "== $f"; grep -hE "=====|MATCH|GRADIENT|  FIT |CELLS|TEST MdAPE|ERROR" "$f" | cut -c1-200 | tail -14; else echo "no stratum_scores_$y log yet"; fi
+done
+echo "== end of block 2b (success = PENDING / RUNNING / COMPLETED, no FAILED)"
+```
+
+Per year: `===== <year> =====`, `MATCH` lines (4 in 1940 / 1980, 5 in 2010), one `GRADIENT` line, up to nine `FIT`
+lines (one per stratum, `KEPT` or `beta = 0`), `CELLS`, `TEST MdAPE`. A `FAILED` job: send the log to Claude.
+
+Block 3, close the loop (after all four jobs left `squeue`):
+
+```bash
+cd /projects/jaju1407/HPC
+squeue -u $USER
+ids=$(grep -oE '[0-9]{6,}' logs/conus_stratumscores_jobs.txt | sort -u | paste -sd,)
+sacct -j "$ids" --format=JobID,JobName%24,State,Elapsed,MaxRSS,ReqCPUS,TotalCPU > logs/conus_stratumscores_sacct.txt
+for j in ${ids//,/ }; do seff "$j"; echo; done > logs/conus_stratumscores_seff.txt
+grep -E "^[0-9]+ " logs/conus_stratumscores_sacct.txt | awk '{print $3}' | sort | uniq -c
+for y in 1940 1980 2010; do
+  f=$(ls -t logs/stratum_scores_$y.*.out 2>/dev/null | head -1)
+  if [[ -n $f ]]; then echo "== $f"; grep -hE "MATCH|GRADIENT|  FIT |CELLS|WARNING|DONE|ERROR" "$f" | cut -c1-220; else echo "no stratum_scores_$y log"; fi
+done
+f=$(ls -t logs/stratum_scores_report.*.out 2>/dev/null | head -1)
+if [[ -n $f ]]; then grep -hE "REPORT|DONE|ERROR" "$f" | cut -c1-220; else echo "no stratum_scores_report log"; fi
+ls results/validation/conus/stratum_scores/ results/validation/conus/stratum_scores/by_year/
+git add logs/ results/
+git commit -m "run: within-stratum scores, tract-trained, 1940 / 1980 / 2010 (logs + results)"
+git pull --rebase
+git push
+git log --oneline -1
+echo "== end of block 3 (success = 4 COMPLETED, MATCH x13, GRADIENT x3, FIT per stratum, CELLS x3, DONE x4, 9 entries, push main -> main)"
+```
+
+Good: four `COMPLETED`; 13 `MATCH` lines, three `GRADIENT` lines, one `FIT` line per stratum and year (`WARNING ...
+at the bound` lines are allowed: send them along), three `CELLS` lines, `DONE` in all four logs, `REPORT wrote ...`;
+`README.txt`, `chosen.csv`, `features_used.csv`, `known_counties.csv`, `selection_path.csv`, `stratum_scores.png`,
+`test_metrics.csv`, `train_metrics.csv`, `by_year/` (1940 1980 2010); `git push` ends with `main -> main`. A failed
+job: commit anyway (same block) and tell Claude.
+
 ## If it fails
 
 | Symptom | Fix |

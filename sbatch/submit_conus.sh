@@ -148,6 +148,10 @@
 #                                       # check + inputs (v5.7 maps / cutout of 1940 / 1980 / 2010, tracked tables)
 #                                       # -> one job (between / within strata variance split + TRAIN-fitted stratum
 #                                       # multipliers on TEST tracts)
+#   bash sbatch/submit_conus.sh stratumscores  # Within-stratum scores, tract-trained (section 41): config check +
+#                                       # inputs (v5.7 maps / cutout feature layers of 1940 / 1980 / 2010, strata3's
+#                                       # 2010 score maps, tracked tables) -> one job per year in parallel (fits on
+#                                       # TRAIN-county tracts) -> report
 #   bash sbatch/submit_conus.sh tractclass2020  # Tract classes from 2020 DEGURBA + completeness ref 2020 (section 36;
 #                                       # after PRODUCTS=ghs_2020 external_download.sh): config + input check -> ghs
 #                                       # (GHS-POP / GHS-SMOD 2020 per 2020 tract) -> breaks (1 core) -> HISDAC
@@ -257,10 +261,12 @@
 # 32 cores, 6:00 (SCREEN_TIME / SCREEN_TASKS); compare 1 core 20 min (estimates).
 # stratumdecomp: the strata run's three year passes without score maps (job 36371466: 6 min) + bincounts and small
 # least-squares fits: 12 cores, 1 h (STRATDEC_TIME / STRATDEC_TASKS; estimate).
+# stratumscores: per year the strata pass + cell features + up to ~80 fits x 5 folds per stratum in a worker pool:
+# 32 cores (121 GB), 8 h (SCORES_TASKS / SCORES_TIME); report 1 core 20 min (estimates).
 # Job ids go to logs/conus_<mode>_jobs.txt.
 set -euo pipefail
 mode=${1:-}
-[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels|classscreen|stratumdecomp)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels|classscreen|stratumdecomp"; exit 1; }
+[[ $mode =~ ^(trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels|classscreen|stratumdecomp|stratumscores)$ ]] || { echo "usage: bash sbatch/submit_conus.sh trial|pilot|v3v4|bui|models|all|ntl|ntlv|external|y2020|uncertainty|uncfilter|plural|v56all|aggdiag|builtcell|externalv56|citymeeting|nobuilt|v54nby|v57all|v57nbya|v57plural|citydensity|pluralcm|degurbaboxes|unbuiltoverlap|missed1980|cap1980|captransfer|unitratios|strata|strata2|strata3|countytype|tractclass2020|incompletecount|incomplete|classmodels|classscreen|stratumdecomp|stratumscores"; exit 1; }
 cd "$(dirname "$0")/.."
 source sbatch/cluster_env.sh
 mkdir -p logs
@@ -1955,6 +1961,54 @@ elif [[ $mode == stratumdecomp ]]; then
     grep -E "CHECK OK|NobuiltYear source" logs/conus_stratumdecomp_check.txt | cut -c1-200 || true
     js=$(sub "" --ntasks=${STRATDEC_TASKS:-12} --time=${STRATDEC_TIME:-01:00:00} sbatch/stratum_decomp.sh)
     echo "stratum_decomp $js" | tee logs/conus_stratumdecomp_jobs.txt
+elif [[ $mode == stratumscores ]]; then
+    V57=Dasy_CONUS_RF_v3_all_nby
+    D=$HISDAC_SCRATCH/dasymetric/conus
+    CUT=$HISDAC_SCRATCH/cutouts/conus
+    RV=results/validation/conus
+    YEARS="1940 1980 2010"
+    miss=()  # everything is checked before anything is submitted
+    if ( activate_env hisdac && python -u src/validation/stratum_scores.py config ) > logs/conus_stratumscores_config.txt 2>&1; then
+        grep -E "CONFIG OK" logs/conus_stratumscores_config.txt | cut -c1-200
+    else
+        miss+=("config check (logs/conus_stratumscores_config.txt)")
+        grep -E "CONFIG DIFFERS|ERROR" logs/conus_stratumscores_config.txt || tail -5 logs/conus_stratumscores_config.txt
+    fi
+    for f in $CUT/layers/NOBUILT/NOBUILT.tif $CUT/layers/DEM/DEM.tif $RV/strata/breaks.csv $RV/strata/strata_cells.csv \
+             $RV/strata/test_metrics.csv $RV/strata3/chosen_by_year.csv $RV/strata3/test_metrics.csv \
+             $RV/county_type/county_type.csv $RV/tract_classes_2020/breaks.csv configs/conus_split.csv \
+             results/hisdac_uncertainty/excluded_counties_t070.csv $RV/missed_cells_1980/county_missed_1980.csv \
+             $CUT/layers/NTL/2010_NTL.tif $CUT/layers/NTLV2/2010_NTLV2.tif; do
+        [[ -f $f ]] || miss+=("$f")
+    done
+    for y in $YEARS; do
+        for f in $D/$V57/predictions/pop_$y.tif $CUT/zones/zones_$y.tif $CUT/zones/zones_$y.csv \
+                 $CUT/layers/BUI/${y}_BUI.tif $CUT/layers/BUPL/${y}_BUPL.tif $CUT/layers/BUPR/${y}_BUPR.tif \
+                 $CUT/layers/BUA/${y}_BUA.tif $CUT/layers/Land_Use/RO/${y}_RO.tif $CUT/layers/PLURAL/${y}_PLURAL.tif \
+                 $DATA_ROOT/processed/tract/tracts_$y.gpkg $RV/$V57/tract_errors_$y.csv; do
+            [[ -f $f ]] || miss+=("$f")
+        done
+    done
+    for v in ntl ntlv2; do
+        [[ -f $D/${V57}_$v/predictions/pop_2010.tif ]] || miss+=("$D/${V57}_$v/predictions/pop_2010.tif")
+    done
+    echo "PRECHECK: $(( ${#miss[@]} )) missing of the inputs (config, v5.7 maps + cutout feature layers of $YEARS, strata3 2010 score maps, tracts, tracked tables)"
+    if (( ${#miss[@]} )); then printf 'MISSING %s\n' "${miss[@]}"; echo "ERROR: nothing submitted"; exit 1; fi
+    if ! bash sbatch/stratum_scores.sh run --check > logs/conus_stratumscores_check.txt 2>&1; then
+        grep -E "MISSING|ERROR" logs/conus_stratumscores_check.txt || tail -5 logs/conus_stratumscores_check.txt
+        echo "ERROR: nothing submitted (see logs/conus_stratumscores_check.txt)"; exit 1
+    fi
+    grep -E "CHECK OK|NobuiltYear source" logs/conus_stratumscores_check.txt | cut -c1-200 || true
+    jy=()
+    : > logs/conus_stratumscores_jobs.txt
+    for y in $YEARS; do
+        j=$(sub "" --job-name=stratum_scores_$y --ntasks=${SCORES_TASKS:-32} --time=${SCORES_TIME:-08:00:00} \
+            sbatch/stratum_scores.sh run --year $y)
+        jy+=("$j")
+        echo "stratum_scores_$y $j" | tee -a logs/conus_stratumscores_jobs.txt
+    done
+    jr=$(sub "${jy[*]}" --job-name=stratum_scores_report --ntasks=1 --time=00:20:00 sbatch/stratum_scores.sh report)
+    echo "stratum_scores_report $jr (after ${jy[*]})" | tee -a logs/conus_stratumscores_jobs.txt
 elif [[ $mode == uncertainty ]]; then    CUT=$HISDAC_SCRATCH/cutouts/conus
     miss=()
     C=$DATA_ROOT/raw/hisdac_extra/BUPR_contemp.tif
