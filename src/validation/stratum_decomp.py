@@ -667,8 +667,11 @@ def run(args, cfg, st, sd) -> int:
         cell_county_check(y, lnms, Y["ci"], s10, Y["v"], cen, np.array([gmap.get(g, "") for g in cgj], object))
         ests = {REF: pm}
         v0 = est_calib(np.zeros(NSD), P, Qt, cen_t)
-        if not np.allclose(v0, pm, rtol=1e-9, atol=1e-6):
+        # est with m = 1 = pop_model x census / sum_s Q, and sum_s Q = census only to rel 1e-6 (check_sums): same
+        # tolerance here (job 38198366 stopped at rtol 1e-9 on a 1.2e-8 county difference)
+        if not np.allclose(v0, pm, rtol=1e-6, atol=1e-6):
             sys.exit(f"ERROR: {y}: est with m = 1 != pop_model")
+        log.info("  est with m = 1 = pop_model (max rel %.1e)", float(np.max(np.abs(v0 - pm) / np.maximum(pm, 1.0))))
         ests.update(apply_calib(lnms, P, Qt, cen_t, gcls))
         rt = report_rows(y, "test", tst, ests, Y, excl, cclass, tcls, gcls, mape_min)
         old = stm[stm["year"] == y]
