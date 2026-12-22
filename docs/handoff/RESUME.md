@@ -137,3 +137,7 @@ Done since the 2026-11-25 meeting (all in `docs/conus_plan.md`): 1980 missed cel
 back-cast, worse); cap transfer (2010 GHS caps ~ v5.7, caps add nothing); unit ratios A + B (v5.7 follows household-size
 decline; odd allocated ratios flag error-prone counties); scratch backup to `/projects/jaju1407/data/scratch_backup/hisdac/`.
 Next after strata: report to Stefan (cap results + strata).
+
+## 2026-12-23
+
+clss (linear screening -> ML) ran and is read: county CV gain kept, TEST tracts worse than cls; every class candidate is far worse than pooled v5.7 on TRAIN tracts inside its class -> the loss comes from splitting the training counties. Not adopted. Result in conus_plan and Stefan doc section 4 (step 3). Next: Stefan meeting; open decisions unchanged.
