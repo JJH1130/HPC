@@ -141,3 +141,5 @@ Next after strata: report to Stefan (cap results + strata).
 ## 2026-12-23
 
 clss (linear screening -> ML) ran and is read: county CV gain kept, TEST tracts worse than cls; every class candidate is far worse than pooled v5.7 on TRAIN tracts inside its class -> the loss comes from splitting the training counties. Not adopted. Result in conus_plan and Stefan doc section 4 (step 3). Next: Stefan meeting; open decisions unchanged.
+
+Meeting with Stefan + Tim (US Dec 22) recorded in open_items (2026-12-23 row): imputation pilot on a few well / poorly counted counties of one region with GHSL-BUILT, historical places, CHRONEX / HIRONEX. stratum_scores submitted? (check logs). Next: design the imputation pilot once the imputed quantity is settled.
