@@ -12,6 +12,7 @@ the working copy; charts and pictures are not in the exports (placeholders). Exp
 | `ch1/2026_12_18.md` | Meeting on Dec 18 | Stefan |
 | `ch1/2026_12_22_stefan.md` | Meeting on Dec 22 | Stefan |
 | `ch1/2026_12_22_tim.md` | Meeting with Tim on Dec 22 | Tim (HISDAC v3) |
+| `ch1/2026_12_22_notes.md` | Notes of the meeting with Stefan and Tim (user's notes) | Stefan + Tim |
 | `ch2/2026_12_18.md` | Meeting on Dec 18: Chapters 2 and 3 (Chapter 2 part) | Stefan |
 | `ch3/2026_12_18.md` | Meeting on Dec 18: Chapters 2 and 3 (Chapter 3 part) | Stefan |
 | `common/` | papers on several chapters (none yet) | |
